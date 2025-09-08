@@ -1,14 +1,16 @@
-import './App.css'
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import Home from './pages/Home';
 
 function App() {
   return (
     <>
-      <div></div>
-      <div className="flex items-center justify-center h-[100px] bg-gray-100">
-        <h1 className="text-3xl font-bold text-green-500">Hello, world!</h1>
-      </div>
+      <BrowserRouter>
+        <Routes>
+          <Route path='/' element={<Home />} />
+        </Routes>
+      </BrowserRouter>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
