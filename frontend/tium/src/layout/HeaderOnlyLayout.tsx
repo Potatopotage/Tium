@@ -4,9 +4,13 @@ import Header from '../components/common/Header';
 
 interface HeaderOnlyLayoutProps {
   readonly children: React.ReactNode;
+  readonly centered?: boolean;
 }
 
-function HeaderOnlyLayout({ children }: HeaderOnlyLayoutProps) {
+function HeaderOnlyLayout({
+  children,
+  centered = false,
+}: HeaderOnlyLayoutProps) {
   const location = useLocation();
 
   // 경로 추가 시 입력
@@ -16,6 +20,8 @@ function HeaderOnlyLayout({ children }: HeaderOnlyLayoutProps) {
         return '로그인';
       case '/register-plant':
         return '작물 등록';
+      case '/signup':
+        return '회원가입';
       default:
         return '페이지';
     }
@@ -33,7 +39,8 @@ function HeaderOnlyLayout({ children }: HeaderOnlyLayoutProps) {
 
       {/* 스크롤 되는 메인 영역 */}
       <main
-        className='flex min-h-full items-center justify-center'
+        // centered 설정한 경우 중앙정렬
+        className={`flex min-h-full ${centered ? 'items-center justify-center' : 'items-start'}`}
         style={{ paddingTop: BAR_H }}
       >
         {children}

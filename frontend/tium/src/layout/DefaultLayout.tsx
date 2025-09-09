@@ -5,9 +5,10 @@ import Footer from '../components/common/Footer';
 
 interface DefaultLayoutProps {
   children: React.ReactNode;
+  centered?: boolean;
 }
 
-function DefaultLayout({ children }: DefaultLayoutProps) {
+function DefaultLayout({ children, centered = false }: DefaultLayoutProps) {
   const location = useLocation();
 
   // 경로 추가 시 입력
@@ -32,7 +33,8 @@ function DefaultLayout({ children }: DefaultLayoutProps) {
 
       {/* 스크롤 되는 메인 영역 */}
       <main
-        className='flex min-h-full items-center justify-center'
+        // centered 설정한 경우 중앙정렬
+        className={`flex min-h-full ${centered ? 'items-center justify-center' : 'items-start'}`}
         style={{ paddingTop: BAR_H, paddingBottom: BAR_H }}
       >
         {children}

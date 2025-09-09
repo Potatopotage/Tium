@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Home from './pages/Home';
 import Login from './pages/Auth/Login';
+import SignUP from './pages/Auth/SignUp';
 import PlantRegister from './pages/plant/PlantRegister';
 import DefaultLayout from './layout/DefaultLayout';
 import HomeLayout from './layout/HomeLayout';
@@ -8,9 +9,13 @@ import HeaderOnlyLayout from './layout/HeaderOnlyLayout';
 import IndexPage from './pages/advice';
 
 /*
-<HomeLayout> : 홈 헤더가 필요한 경우 (푸터O) - 기본 정렬
-<DefaultLayout> : 기본 헤더가 필요한 경우 (푸터x) - 중앙 정렬
-<HeaderOnlyLayout> : 기본 헤더가 필요한 경우 (푸터O) - 중앙 정렬
+<HomeLayout> : 홈 헤더가 필요한 경우 (푸터O)
+<DefaultLayout> : 기본 헤더가 필요한 경우 (푸터x) 
+<HeaderOnlyLayout> : 기본 헤더가 필요한 경우 (푸터O)
+
+centered : 중앙 정렬이 필요할 경우 true 값 설정(기본값 false)
+ex) <DefaultLayout centered={true}>
+
 */
 
 function App() {
@@ -35,8 +40,16 @@ function App() {
           <Route
             path='/login'
             element={
-              <HeaderOnlyLayout>
+              <HeaderOnlyLayout centered={true}>
                 <Login />
+              </HeaderOnlyLayout>
+            }
+          />
+          <Route
+            path='/signup'
+            element={
+              <HeaderOnlyLayout>
+                <SignUP />
               </HeaderOnlyLayout>
             }
           />
