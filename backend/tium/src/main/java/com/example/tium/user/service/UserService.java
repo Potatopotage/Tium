@@ -2,10 +2,13 @@ package com.example.tium.user.service;
 
 import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.tium.auth.service.AuthService;
 import com.example.tium.common.exception.BusinessException;
 import com.example.tium.user.dto.request.ModifyProfileRequest;
 import com.example.tium.user.dto.response.ProfileResponse;
@@ -15,15 +18,21 @@ import com.example.tium.user.exception.UserErrorCode;
 import com.example.tium.user.repository.UserRepository;
 
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class UserService {
 
 	private final UserRepository userRepository;
 	private final PasswordEncoder passwordEncoder;
+	private final AuthService authService;
+
+	@Autowired
+	public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, @Lazy AuthService authService) {
+		this.userRepository = userRepository;
+		this.passwordEncoder = passwordEncoder;
+		this.authService = authService;
+	}
 
 	public Optional<User> findActiveUserByEmail(String email) {
 		return userRepository.findByEmail(email);
@@ -71,5 +80,14 @@ public class UserService {
 
 		Gender gender = Gender.valueOf(request.gender());
 		user.updateProfile(request.nickname(), request.age(), gender, request.address());
+	}
+
+	@Transactional
+	public void deleteUser(String accessToken, Long userId) {
+		User user = userRepository.findActiveById(userId)
+			.orElseThrow(() -> new BusinessException(UserErrorCode.USER_NOT_FOUND));
+
+		authService.logout(accessToken, String.valueOf(userId));
+		user.delete();
 	}
 }
