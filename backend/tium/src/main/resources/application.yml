@@ -3,9 +3,9 @@ spring:
     name: tium
 
   datasource:
-    url: ${DB_URL}
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCEZ_USERNAME}
+    password: ${SPRING_DATASOURCEZ_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
