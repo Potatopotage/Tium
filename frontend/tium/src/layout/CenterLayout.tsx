@@ -21,7 +21,7 @@ const CenterLayout = ({
 
   return (
     <div
-      className={`flex min-h-screen w-screen items-center justify-center bg-white ${className}`}
+      className={`flex min-h-full w-screen items-center justify-center bg-white ${className}`}
     >
       <div className={`w-full ${maxWidthClasses[maxWidth]} px-5`}>
         {children}
