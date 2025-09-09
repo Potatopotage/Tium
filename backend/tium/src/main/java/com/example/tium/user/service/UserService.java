@@ -7,11 +7,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.tium.common.exception.BusinessException;
+import com.example.tium.user.dto.request.ModifyProfileRequest;
+import com.example.tium.user.dto.response.ProfileResponse;
 import com.example.tium.user.entity.Gender;
 import com.example.tium.user.entity.User;
 import com.example.tium.user.exception.UserErrorCode;
 import com.example.tium.user.repository.UserRepository;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -45,5 +48,28 @@ public class UserService {
 			.gender(gender)
 			.build();
 		return userRepository.save(user);
+	}
+
+	@Transactional(readOnly = true)
+	public ProfileResponse getProfile(Long userId) {
+		User user = userRepository.findActiveById(userId)
+			.orElseThrow(() -> new BusinessException(UserErrorCode.USER_NOT_FOUND));
+
+		return ProfileResponse.builder()
+			.email(user.getEmail())
+			.nickname(user.getNickname())
+			.age(user.getAge())
+			.gender(user.getGender())
+			.address(user.getAddress())
+			.build();
+	}
+
+	@Transactional
+	public void modifyProfile(@Valid ModifyProfileRequest request, Long userId) {
+		User user = userRepository.findActiveById(userId)
+			.orElseThrow(() -> new BusinessException(UserErrorCode.USER_NOT_FOUND));
+
+		Gender gender = Gender.valueOf(request.gender());
+		user.updateProfile(request.nickname(), request.age(), gender, request.address());
 	}
 }
