@@ -7,6 +7,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import com.example.tium.user.entity.Gender;
 import com.example.tium.user.entity.User;
 
 import lombok.RequiredArgsConstructor;
@@ -47,7 +48,7 @@ public class CustomUserPrincipal implements UserDetails {
 		return user.getAge();
 	}
 
-	public User.Gender getGender() {
+	public Gender getGender() {
 		return user.getGender();
 	}
 

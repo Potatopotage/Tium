@@ -5,11 +5,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.example.tium.auth.dto.request.LoginRequest;
 import com.example.tium.auth.dto.request.RefreshTokenRequest;
+import com.example.tium.auth.dto.request.SignupRequest;
 import com.example.tium.auth.dto.response.LoginResponse;
 import com.example.tium.auth.dto.response.RefreshTokenResponse;
 import com.example.tium.auth.exception.AuthErrorCode;
 import com.example.tium.common.exception.BusinessException;
 import com.example.tium.common.security.JwtTokenProvider;
+import com.example.tium.user.entity.Gender;
 import com.example.tium.user.entity.User;
 import com.example.tium.user.service.UserService;
 
@@ -22,6 +24,12 @@ public class AuthService {
 
 	private final UserService userService;
 	private final JwtTokenProvider jwtTokenProvider;
+
+	@Transactional
+	public void signup(SignupRequest request) {
+		Gender gender = Gender.valueOf(request.gender());
+		User user = userService.createUser(request.email(), request.password(), request.nickname(), gender);
+	}
 
 	@Transactional
 	public LoginResponse login(LoginRequest request) {
