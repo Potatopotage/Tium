@@ -5,6 +5,7 @@ import PlantRegister from './pages/plant/PlantRegister';
 import DefaultLayout from './layout/DefaultLayout';
 import HomeLayout from './layout/HomeLayout';
 import HeaderOnlyLayout from './layout/HeaderOnlyLayout';
+import IndexPage from './pages/advice';
 
 /*
 <HomeLayout> : 홈 헤더가 필요한 경우 (푸터O) - 기본 정렬
@@ -26,6 +27,7 @@ function App() {
             }
           />
           <Route path='/register-plant' element={<PlantRegister />} />
+          <Route path='/ai-recommend' element={<IndexPage />} />
         </Routes>
 
         {/* Auth 관련 라우터 */}
