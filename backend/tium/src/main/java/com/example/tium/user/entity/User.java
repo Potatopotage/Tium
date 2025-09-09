@@ -13,13 +13,17 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-@Table(name = "users")
+@Table(name = "user")
 @Entity
 @Getter
+@Builder
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
 public class User {
 
 	@Id
@@ -51,15 +55,6 @@ public class User {
 	@Column(name = "deleted_at")
 	private LocalDateTime deletedAt;
 
-	public User(String email, String password, String nickname, Integer age, Gender gender, String address) {
-		this.email = email;
-		this.password = password;
-		this.nickname = nickname;
-		this.age = age;
-		this.gender = gender;
-		this.address = address;
-	}
-
 	public void updatePassword(String encodedPassword) {
 		this.password = encodedPassword;
 	}
@@ -88,9 +83,5 @@ public class User {
 	@PreUpdate
 	protected void onUpdate() {
 		this.updatedAt = LocalDateTime.now();
-	}
-
-	public enum Gender {
-		M, F
 	}
 }
