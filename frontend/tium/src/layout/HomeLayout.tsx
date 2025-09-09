@@ -4,9 +4,10 @@ import Footer from '../components/common/Footer';
 
 interface HomeLayoutProps {
   children: React.ReactNode;
+  centered?: boolean;
 }
 
-function HomeLayout({ children }: HomeLayoutProps) {
+function HomeLayout({ children, centered = false }: HomeLayoutProps) {
   // Header/Footer 고정 높이 (Tailwind h-16 = 64px)
   const BAR_H = 64;
 
@@ -19,7 +20,8 @@ function HomeLayout({ children }: HomeLayoutProps) {
 
       {/* 스크롤 되는 메인 영역 */}
       <main
-        className='flex min-h-full'
+        // centered 설정한 경우 중앙정렬
+        className={`flex min-h-full ${centered ? 'items-center justify-center' : 'items-start'}`}
         style={{ paddingTop: BAR_H, paddingBottom: BAR_H }}
       >
         {children}
