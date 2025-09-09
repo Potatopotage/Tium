@@ -21,21 +21,21 @@ public class GlobalExceptionHandler {
 
 	// BusinessException 처리
 	@ExceptionHandler(BusinessException.class)
-	public ResponseEntity<ApiResponse<Void>> handleBusinessException(BusinessException e) {
+	public ResponseEntity<ApiResponse<Void>> handleBusinessException(BusinessException exception) {
 
-		log.warn("Business Exception: {} - {}", e.getErrorCode().getCode(), e.getMessage());
+		log.warn("Business Exception: {} - {}", exception.getErrorCode().getCode(), exception.getMessage());
 
-		ApiResponse<Void> response = ApiResponse.failure(e.getMessage(), e.getErrorCode().getCode());
+		ApiResponse<Void> response = ApiResponse.failure(exception.getMessage(), exception.getErrorCode().getCode());
 		return ResponseEntity
-			.status(e.getErrorCode().getHttpStatus())
+			.status(exception.getErrorCode().getHttpStatus())
 			.body(response);
 	}
 
 	// Validation 예외 처리 (@Valid)
 	@ExceptionHandler(MethodArgumentNotValidException.class)
-	public ResponseEntity<ApiResponse<Void>> handleValidationException(MethodArgumentNotValidException e) {
+	public ResponseEntity<ApiResponse<Void>> handleValidationException(MethodArgumentNotValidException exception) {
 
-		FieldError fieldError = e.getBindingResult().getFieldError();
+		FieldError fieldError = exception.getBindingResult().getFieldError();
 		String message = fieldError != null ? fieldError.getDefaultMessage() : "입력값이 올바르지 않습니다.";
 
 		log.warn("Validation Exception: {}", message);
@@ -48,9 +48,9 @@ public class GlobalExceptionHandler {
 
 	// Bind 예외 처리
 	@ExceptionHandler(BindException.class)
-	public ResponseEntity<ApiResponse<Void>> handleBindException(BindException e) {
+	public ResponseEntity<ApiResponse<Void>> handleBindException(BindException exception) {
 
-		FieldError fieldError = e.getBindingResult().getFieldError();
+		FieldError fieldError = exception.getBindingResult().getFieldError();
 		String message = fieldError != null ? fieldError.getDefaultMessage() : "입력값이 올바르지 않습니다.";
 
 		log.warn("Bind Exception: {}", message);
@@ -64,9 +64,9 @@ public class GlobalExceptionHandler {
 	// 필수 파라미터 누락 예외 처리
 	@ExceptionHandler(MissingServletRequestParameterException.class)
 	public ResponseEntity<ApiResponse<Void>> handleMissingParameterException(
-		MissingServletRequestParameterException e) {
+		MissingServletRequestParameterException exception) {
 
-		String message = String.format("필수 파라미터가 누락되었습니다: %s", e.getParameterName());
+		String message = String.format("필수 파라미터가 누락되었습니다: %s", exception.getParameterName());
 		log.warn("Missing Parameter Exception: {}", message);
 
 		ApiResponse<Void> response = ApiResponse.failure(message, CommonErrorCode.MISSING_REQUIRED_FIELD.getCode());
@@ -77,9 +77,10 @@ public class GlobalExceptionHandler {
 
 	// 타입 변환 예외 처리
 	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
-	public ResponseEntity<ApiResponse<Void>> handleTypeMismatchException(MethodArgumentTypeMismatchException e) {
+	public ResponseEntity<ApiResponse<Void>> handleTypeMismatchException(
+		MethodArgumentTypeMismatchException exception) {
 
-		String message = String.format("잘못된 파라미터 타입입니다: %s", e.getName());
+		String message = String.format("잘못된 파라미터 타입입니다: %s", exception.getName());
 		log.warn("Type Mismatch Exception: {}", message);
 
 		ApiResponse<Void> response = ApiResponse.failure(message, CommonErrorCode.INVALID_FORMAT.getCode());
@@ -91,9 +92,9 @@ public class GlobalExceptionHandler {
 	// HTTP 메소드 지원하지 않음 예외 처리
 	@ExceptionHandler(HttpRequestMethodNotSupportedException.class)
 	public ResponseEntity<ApiResponse<Void>> handleMethodNotSupportedException(
-		HttpRequestMethodNotSupportedException e) {
+		HttpRequestMethodNotSupportedException exception) {
 
-		log.warn("Method Not Supported Exception: {}", e.getMessage());
+		log.warn("Method Not Supported Exception: {}", exception.getMessage());
 
 		ApiResponse<Void> response = ApiResponse.failure(CommonErrorCode.METHOD_NOT_ALLOWED);
 		return ResponseEntity
@@ -103,9 +104,10 @@ public class GlobalExceptionHandler {
 
 	// 모든 예외의 최종 처리
 	@ExceptionHandler(Exception.class)
-	public ResponseEntity<ApiResponse<Void>> handleGeneralException(Exception e) {
+	public ResponseEntity<ApiResponse<Void>> handleGeneralException(Exception exception) {
 
-		log.error("Unexpected Exception: {} - {}", e.getClass().getSimpleName(), e.getMessage(), e);
+		log.error("Unexpected Exception: {} - {}", exception.getClass().getSimpleName(), exception.getMessage(),
+			exception);
 
 		ApiResponse<Void> response = ApiResponse.failure(CommonErrorCode.INTERNAL_SERVER_ERROR);
 		return ResponseEntity

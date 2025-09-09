@@ -9,20 +9,20 @@ import lombok.Getter;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ApiResponse<T> {
 
-	private final boolean isSuccess;
+	private final boolean success;
 	private final String message;
 	private final T content;
 	private final String errorCode;
 
-	private ApiResponse(boolean isSuccess, String message, T content) {
-		this.isSuccess = isSuccess;
+	private ApiResponse(boolean success, String message, T content) {
+		this.success = success;
 		this.message = message;
 		this.content = content;
 		this.errorCode = null;
 	}
 
-	private ApiResponse(boolean isSuccess, String message, String errorCode) {
-		this.isSuccess = isSuccess;
+	private ApiResponse(boolean success, String message, String errorCode) {
+		this.success = success;
 		this.message = message;
 		this.content = null;
 		this.errorCode = errorCode;
