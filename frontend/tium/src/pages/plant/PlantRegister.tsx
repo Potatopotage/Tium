@@ -20,6 +20,7 @@ const PlantRegister = () => {
   };
 
   const handleCropClick = (cropName: string) => {
+    console.log(cropName);
     // 여기에 모달을 띄우는 로직 또는 페이지 이동 로직을 구현합니다.
     // 예: router.push('/details');
   };
