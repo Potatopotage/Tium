@@ -11,13 +11,12 @@ import org.springframework.transaction.annotation.Transactional;
 import com.example.tium.auth.service.AuthService;
 import com.example.tium.common.exception.BusinessException;
 import com.example.tium.user.dto.request.ModifyProfileRequest;
+import com.example.tium.user.dto.request.PasswordRequest;
 import com.example.tium.user.dto.response.ProfileResponse;
 import com.example.tium.user.entity.Gender;
 import com.example.tium.user.entity.User;
 import com.example.tium.user.exception.UserErrorCode;
 import com.example.tium.user.repository.UserRepository;
-
-import jakarta.validation.Valid;
 
 @Service
 @Transactional(readOnly = true)
@@ -59,7 +58,6 @@ public class UserService {
 		return userRepository.save(user);
 	}
 
-	@Transactional(readOnly = true)
 	public ProfileResponse getProfile(Long userId) {
 		User user = userRepository.findActiveById(userId)
 			.orElseThrow(() -> new BusinessException(UserErrorCode.USER_NOT_FOUND));
@@ -74,7 +72,7 @@ public class UserService {
 	}
 
 	@Transactional
-	public void modifyProfile(@Valid ModifyProfileRequest request, Long userId) {
+	public void modifyProfile(ModifyProfileRequest request, Long userId) {
 		User user = userRepository.findActiveById(userId)
 			.orElseThrow(() -> new BusinessException(UserErrorCode.USER_NOT_FOUND));
 
@@ -89,5 +87,21 @@ public class UserService {
 
 		authService.logout(accessToken, String.valueOf(userId));
 		user.delete();
+	}
+
+	public boolean equalsPassword(PasswordRequest request, Long userId) {
+		User user = userRepository.findActiveById(userId)
+			.orElseThrow(() -> new BusinessException(UserErrorCode.USER_NOT_FOUND));
+		return validatePassword(user, request.password());
+	}
+
+	@Transactional
+	public void changePassword(PasswordRequest request, Long userId) {
+		User user = userRepository.findActiveById(userId)
+			.orElseThrow(() -> new BusinessException(UserErrorCode.USER_NOT_FOUND));
+		if (validatePassword(user, request.password())) {
+			throw new BusinessException(UserErrorCode.SAME_PASSWORD);
+		}
+		user.updatePassword(passwordEncoder.encode(request.password()));
 	}
 }

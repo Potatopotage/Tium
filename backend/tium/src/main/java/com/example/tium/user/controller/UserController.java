@@ -5,6 +5,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.tium.common.response.ApiResponse;
 import com.example.tium.common.security.CustomUserPrincipal;
 import com.example.tium.user.dto.request.ModifyProfileRequest;
+import com.example.tium.user.dto.request.PasswordRequest;
 import com.example.tium.user.dto.response.ProfileResponse;
 import com.example.tium.user.service.UserService;
 
@@ -38,7 +40,6 @@ public class UserController {
 		@Valid @RequestBody ModifyProfileRequest request,
 		@AuthenticationPrincipal CustomUserPrincipal principal) {
 		userService.modifyProfile(request, principal.getUserId());
-
 		return ResponseEntity.ok(ApiResponse.success("프로필 수정에 성공하였습니다."));
 	}
 
@@ -48,5 +49,21 @@ public class UserController {
 		@CookieValue(value = "accessToken", required = false) String accessToken) {
 		userService.deleteUser(accessToken, principal.getUserId());
 		return ResponseEntity.ok(ApiResponse.success("회원탈퇴가 완료되었습니다."));
+	}
+
+	@PostMapping("/match/password")
+	public ResponseEntity<ApiResponse<Boolean>> matchPassword(
+		@Valid @RequestBody PasswordRequest request,
+		@AuthenticationPrincipal CustomUserPrincipal principal) {
+		boolean result = userService.equalsPassword(request, principal.getUserId());
+		return ResponseEntity.ok(ApiResponse.success("비밀번호 일치 검증이 완료되었습니다.", result));
+	}
+
+	@PostMapping("password")
+	public ResponseEntity<ApiResponse<Void>> changePassword(
+		@Valid @RequestBody PasswordRequest request,
+		@AuthenticationPrincipal CustomUserPrincipal principal) {
+		userService.changePassword(request, principal.getUserId());
+		return ResponseEntity.ok(ApiResponse.success("비밀번호 변경이 완료되었습니다."));
 	}
 }
