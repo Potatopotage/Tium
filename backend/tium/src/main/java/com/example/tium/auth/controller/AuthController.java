@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.tium.auth.dto.request.DuplicateEmailRequest;
 import com.example.tium.auth.dto.request.LoginRequest;
 import com.example.tium.auth.dto.request.RefreshTokenRequest;
 import com.example.tium.auth.dto.request.SignupRequest;
@@ -83,6 +84,13 @@ public class AuthController {
 		response.addCookie(cookie);
 
 		return ResponseEntity.ok(ApiResponse.success("로그아웃에 성공하였습니다."));
+	}
+
+	@PostMapping("/duplicate/email")
+	public ResponseEntity<ApiResponse<Boolean>> validateEmail(
+		@Valid @RequestBody DuplicateEmailRequest request) {
+		boolean result = authService.validateEmail(request);
+		return ResponseEntity.ok(ApiResponse.success("이메일 중복 검증이 완료되었습니다.", result));
 	}
 
 	private Cookie createAccessTokenCookie(String refreshToken) {

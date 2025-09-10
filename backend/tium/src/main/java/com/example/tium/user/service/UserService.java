@@ -104,4 +104,8 @@ public class UserService {
 		}
 		user.updatePassword(passwordEncoder.encode(request.password()));
 	}
+
+	public boolean validateDupleEmail(String email) {
+		return userRepository.existsByEmail(email);
+	}
 }
