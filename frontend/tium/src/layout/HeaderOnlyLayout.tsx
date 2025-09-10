@@ -22,6 +22,8 @@ function HeaderOnlyLayout({
         return '작물 등록';
       case '/signup':
         return '회원가입';
+      case '/farmlist':
+        return '내 농장';
       default:
         return '페이지';
     }

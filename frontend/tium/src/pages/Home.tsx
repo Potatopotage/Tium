@@ -1,10 +1,11 @@
+import CenterLayout from '../layout/CenterLayout';
+import FarmSelector from '../components/common/FarmSelector';
+
 const Home = () => {
   return (
-    <>
-      <div className='flex h-[100px] items-center justify-center bg-gray-100'>
-        <h1 className='text-3xl font-bold text-green-500'>Hello, world!</h1>
-      </div>
-    </>
+    <CenterLayout>
+      <FarmSelector />
+    </CenterLayout>
   );
 };
 

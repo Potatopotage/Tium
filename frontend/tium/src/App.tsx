@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Home from './pages/Home';
 import Login from './pages/Auth/Login';
 import SignUP from './pages/Auth/SignUp';
+import FarmList from './pages/farm/FarmList';
 import PlantRegister from './pages/plant/PlantRegister';
 import DefaultLayout from './layout/DefaultLayout';
 import HomeLayout from './layout/HomeLayout';
@@ -50,6 +51,18 @@ function App() {
             element={
               <HeaderOnlyLayout>
                 <SignUP />
+              </HeaderOnlyLayout>
+            }
+          />
+        </Routes>
+
+        {/* farm 관련 라우터 */}
+        <Routes>
+          <Route
+            path='/farmlist'
+            element={
+              <HeaderOnlyLayout>
+                <FarmList />
               </HeaderOnlyLayout>
             }
           />
