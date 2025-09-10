@@ -26,6 +26,9 @@ services:
       - tium_network
 
   nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
     image: nginx:latest
     container_name: nginx
     restart: always
