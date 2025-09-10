@@ -27,8 +27,8 @@ services:
 
   nginx:
     build:
-      context: ./nginx
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: ./nginx/Dockerfile
     image: nginx:latest
     container_name: nginx
     restart: always
@@ -37,8 +37,8 @@ services:
       - "443:443"
 
     volumes:
-      - ./nginx/conf.d:/etc/nginx/conf.d
-      - certbot-etc:/etc/letsencrypt:ro
+      # - ./nginx/conf.d:/etc/nginx/conf.d
+      - /etc/letsencrypt:/etc/letsencrypt:ro
       - certbot-webroot:/var/www/certbot
     depends_on:
       - certbot
@@ -55,7 +55,7 @@ services:
     image: certbot/certbot
     container_name: certbot
     volumes:
-      - certbot-etc:/etc/letsencrypt
+      - /etc/letsencrypt:/etc/letsencrypt
       - certbot-webroot:/var/www/certbot
     entrypoint: /bin/sh -c
     command: >
@@ -82,7 +82,5 @@ networks:
     driver: bridge
     external: true
 volumes:
-  certbot-etc:
-    name: certbot-etc
   certbot-webroot:
     name: certbot-webroot

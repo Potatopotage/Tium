@@ -1,8 +1,7 @@
 FROM gradle:8.5-jdk17-alpine AS builder
 
 WORKDIR /build
-
-COPY build.gradle ./
+COPY build.gradle settings.gradle gradle.properties ./
 
 RUN gradle dependencies
 
