@@ -4,7 +4,7 @@ import Login from './pages/Auth/Login';
 import SignUP from './pages/Auth/SignUp';
 import FarmList from './pages/farm/FarmList';
 import PlantRegister from './pages/plant/PlantRegister';
-import DefaultLayout from './layout/DefaultLayout';
+// import DefaultLayout from './layout/DefaultLayout';
 import HomeLayout from './layout/HomeLayout';
 import HeaderOnlyLayout from './layout/HeaderOnlyLayout';
 import IndexPage from './pages/advice';
