@@ -79,8 +79,6 @@ public class FarmService {
 			.endDate(request.endDate())
 			.isMain(isMainFarm)
 			.user(user)
-			.visitCycle(request.visitCycle())
-			.workers(request.workers())
 			.build();
 
 		farmRepository.save(farm);
@@ -129,8 +127,6 @@ public class FarmService {
 			.endDate(endDate)
 			.isMain(farm.getIsMain())
 			.user(farm.getUser())
-			.visitCycle(farm.getVisitCycle())
-			.workers(request.workers() != null ? request.workers() : farm.getWorkers())
 			.build();
 
 		farmRepository.save(updatedFarm);

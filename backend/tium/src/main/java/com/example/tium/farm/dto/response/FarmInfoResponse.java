@@ -15,8 +15,6 @@ public record FarmInfoResponse(
 	LocalDate endDate,
 	Boolean isMain,
 	Long userId,
-	Byte visitCycle,
-	Byte workers,
 	boolean isActive
 ) {
 
@@ -31,8 +29,6 @@ public record FarmInfoResponse(
 			farm.getEndDate(),
 			farm.getIsMain(),
 			farm.getUser() != null ? farm.getUser().getId() : null,
-			farm.getVisitCycle(),
-			farm.getWorkers(),
 			farm.isActive()
 		);
 	}
