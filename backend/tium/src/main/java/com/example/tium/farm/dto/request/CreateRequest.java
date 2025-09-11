@@ -6,8 +6,6 @@ import java.time.LocalDate;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.FutureOrPresent;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -41,14 +39,6 @@ public record CreateRequest(
 	LocalDate endDate,
 
 	@NotNull(message = "메인 농장 여부 값은 필수입니다.")
-	Boolean isMain,
-
-	@Min(value = 1, message = "방문 주기는 1 이상이어야 합니다")
-	@Max(value = 127, message = "방문 주기는 127 이하여야 합니다")
-	Byte visitCycle,
-
-	@Min(value = 1, message = "관리 인원수는 1 이상이어야 합니다")
-	@Max(value = 127, message = "관리 인원수는 127 이하여야 합니다")
-	Byte workers
+	Boolean isMain
 ) {
 }

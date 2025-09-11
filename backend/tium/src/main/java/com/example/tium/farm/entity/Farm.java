@@ -61,12 +61,6 @@ public class Farm {
 	@JoinColumn(name = "사용자 키")
 	private User user;
 
-	@Column(name = "방문 주기")
-	private Byte visitCycle;
-
-	@Column(name = "관리인원수")
-	private Byte workers;
-
 	public boolean isActive() {
 		return endDate == null || endDate.isAfter(LocalDate.now());
 	}
@@ -85,10 +79,6 @@ public class Farm {
 
 	public void updateEndDate(LocalDate endDate) {
 		this.endDate = endDate;
-	}
-
-	public void updateWorkers(Byte workers) {
-		this.workers = workers;
 	}
 
 	public void updateIsMain(Boolean isMain) {
