@@ -1,5 +1,6 @@
 package com.example.tium.auth.controller;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.CookieValue;
@@ -26,9 +27,10 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
-public class AuthController {
-
+public class AuthController implements AuthApi {
 	private final AuthService authService;
+	@Value("${app.cookie-secure}")
+	private boolean cookieSecure;
 
 	@PostMapping("/signup")
 	public ResponseEntity<ApiResponse<Void>> signup(
@@ -37,12 +39,12 @@ public class AuthController {
 		return ResponseEntity.ok(ApiResponse.success("회원가입이 완료되었습니다."));
 	}
 
-	@PostMapping("/login")
-	public ResponseEntity<ApiResponse<LoginResponse>> login(
+	@PostMapping("/signin")
+	public ResponseEntity<ApiResponse<LoginResponse>> signin(
 		@Valid @RequestBody LoginRequest request,
 		HttpServletResponse response) {
 
-		LoginResponse loginResponse = authService.login(request);
+		LoginResponse loginResponse = authService.signin(request);
 
 		String refreshToken = loginResponse.refreshToken();
 		Cookie accessTokenCookie = createAccessTokenCookie(refreshToken);
@@ -100,7 +102,7 @@ public class AuthController {
 
 		Cookie accessTokenCookie = new Cookie("accessToken", newAccessToken);
 		accessTokenCookie.setHttpOnly(true);
-		accessTokenCookie.setSecure(false);
+		accessTokenCookie.setSecure(cookieSecure);
 		accessTokenCookie.setPath("/");
 		accessTokenCookie.setMaxAge(30 * 60);
 

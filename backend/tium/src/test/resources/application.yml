@@ -1,7 +1,32 @@
 spring:
+  application:
+    name: tium-test
+
   datasource:
     url: jdbc:h2:mem:testdb
+    username: sa
+    password:
     driver-class-name: org.h2.Driver
+
   jpa:
     hibernate:
-      ddl-auto:create-drop
+      ddl-auto: create-drop
+    show-sql: false
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
+      timeout: 2000ms
+
+# 테스트용 고정값 설정
+app:
+  cookie-secure: false
+  cors-origins: "http://localhost:3000"
+  swagger-enabled: true
+
+jwt:
+  secret: testSecretKeyForJwtTokenGenerationThatShouldBeAtLeast32Characters
+  access-token-expire: 1800000
+  refresh-token-expire: 1209600000
