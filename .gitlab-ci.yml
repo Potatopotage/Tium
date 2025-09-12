@@ -1,27 +1,38 @@
 stages:
   - build
+  - static-analysis
   - test
+
+include:
+  - template: Code-Quality.gitlab-ci.yml
 
 build-backend:
   stage: build
+  image: gradle:8.9.0-jdk17
   script:
-    # 'backend/tium' 디렉토리로 이동한 후 빌드 명령을 실행합니다.
     - cd backend/tium
     - echo "Building the backend project..."
-    - ./gradlew build
+    - gradle build
   rules:
     # 이 규칙을 통해 언제 이 작업을 실행할지 결정합니다.
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event' # 1. MR이 생성/변경되었고,
       changes:
         - backend/**/* # 2. 변경된 파일이 'backend/' 폴더 내에 있을 경우에만 실행
 
+code_quality:
+  stage: static-analysis
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+      changes:
+        - backend/**/*
+
 test-backend:
   stage: test
+  image: gradle:8.9.0-jdk17
   script:
-    # 'backend/tium' 디렉토리로 이동한 후 테스트 명령을 실행합니다.
     - cd backend/tium
     - echo "Running backend tests..."
-    - ./gradlew test
+    - gradle test
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
       changes:

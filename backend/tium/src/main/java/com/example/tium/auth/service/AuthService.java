@@ -33,7 +33,7 @@ public class AuthService {
 	}
 
 	@Transactional
-	public LoginResponse login(LoginRequest request) {
+	public LoginResponse signin(LoginRequest request) {
 		// UserService를 통해 사용자 조회
 		User user = userService.findActiveUserByEmail(request.email())
 			.orElseThrow(() -> new BusinessException(AuthErrorCode.USER_NOT_FOUND_FOR_AUTH));
