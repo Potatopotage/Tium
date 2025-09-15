@@ -73,6 +73,7 @@ networks:
   llm_network:
     name: llm_network
     driver: bridge
+    external: true
   jenkins_network:
     driver: bridge
     external: true
