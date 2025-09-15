@@ -1,4 +1,4 @@
-import axios from 'axios';
+import apiClient from './axiosInstance';
 import type {
   ApiResponse,
   SignUpRequest,
@@ -10,8 +10,8 @@ import type {
 export const checkEmailDuplicate = async (
   email: string
 ): Promise<ApiResponse<boolean>> => {
-  const response = await axios.post<ApiResponse<boolean>>(
-    '/api/auth/duplicate/email',
+  const response = await apiClient.post<ApiResponse<boolean>>(
+    '/auth/duplicate/email',
     { email }
   );
   return response.data;
@@ -20,9 +20,9 @@ export const checkEmailDuplicate = async (
 // 회원가입 API
 export const signUp = async (
   signUpData: SignUpRequest
-): Promise<ApiResponse<null>> => {
-  const response = await axios.post<ApiResponse<null>>(
-    '/api/auth/signup',
+): Promise<ApiResponse<SignUpRequest>> => {
+  const response = await apiClient.post<ApiResponse<SignUpRequest>>(
+    '/auth/signup',
     signUpData
   );
   return response.data;
@@ -32,8 +32,8 @@ export const signUp = async (
 export const signIn = async (
   signInData: SignInRequest
 ): Promise<ApiResponse<SignInResponse>> => {
-  const response = await axios.post<ApiResponse<SignInResponse>>(
-    '/api/auth/login',
+  const response = await apiClient.post<ApiResponse<SignInResponse>>(
+    '/auth/login',
     signInData
   );
   return response.data;
@@ -41,6 +41,6 @@ export const signIn = async (
 
 // 로그아웃 API
 export const signOut = async (): Promise<ApiResponse<null>> => {
-  const response = await axios.post<ApiResponse<null>>('/api/auth/logout');
+  const response = await apiClient.post<ApiResponse<null>>('/auth/logout');
   return response.data;
 };

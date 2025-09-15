@@ -7,7 +7,6 @@ interface AuthState {
   signIn: (refreshToken: string) => void;
   signOut: () => void;
   setRefreshToken: (token: string) => void;
-  clearAuth: () => void;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -38,13 +37,6 @@ export const useAuthStore = create<AuthState>()(
         set({ refreshToken: token });
       },
 
-      // 모든 인증 정보 초기화
-      clearAuth: () => {
-        set({
-          refreshToken: null,
-          isLoggedIn: false,
-        });
-      },
     }),
     {
       // storage에 저장
