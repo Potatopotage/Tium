@@ -2,7 +2,7 @@ package com.example.tium.farm.service;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,13 +10,9 @@ import org.springframework.transaction.annotation.Transactional;
 import com.example.tium.common.exception.BusinessException;
 import com.example.tium.farm.dto.request.CreateRequest;
 import com.example.tium.farm.dto.request.UpdateRequest;
-import com.example.tium.farm.dto.response.FarmInfoResponse;
 import com.example.tium.farm.entity.Farm;
 import com.example.tium.farm.exception.FarmErrorCode;
 import com.example.tium.farm.repository.FarmRepository;
-import com.example.tium.user.entity.User;
-import com.example.tium.user.exception.UserErrorCode;
-import com.example.tium.user.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -25,48 +21,29 @@ import lombok.RequiredArgsConstructor;
 @Transactional(readOnly = true)
 public class FarmService {
 
-	private static final int MAX_FARM_COUNT = 10;
 	private final FarmRepository farmRepository;
-	private final UserRepository userRepository;
 
-	public FarmInfoResponse getMainFarm(Long userId) {
-		Farm mainFarm = farmRepository.findByUserIdAndIsMainTrue(userId)
-			.orElseThrow(() -> new BusinessException(FarmErrorCode.MAIN_FARM_NOT_FOUND));
+	public List<Farm> getAllFarmsByUserId(Long userId) {
+		return farmRepository.findByUserIdOrderByIsMainDescIdAsc(userId);
+	}
 
-		return FarmInfoResponse.from(mainFarm);
+	public Optional<Farm> getMainFarmByUserId(Long userId) {
+		return farmRepository.findByUserIdAndIsMainTrue(userId);
+	}
+
+	public Farm getFarmById(Long farmId, Long userId) {
+		return farmRepository.findByIdAndUserId(farmId, userId)
+			.orElseThrow(() -> new BusinessException(FarmErrorCode.FARM_NOT_FOUND));
 	}
 
 	@Transactional
-	public void changeMainFarm(Long userId, Long farmId) {
+	public void createFarm(CreateRequest request, Long userId) {
+		validateDateRange(request.startDate(), request.endDate());
 
-		if (!farmRepository.existsByIdAndUserId(farmId, userId)) {
-			throw new BusinessException(FarmErrorCode.FARM_ACCESS_DENIED);
-		}
+		long existingFarmCount = farmRepository.countByUserId(userId);
+		boolean shouldBeMain = existingFarmCount == 0 || request.isMain();
 
-		farmRepository.updateAllIsMainToFalse(userId);
-
-		farmRepository.updateIsMainToTrue(farmId, userId);
-	}
-
-	@Transactional
-	public void createFarm(Long userId, CreateRequest request) {
-
-		User user = userRepository.findById(userId)
-			.orElseThrow(() -> new BusinessException(UserErrorCode.USER_NOT_FOUND));
-
-		long farmCount = farmRepository.countByUserId(userId);
-		if (farmCount >= MAX_FARM_COUNT) {
-			throw new BusinessException(FarmErrorCode.FARM_LIMIT_EXCEEDED);
-		}
-
-		if (request.endDate() != null && request.startDate() != null
-			&& request.endDate().isBefore(request.startDate())) {
-			throw new BusinessException(FarmErrorCode.INVALID_DATE_RANGE);
-		}
-
-		boolean isMainFarm = (farmCount == 0) || (request.isMain() != null && request.isMain());
-
-		if (isMainFarm) {
+		if (shouldBeMain) {
 			farmRepository.updateAllIsMainToFalse(userId);
 		}
 
@@ -75,60 +52,70 @@ public class FarmService {
 			.longitude(request.longitude())
 			.address(request.address())
 			.nickname(request.nickname())
-			.startDate(request.startDate() != null ? request.startDate() : LocalDate.now())
+			.startDate(request.startDate())
 			.endDate(request.endDate())
-			.isMain(isMainFarm)
-			.user(user)
+			.isMain(shouldBeMain)
+			.userId(userId)
 			.build();
 
 		farmRepository.save(farm);
-	}
 
-	public List<FarmInfoResponse> getFarmList(Long userId) {
-		List<Farm> farms = farmRepository.findByUserIdOrderByIsMainDescIdAsc(userId);
-		return farms.stream()
-			.map(FarmInfoResponse::from)
-			.collect(Collectors.toList());
-	}
-
-	public FarmInfoResponse getFarmDetail(Long userId, Long farmId) {
-		Farm farm = farmRepository.findByIdAndUserId(farmId, userId)
-			.orElseThrow(() -> new BusinessException(FarmErrorCode.FARM_NOT_FOUND));
-
-		return FarmInfoResponse.from(farm);
+		if (existingFarmCount > 0 && !request.isMain()) {
+			setLatestFarmAsMain(userId);
+		}
 	}
 
 	@Transactional
-	public void deleteFarm(Long userId, Long farmId) {
-		Farm farm = farmRepository.findByIdAndUserId(farmId, userId)
-			.orElseThrow(() -> new BusinessException(FarmErrorCode.FARM_NOT_FOUND));
+	public void updateFarm(Long farmId, Long userId, UpdateRequest request) {
+		Farm farm = getFarmById(farmId, userId);
+		validateDateRange(request.startDate(), request.endDate());
 
-		farmRepository.delete(farm);
+		farm.updateWith(
+			request.latitude(),
+			request.longitude(),
+			request.address(),
+			request.nickname(),
+			request.startDate(),
+			request.endDate()
+		);
 	}
 
 	@Transactional
-	public void updateFarm(Long userId, Long farmId, UpdateRequest request) {
-		Farm farm = farmRepository.findByIdAndUserId(farmId, userId)
-			.orElseThrow(() -> new BusinessException(FarmErrorCode.FARM_NOT_FOUND));
+	public void deleteFarm(Long farmId, Long userId) {
+		Farm farm = getFarmById(farmId, userId);
+		boolean wasMainFarm = farm.isMain();
 
-		LocalDate startDate = request.startDate() != null ? request.startDate() : farm.getStartDate();
-		LocalDate endDate = request.endDate() != null ? request.endDate() : farm.getEndDate();
-		if (endDate.isBefore(startDate)) {
-			throw new BusinessException(FarmErrorCode.INVALID_DATE_RANGE);
+		farm.softDelete();
+
+		if (wasMainFarm) {
+			long remainingFarmCount = farmRepository.countByUserId(userId);
+			if (remainingFarmCount > 0) {
+				setLatestFarmAsMain(userId);
+			}
+		}
+	}
+
+	@Transactional
+	public void changeMainFarm(Long farmId, Long userId) {
+		if (!farmRepository.existsByIdAndUserId(farmId, userId)) {
+			throw new BusinessException(FarmErrorCode.FARM_NOT_FOUND);
 		}
 
-		Farm updatedFarm = Farm.builder()
-			.id(farm.getId())
-			.latitude(farm.getLatitude())
-			.longitude(farm.getLongitude())
-			.address(farm.getAddress())
-			.nickname(request.nickname() != null ? request.nickname() : farm.getNickname())
-			.startDate(startDate)
-			.endDate(endDate)
-			.isMain(farm.getIsMain())
-			.user(farm.getUser())
-			.build();
+		farmRepository.updateAllIsMainToFalse(userId);
+		farmRepository.updateIsMainToTrue(farmId, userId);
+	}
 
-		farmRepository.save(updatedFarm);
+	private void validateDateRange(LocalDate startDate, LocalDate endDate) {
+		if (endDate != null && endDate.isBefore(startDate)) {
+			throw new BusinessException(FarmErrorCode.INVALID_DATE_RANGE);
+		}
+	}
+
+	private void setLatestFarmAsMain(Long userId) {
+		Optional<Farm> latestFarm = farmRepository.findLatestByUserId(userId);
+		if (latestFarm.isPresent()) {
+			farmRepository.updateAllIsMainToFalse(userId);
+			farmRepository.updateIsMainToTrue(latestFarm.get().getId(), userId);
+		}
 	}
 }

@@ -2,6 +2,7 @@ package com.example.tium.farm.entity;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import com.example.tium.user.entity.User;
 
@@ -13,6 +14,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -25,41 +28,50 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
-@Builder
+@Builder(toBuilder = true)
 public class Farm {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "고유 키")
+	@Column(name = "id")
 	private Long id;
 
-	@Column(name = "위도", precision = 10, scale = 6, nullable = false)
+	@Column(name = "latitude", precision = 10, scale = 6, nullable = false)
 	private BigDecimal latitude;
 
-	@Column(name = "경도", precision = 10, scale = 6, nullable = false)
+	@Column(name = "longitude", precision = 10, scale = 6, nullable = false)
 	private BigDecimal longitude;
 
-	@Column(name = "주소", length = 256)
+	@Column(name = "address", length = 256)
 	private String address;
 
-	@Column(name = "별명", length = 20)
+	@Column(name = "nickname", length = 20)
 	private String nickname;
 
-	@Column(name = "시작 날짜", nullable = false)
+	@Column(name = "start_date", nullable = false)
 	private LocalDate startDate;
 
-	@Column(name = "종료 날짜")
+	@Column(name = "end_date")
 	private LocalDate endDate;
 
-	@Column(name = "메인 농장 여부")
+	@Column(name = "is_main")
 	private Boolean isMain;
 
-	@Column(name = "사용자 키", nullable = false, insertable = false, updatable = false)
+	@Column(name = "user_id", nullable = false)
 	private Long userId;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "사용자 키")
+	@JoinColumn(name = "user_id", insertable = false, updatable = false)
 	private User user;
+
+	@Column(name = "deleted_at")
+	private LocalDateTime deletedAt;
+
+	@Column(name = "created_at", nullable = false)
+	private LocalDateTime createdAt;
+
+	@Column(name = "updated_at", nullable = false)
+	private LocalDateTime updatedAt;
 
 	public boolean isActive() {
 		return endDate == null || endDate.isAfter(LocalDate.now());
@@ -69,19 +81,37 @@ public class Farm {
 		return isMain != null && isMain;
 	}
 
-	public void updateNickname(String nickname) {
+	public void updateWith(BigDecimal latitude, BigDecimal longitude, String address,
+		String nickname, LocalDate startDate, LocalDate endDate) {
+		this.latitude = latitude;
+		this.longitude = longitude;
+		this.address = address;
 		this.nickname = nickname;
-	}
-
-	public void updateStartDate(LocalDate startDate) {
 		this.startDate = startDate;
-	}
-
-	public void updateEndDate(LocalDate endDate) {
 		this.endDate = endDate;
 	}
 
 	public void updateIsMain(Boolean isMain) {
 		this.isMain = isMain;
+	}
+
+	@PrePersist
+	protected void onCreate() {
+		LocalDateTime now = LocalDateTime.now();
+		this.createdAt = now;
+		this.updatedAt = now;
+	}
+
+	@PreUpdate
+	protected void onUpdate() {
+		this.updatedAt = LocalDateTime.now();
+	}
+
+	public void softDelete() {
+		this.deletedAt = LocalDateTime.now();
+	}
+
+	public boolean isDeleted() {
+		return deletedAt != null;
 	}
 }
