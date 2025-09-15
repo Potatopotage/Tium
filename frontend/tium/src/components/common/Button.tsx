@@ -26,10 +26,10 @@ const Button = ({
       disabled={disabled}
       style={
         {
-          backgroundColor: backgroundColor,
+          backgroundColor: disabled ? '#9CA3AF' : backgroundColor,
         } as React.CSSProperties
       }
-      className={`block w-full px-6 py-3 font-medium text-white ${roundedButton ? 'rounded-full' : 'rounded-lg'} shadow-md focus:outline-none focus:ring-2 focus:ring-opacity-50 disabled:cursor-not-allowed disabled:bg-gray-400 ${className}`.trim()}
+      className={`block w-full px-6 py-3 font-medium text-white ${roundedButton ? 'rounded-full' : 'rounded-lg'} shadow-md focus:outline-none focus:ring-2 focus:ring-opacity-50 disabled:cursor-not-allowed ${className}`.trim()}
     >
       {children}
     </button>
