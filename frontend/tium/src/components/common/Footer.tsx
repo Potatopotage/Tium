@@ -74,7 +74,7 @@ function Footer() {
         </svg>
       ),
       // 추후 경로 입력
-      path: '#',
+      path: '/mypage',
     },
   ];
 

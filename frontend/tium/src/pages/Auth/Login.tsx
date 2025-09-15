@@ -2,8 +2,17 @@ import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
 import CenterLayout from '../../layout/CenterLayout';
 import kongbuImage from '../../assets/kongbu/kongbu_basic.png';
+import { useSignIn } from '../../hooks/auth/useSignIn';
 
 const Login = () => {
+  const {
+    formData,
+    errors,
+    isLoading,
+    handleInputChange,
+    handleSignIn,
+    isFormValid,
+  } = useSignIn();
   return (
     <CenterLayout>
       <div className='mx-auto w-full max-w-sm space-y-8'>
@@ -32,6 +41,9 @@ const Login = () => {
             label='이메일'
             type='email'
             placeholder='이메일을 입력해주세요'
+            value={formData.email}
+            onChange={(e) => handleInputChange('email', e.target.value)}
+            error={errors.email}
             required
           />
 
@@ -39,10 +51,15 @@ const Login = () => {
             label='비밀번호'
             type='password'
             placeholder='비밀번호를 입력해주세요'
+            value={formData.password}
+            onChange={(e) => handleInputChange('password', e.target.value)}
+            error={errors.password}
             required
           />
 
-          <Button>로그인</Button>
+          <Button onClick={handleSignIn} disabled={!isFormValid() || isLoading}>
+            {isLoading ? '로그인 중...' : '로그인'}
+          </Button>
         </div>
 
         {/* 회원가입 링크 */}

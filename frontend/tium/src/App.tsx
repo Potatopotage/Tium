@@ -4,6 +4,7 @@ import Login from './pages/Auth/Login';
 import SignUP from './pages/Auth/SignUp';
 import FarmList from './pages/farm/FarmList';
 import PlantRegister from './pages/plant/PlantRegister';
+import MyPage from './pages/user/MyPage';
 // import DefaultLayout from './layout/DefaultLayout';
 import HomeLayout from './layout/HomeLayout';
 import HeaderOnlyLayout from './layout/HeaderOnlyLayout';
@@ -34,10 +35,8 @@ function App() {
           />
           <Route path='/register-plant' element={<PlantRegister />} />
           <Route path='/ai-recommend' element={<IndexPage />} />
-        </Routes>
 
-        {/* Auth 관련 라우터 */}
-        <Routes>
+          {/* Auth 관련 라우터 */}
           <Route
             path='/login'
             element={
@@ -54,16 +53,24 @@ function App() {
               </HeaderOnlyLayout>
             }
           />
-        </Routes>
 
-        {/* farm 관련 라우터 */}
-        <Routes>
+          {/* farm 관련 라우터 */}
           <Route
             path='/farmlist'
             element={
               <HeaderOnlyLayout>
                 <FarmList />
               </HeaderOnlyLayout>
+            }
+          />
+
+          {/* user 관련 라우터 */}
+          <Route
+            path='/mypage'
+            element={
+              <HomeLayout>
+                <MyPage />
+              </HomeLayout>
             }
           />
         </Routes>
