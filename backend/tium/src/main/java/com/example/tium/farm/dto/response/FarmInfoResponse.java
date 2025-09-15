@@ -14,8 +14,7 @@ public record FarmInfoResponse(
 	LocalDate startDate,
 	LocalDate endDate,
 	Boolean isMain,
-	Long userId,
-	boolean isActive
+	Long userId
 ) {
 
 	public static FarmInfoResponse from(Farm farm) {
@@ -28,8 +27,7 @@ public record FarmInfoResponse(
 			farm.getStartDate(),
 			farm.getEndDate(),
 			farm.getIsMain(),
-			farm.getUser() != null ? farm.getUser().getId() : null,
-			farm.isActive()
+			farm.getUser() != null ? farm.getUser().getId() : null
 		);
 	}
 }
