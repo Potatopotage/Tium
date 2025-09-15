@@ -50,6 +50,7 @@ services:
       - jenkins_network
       - portainer_network
       - minio_network
+      - llm_network
 
   certbot:
     image: certbot/certbot
@@ -68,6 +69,9 @@ services:
 networks:
   tium_network:
     name: tium_network
+    driver: bridge
+  llm_network:
+    name: llm_network
     driver: bridge
   jenkins_network:
     driver: bridge
