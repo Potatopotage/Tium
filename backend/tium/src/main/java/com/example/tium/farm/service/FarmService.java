@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.example.tium.common.exception.BusinessException;
 import com.example.tium.farm.dto.request.CreateRequest;
 import com.example.tium.farm.dto.request.UpdateRequest;
+import com.example.tium.farm.dto.response.FarmInfoResponse;
 import com.example.tium.farm.entity.Farm;
 import com.example.tium.farm.exception.FarmErrorCode;
 import com.example.tium.farm.repository.FarmRepository;
@@ -23,8 +24,12 @@ public class FarmService {
 
 	private final FarmRepository farmRepository;
 
-	public List<Farm> getAllFarmsByUserId(Long userId) {
-		return farmRepository.findByUserIdOrderByIsMainDescIdAsc(userId);
+	public List<FarmInfoResponse> getAllFarmsByUserId(Long userId) {
+
+		return farmRepository.findByUserIdOrderByIsMainDescIdAsc(userId)
+			.stream()
+			.map(FarmInfoResponse::from)
+			.toList();
 	}
 
 	public Optional<Farm> getMainFarmByUserId(Long userId) {
@@ -34,6 +39,10 @@ public class FarmService {
 	public Farm getFarmById(Long farmId, Long userId) {
 		return farmRepository.findByIdAndUserId(farmId, userId)
 			.orElseThrow(() -> new BusinessException(FarmErrorCode.FARM_NOT_FOUND));
+	}
+
+	public FarmInfoResponse getFarmInfoById(Long farmId, Long userId) {
+		return FarmInfoResponse.from(getFarmById(farmId, userId));
 	}
 
 	@Transactional

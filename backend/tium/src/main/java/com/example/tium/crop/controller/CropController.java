@@ -55,8 +55,7 @@ public class CropController implements CropApi {
 		@AuthenticationPrincipal CustomUserPrincipal principal,
 		@PathVariable Long farmId) {
 		List<CropResponse> response = cropService.getCropsByUserAndFarm(principal.getUserId(), farmId);
-		String message = response.isEmpty() ? "등록된 작물이 없습니다." : "작물 목록이 조회되었습니다.";
-		return ResponseEntity.ok(ApiResponse.success(message, response));
+		return ResponseEntity.ok(ApiResponse.success("작물 목록이 조회되었습니다.", response));
 	}
 
 	@GetMapping("/status/{status}")
@@ -65,8 +64,7 @@ public class CropController implements CropApi {
 		@PathVariable Long farmId,
 		@PathVariable String status) {
 		List<CropResponse> response = cropService.getCropsByStatusAndUserFarm(principal.getUserId(), farmId, status);
-		String message = response.isEmpty() ? status + " 상태의 작물이 없습니다." : status + " 상태의 작물 목록이 조회되었습니다.";
-		return ResponseEntity.ok(ApiResponse.success(message, response));
+		return ResponseEntity.ok(ApiResponse.success("상태의 작물 목록이 조회되었습니다.", response));
 	}
 
 	@PutMapping("/{cropId}")

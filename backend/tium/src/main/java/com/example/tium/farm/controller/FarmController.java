@@ -38,9 +38,7 @@ public class FarmController implements FarmApi {
 
 		Optional<Farm> mainFarm = farmService.getMainFarmByUserId(principal.getUserId());
 		FarmInfoResponse response = mainFarm.map(FarmInfoResponse::from).orElse(null);
-		String message = mainFarm.isPresent() ? "메인 농장이 조회되었습니다." : "메인 농장이 없습니다.";
-
-		return ResponseEntity.ok(ApiResponse.success(message, response));
+		return ResponseEntity.ok(ApiResponse.success("메인 농장이 조회되었습니다.", response));
 	}
 
 	@PutMapping("/main/{id}")
@@ -63,9 +61,7 @@ public class FarmController implements FarmApi {
 	public ResponseEntity<ApiResponse<List<FarmInfoResponse>>> getFarmList(
 		@AuthenticationPrincipal CustomUserPrincipal principal) {
 
-		List<Farm> farmList = farmService.getAllFarmsByUserId(principal.getUserId());
-		List<FarmInfoResponse> responseList = farmList.stream().map(FarmInfoResponse::from).toList();
-
+		List<FarmInfoResponse> responseList = farmService.getAllFarmsByUserId(principal.getUserId());
 		return ResponseEntity.ok(ApiResponse.success("농장 목록이 조회되었습니다.", responseList));
 	}
 
@@ -73,8 +69,7 @@ public class FarmController implements FarmApi {
 	public ResponseEntity<ApiResponse<FarmInfoResponse>> getFarmDetail(
 		@AuthenticationPrincipal CustomUserPrincipal principal, @PathVariable("id") Long farmId) {
 
-		Farm farm = farmService.getFarmById(farmId, principal.getUserId());
-		FarmInfoResponse response = FarmInfoResponse.from(farm);
+		FarmInfoResponse response = farmService.getFarmInfoById(farmId, principal.getUserId());
 		return ResponseEntity.ok(ApiResponse.success("농장 상세 정보가 조회되었습니다.", response));
 	}
 
