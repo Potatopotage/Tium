@@ -71,7 +71,6 @@ networks:
     name: tium_network
     driver: bridge
   llm_network:
-    name: llm_network
     driver: bridge
     external: true
   jenkins_network:
