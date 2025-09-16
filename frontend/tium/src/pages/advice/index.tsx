@@ -1,7 +1,11 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import TaskAdvice from '../../components/advice/TaskAdvice';
+import CropAdviceCard from '../../components/advice/CropsAdvice';
 
 const IndexPage = () => {
+  const navigate = useNavigate();
+
   // 전체 할 일 목록
   const allTasks = [
     {
@@ -69,8 +73,15 @@ const IndexPage = () => {
   const handleAddTask = (taskId: number) => {
     alert(`Task ID ${taskId}가 추가되었습니다!`);
   };
+
+  // --- 작물 추천 카드 관련 로직 ---
+  const handleRecommendClick = () => {
+    navigate('/crops-survey');
+  };
+
   return (
-    <div className='p-4'>
+    <div className='flex flex-col items-center space-y-6 p-4'>
+      <CropAdviceCard onRecommendClick={handleRecommendClick} />
       <TaskAdvice
         tasks={filteredTasks}
         onAddClick={handleAddTask}

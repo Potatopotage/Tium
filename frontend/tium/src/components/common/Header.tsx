@@ -3,16 +3,24 @@ import { useNavigate } from 'react-router-dom';
 interface HeaderProps {
   title?: string;
   showBackButton?: boolean;
+  onBackClick?: () => void;
 }
 
-function Header({ title = '페이지', showBackButton = true }: HeaderProps) {
+function Header({
+  title = '페이지',
+  showBackButton = true,
+  onBackClick,
+}: HeaderProps) {
   const navigate = useNavigate();
 
   // 뒤로 가기 클릭
   const handleBackClick = () => {
-    navigate(-1);
+    if (onBackClick) {
+      onBackClick();
+    } else {
+      navigate(-1);
+    }
   };
-
   return (
     <header className='relative z-50 border-b border-gray-200 bg-white'>
       <div className='flex items-center justify-between px-4 py-3'>

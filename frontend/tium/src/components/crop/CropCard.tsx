@@ -1,5 +1,3 @@
-import React from 'react';
-
 interface CropCardProps {
   name: string;
   imageSrc: string;
@@ -8,13 +6,13 @@ interface CropCardProps {
   onClick: () => void;
 }
 
-const CropCard: React.FC<CropCardProps> = ({
+const CropCard = ({
   name,
   imageSrc,
   plantedDate,
   progress,
   onClick,
-}) => {
+}: CropCardProps) => {
   return (
     <div
       className='flex cursor-pointer items-center space-x-4 rounded-lg bg-white p-4 shadow-sm transition-shadow hover:shadow-md'

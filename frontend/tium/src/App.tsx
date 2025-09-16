@@ -1,4 +1,11 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+// 레이아웃
+import DefaultLayout from './layout/DefaultLayout';
+import HomeLayout from './layout/HomeLayout';
+import HeaderOnlyLayout from './layout/HeaderOnlyLayout';
+import ToastContainer from './components/common/ToastContainer';
+
+// 페이지
 import Home from './pages/Home';
 import SignIn from './pages/auth/SignIn';
 import SignUP from './pages/auth/SignUp';
@@ -7,11 +14,9 @@ import MyPage from './pages/user/MyPage';
 import CropsSelect from './pages/crops/CropsSelect';
 import CropRegister from './pages/crops/CropRegister';
 import CropDetail from './pages/crops/CropDetail';
-import DefaultLayout from './layout/DefaultLayout';
-import HomeLayout from './layout/HomeLayout';
-import HeaderOnlyLayout from './layout/HeaderOnlyLayout';
 import IndexPage from './pages/advice';
-import ToastContainer from './components/common/ToastContainer';
+import CropSurvey from './pages/advice/CropSurvey';
+import CropSurveyResult from './pages/advice/CropSurveyResult';
 
 /*
 
@@ -61,7 +66,25 @@ function App() {
             </DefaultLayout>
           }
         />
-        <Route path='/ai-recommend' element={<IndexPage />} />
+
+        {/* 추천 관련 라우터 */}
+        <Route
+          path='/ai-recommend'
+          element={
+            <HomeLayout>
+              <IndexPage />
+            </HomeLayout>
+          }
+        />
+        <Route path='/crops-survey' element={<CropSurvey />} />
+        <Route
+          path='/crop-survey/results'
+          element={
+            <DefaultLayout>
+              <CropSurveyResult />
+            </DefaultLayout>
+          }
+        />
 
         {/* Auth 관련 라우터 */}
         <Route

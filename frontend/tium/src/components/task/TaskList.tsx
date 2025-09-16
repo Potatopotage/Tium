@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useTaskList } from '../../hooks/task/useTaskList';
 import { getWeekOfMonthString } from '../../utils/dateUtils';
 import TaskItem from './TaskItem';
@@ -7,7 +7,7 @@ interface TaskListProps {
   cropId: number;
 }
 
-const TaskList: React.FC<TaskListProps> = ({ cropId }) => {
+const TaskList = ({ cropId }: TaskListProps) => {
   const [currentDate, setCurrentDate] = useState(new Date());
 
   const {
