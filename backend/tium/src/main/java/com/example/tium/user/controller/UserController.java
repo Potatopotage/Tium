@@ -24,7 +24,7 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/me")
 @RequiredArgsConstructor
-public class UserController {
+public class UserController implements UserApi {
 
 	private final UserService userService;
 

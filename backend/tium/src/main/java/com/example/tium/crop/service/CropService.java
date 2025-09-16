@@ -147,6 +147,17 @@ public class CropService {
 		cropRepository.saveAll(crops);
 	}
 
+	public Crop getCropById(Long cropId) {
+		return cropRepository.findById(cropId)
+			.orElseThrow(() -> new BusinessException(CropErrorCode.CROP_NOT_FOUND));
+	}
+
+	public void validateCropOwnership(Long cropId, Long userId) {
+		Crop crop = cropRepository.findById(cropId)
+			.orElseThrow(() -> new BusinessException(CropErrorCode.CROP_NOT_FOUND));
+		validateCropOwnership(crop, userId);
+	}
+
 	private void validateCropOwnership(Crop crop, Long userId) {
 		if (!crop.getUserId().equals(userId)) {
 			throw new BusinessException(CropErrorCode.CROP_ACCESS_DENIED);

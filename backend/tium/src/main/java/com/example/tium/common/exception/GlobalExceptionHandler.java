@@ -2,6 +2,7 @@ package com.example.tium.common.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -10,8 +11,10 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.example.tium.common.response.ApiResponse;
+import com.fasterxml.jackson.databind.JsonMappingException;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -31,6 +34,18 @@ public class GlobalExceptionHandler {
 			.body(response);
 	}
 
+	// 존재하지 않는 엔드포인트 요청 예외 처리
+	@ExceptionHandler(NoResourceFoundException.class)
+	public ResponseEntity<ApiResponse<Void>> handleNoResourceFoundException(NoResourceFoundException exception) {
+
+		log.warn("No Resource Found Exception: {}", exception.getMessage());
+
+		ApiResponse<Void> response = ApiResponse.failure(CommonErrorCode.NOT_FOUND);
+		return ResponseEntity
+			.status(HttpStatus.NOT_FOUND)
+			.body(response);
+	}
+
 	// Validation 예외 처리 (@Valid)
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<ApiResponse<Void>> handleValidationException(MethodArgumentNotValidException exception) {
@@ -44,6 +59,36 @@ public class GlobalExceptionHandler {
 		return ResponseEntity
 			.status(HttpStatus.BAD_REQUEST)
 			.body(response);
+	}
+
+	@ExceptionHandler(HttpMessageNotReadableException.class)
+	public ResponseEntity<ApiResponse<Void>> handleJsonParseException(
+		HttpMessageNotReadableException exception) {
+
+		String message = "잘못된 요청 형식입니다.";
+
+		if (exception.getCause() instanceof JsonMappingException jsonMapping) {
+			// 필드명 추출
+			String fieldName = null;
+			if (!jsonMapping.getPath().isEmpty()) {
+				fieldName = jsonMapping.getPath().get(0).getFieldName();
+			}
+
+			// 잘못된 값 추출
+			String originalMessage = exception.getMessage();
+			if (originalMessage.contains("Unrecognized token")) {
+				int start = originalMessage.indexOf("'") + 1;
+				int end = originalMessage.indexOf("'", start);
+				if (start > 0 && end > start) {
+					String invalidValue = originalMessage.substring(start, end);
+					message = String.format("'%s' 필드의 값 '%s'이(가) 올바르지 않습니다.",
+						fieldName != null ? fieldName : "unknown", invalidValue);
+				}
+			}
+		}
+
+		return ResponseEntity.badRequest()
+			.body(ApiResponse.failure(message, CommonErrorCode.INVALID_FORMAT.getCode()));
 	}
 
 	// Bind 예외 처리

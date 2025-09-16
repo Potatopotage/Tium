@@ -13,7 +13,11 @@ public class SwaggerSecurityConfig {
 	@Bean
 	@Order(1)
 	public SecurityFilterChain swaggerFilterChain(HttpSecurity http) throws Exception {
-		return http.securityMatcher("/swagger-ui/**", "/v3/api-docs/**")
+		return http.securityMatcher(
+				"/docs/**",
+				"/api-docs/**",
+				"/v3/api-docs/**",
+				"/swagger-ui/**")
 			.authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
 			.build();
 	}
