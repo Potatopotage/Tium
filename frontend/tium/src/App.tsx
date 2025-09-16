@@ -6,7 +6,8 @@ import FarmList from './pages/farm/FarmList';
 import MyPage from './pages/user/MyPage';
 import CropsSelect from './pages/crops/CropsSelect';
 import CropRegister from './pages/crops/CropRegister';
-// import DefaultLayout from './layout/DefaultLayout';
+import CropDetail from './pages/crops/CropDetail';
+import DefaultLayout from './layout/DefaultLayout';
 import HomeLayout from './layout/HomeLayout';
 import HeaderOnlyLayout from './layout/HeaderOnlyLayout';
 import IndexPage from './pages/advice';
@@ -50,6 +51,14 @@ function App() {
             <HeaderOnlyLayout>
               <CropRegister />
             </HeaderOnlyLayout>
+          }
+        />
+        <Route
+          path='/farms/:farmId/crops/:cropId'
+          element={
+            <DefaultLayout>
+              <CropDetail />
+            </DefaultLayout>
           }
         />
         <Route path='/ai-recommend' element={<IndexPage />} />

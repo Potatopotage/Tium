@@ -1,13 +1,49 @@
 import { http, HttpResponse } from 'msw';
 import { dummyFarms } from '../data/farms';
+import type { RegisterCropRequest } from '../types/crops';
 
-// 1. 요청 본문의 데이터 타입을 정의합니다.
-interface RegisterCropRequest {
-  cropName: string;
-  cropNickname: string;
-  cropStartedAt: string;
-  cropEndedAt: string;
-}
+// 작물 상세 정보 임시 데이터
+const dummyCropDetail = {
+  id: 1,
+  plantingDate: '2025-08-01',
+  harvestDate: '2025-11-30',
+  cropStatus: 'PROGRESS',
+  cropAlias: '튼튼한 감자',
+  farmId: 1,
+  userId: 1,
+  cropRefId: 1,
+  cropCategory: '뿌리채소',
+  cropSpecies: '감자',
+  createdAt: '2025-08-01T10:00:00',
+  updatedAt: '2025-09-15T10:00:00',
+};
+
+// 작물별 할 일 목록 임시 데이터
+const dummyTasks = [
+  {
+    id: 1,
+    plant_id: 1,
+    date: '2025-09-15',
+    // API 명세대로 contents는 JSON 형태의 문자열이어야 합니다.
+    contents: JSON.stringify({
+      contents: [
+        { checked: true, text: '물 주기' },
+        { checked: false, text: '영양제 주기' },
+      ],
+    }),
+  },
+  {
+    id: 2,
+    plant_id: 1,
+    date: '2025-09-22',
+    contents: JSON.stringify({
+      contents: [
+        { checked: false, text: '잡초 제거' },
+        { checked: false, text: '가지치기' },
+      ],
+    }),
+  },
+];
 
 export const handlers = [
   // 예시
@@ -68,5 +104,33 @@ export const handlers = [
       },
       { status: 201 }
     );
+  }),
+
+  // --- [신규] 작물 상세 정보 조회 API 핸들러 (getCropDetail) ---
+  http.get('/api/farms/:farmId/crops/:cropId', ({ params }) => {
+    const { farmId, cropId } = params;
+    console.log(
+      `[MSW] 작물 상세 정보 조회: farmId=${farmId}, cropId=${cropId}`
+    );
+
+    // 성공 응답 반환
+    return HttpResponse.json({
+      isSuccess: true,
+      message: '작물 상세 정보가 조회되었습니다.',
+      content: dummyCropDetail,
+    });
+  }),
+
+  // --- [신규] 작물별 할 일 목록 조회 API 핸들러 (getTaskList) ---
+  http.get('/api/crops/:cropId/tasks', ({ params }) => {
+    const { cropId } = params;
+    console.log(`[MSW] 할 일 목록 조회: cropId=${cropId}`);
+
+    // 성공 응답 반환
+    return HttpResponse.json({
+      isSuccess: true,
+      message: '할 일 목록 조회에 성공하였습니다.',
+      content: dummyTasks,
+    });
   }),
 ];
