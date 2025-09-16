@@ -4,12 +4,14 @@ interface CenterLayoutProps {
   children: React.ReactNode;
   maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
   className?: string;
+  verticalAlign?: 'center' | 'top';
 }
 
 const CenterLayout = ({
   children,
   maxWidth = 'md',
   className = '',
+  verticalAlign = 'center',
 }: CenterLayoutProps) => {
   const maxWidthClasses = {
     sm: 'max-w-sm',
@@ -21,7 +23,9 @@ const CenterLayout = ({
 
   return (
     <div
-      className={`flex min-h-full w-screen items-center justify-center bg-white ${className}`}
+      className={`flex min-h-full w-screen justify-center bg-white ${
+        verticalAlign === 'center' ? 'items-center' : ''
+      } ${className}`}
     >
       <div className={`w-full ${maxWidthClasses[maxWidth]} px-5`}>
         {children}

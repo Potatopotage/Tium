@@ -1,11 +1,10 @@
-import React from 'react';
 import type { UITask } from '../../types/task';
 
 interface TodoItemProps {
   task: UITask;
 }
 
-const TaskItem: React.FC<TodoItemProps> = ({ task }) => {
+const TaskItem = ({ task }: TodoItemProps) => {
   return (
     <div key={task.id} className='flex items-center rounded-lg bg-gray-50 p-3'>
       <div

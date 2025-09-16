@@ -28,7 +28,7 @@ function Footer() {
         </svg>
       ),
       // 추후 경로 입력
-      path: '#',
+      path: '/ai-recommend',
     },
     {
       id: 'home',
@@ -73,7 +73,6 @@ function Footer() {
           <path d='M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662' />
         </svg>
       ),
-      // 추후 경로 입력
       path: '/mypage',
     },
   ];
