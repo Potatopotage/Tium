@@ -4,7 +4,7 @@ import CenterLayout from '../../layout/CenterLayout';
 import kongbuImage from '../../assets/kongbu/kongbu_basic.png';
 import { useSignIn } from '../../hooks/auth/useSignIn';
 
-const Login = () => {
+const SignIn = () => {
   const {
     formData,
     errors,
@@ -79,4 +79,4 @@ const Login = () => {
   );
 };
 
-export default Login;
+export default SignIn;

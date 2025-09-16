@@ -4,6 +4,7 @@ import { signUp, signIn as signInAPI } from '../../api/authService';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useEmailCheck } from './useEmailCheck';
 import { validatePassword, validateConfirmPassword } from './useAuthValidation';
+import { useToast } from '../common/useToast';
 import type {
   SignUpFormData,
   SignUpErrors,
@@ -27,6 +28,7 @@ export const useSignUp = (): UseSignUpReturn => {
   const navigate = useNavigate();
   const { signIn } = useAuthStore();
   const { validateEmail } = useEmailCheck();
+  const { showSuccess, showError } = useToast();
 
   // 입력값 관련 상태
   const [formData, setFormData] = useState<SignUpFormData>({
@@ -153,30 +155,30 @@ export const useSignUp = (): UseSignUpReturn => {
           if (loginResponse.success) {
             // 토큰만 저장하고 사용자 정보는 나중에 조회
             signIn(loginResponse.content.refreshToken);
-            alert('회원가입 및 로그인이 완료되었습니다!');
+            showSuccess('회원가입 및 로그인이 완료되었습니다!');
 
             // 홈 페이지로 이동
             navigate('/');
           } else {
             // 자동 로그인 실패 (회원가입은 성공)
-            alert('회원가입에 성공했습니다! 로그인 페이지로 이동합니다.');
+            showSuccess('회원가입에 성공했습니다! 로그인 페이지로 이동합니다.');
             navigate('/login');
           }
         } catch (loginError) {
           // 자동 로그인 실패 (회원가입은 성공)
           console.error('자동 로그인 오류:', loginError);
-          alert('회원가입에 성공했습니다! 로그인 페이지로 이동합니다.');
+          showSuccess('회원가입에 성공했습니다! 로그인 페이지로 이동합니다.');
           navigate('/login');
         }
 
         resetForm();
       } else {
         // 에러 메시지 표시
-        alert(response.message || '회원가입에 실패했습니다.');
+        showError(response.message || '회원가입에 실패했습니다.');
       }
     } catch (error) {
       console.error('회원가입 오류:', error);
-      alert('회원가입 중 오류가 발생했습니다. 다시 시도해주세요.');
+      showError('회원가입 중 오류가 발생했습니다. 다시 시도해주세요.');
     } finally {
       setIsLoading(false);
     }

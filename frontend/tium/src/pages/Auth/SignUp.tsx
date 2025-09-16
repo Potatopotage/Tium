@@ -1,6 +1,6 @@
 import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
-import EmailInputWithCheck from '../../components/Auth/EmailInputWithCheck';
+import EmailInputWithCheck from '../../components/auth/EmailInputWithCheck';
 import CenterLayout from '../../layout/CenterLayout';
 import { useSignUp } from '../../hooks/auth/useSignUp';
 
@@ -81,7 +81,7 @@ const SignUp = () => {
                   type='radio'
                   name='gender'
                   value='M'
-                  checked={formData.gender === 'N'}
+                  checked={formData.gender === 'M'}
                   onChange={(e) => handleInputChange('gender', e.target.value)}
                   className='mr-3 h-4 w-4 text-green-500 focus:ring-green-500'
                   required
@@ -99,18 +99,6 @@ const SignUp = () => {
                   required
                 />
                 <span className='text-base text-gray-700'>여</span>
-              </label>
-              <label className='flex cursor-pointer items-center'>
-                <input
-                  type='radio'
-                  name='gender'
-                  value='N'
-                  checked={formData.gender === 'N'}
-                  onChange={(e) => handleInputChange('gender', e.target.value)}
-                  className='mr-3 h-4 w-4 text-green-500 focus:ring-green-500'
-                  required
-                />
-                <span className='text-base text-gray-700'>선택안함</span>
               </label>
             </div>
           </div>
