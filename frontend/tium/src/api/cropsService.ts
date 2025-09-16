@@ -1,20 +1,7 @@
 import axios from 'axios';
-
-// API 응답 타입 정의 -> 추후 통합
-export interface ApiResponse<T> {
-  success: boolean;
-  message: string;
-  content: T;
-  errorCode?: string;
-}
-
-// 작물 등록 요청 데이터 타입
-export interface RegisterCropRequest {
-  cropName: string;
-  cropNickname: string;
-  cropStartedAt: string;
-  cropEndedAt: string;
-}
+import apiClient from './axiosInstance';
+import type { ApiResponse } from '../types/api';
+import type { RegisterCropRequest, CropDetailData } from '../types/crops';
 
 // 작물 등록 API 함수
 export const registerCrop = async (
@@ -22,8 +9,19 @@ export const registerCrop = async (
   data: RegisterCropRequest
 ): Promise<ApiResponse<null>> => {
   const response = await axios.post<ApiResponse<null>>(
-    `/api/farms/${farmId}/crops`,
+    `/farms/${farmId}/crops`,
     data
+  );
+  return response.data;
+};
+
+// 내 작물 상세 조회 API 함수
+export const getCropDetail = async (
+  farmId: number,
+  cropId: number
+): Promise<ApiResponse<CropDetailData>> => {
+  const response = await apiClient.get<ApiResponse<CropDetailData>>(
+    `farms/${farmId}/crops/${cropId}`
   );
   return response.data;
 };

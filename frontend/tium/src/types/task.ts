@@ -7,4 +7,17 @@ export interface Task {
   description: string;
 }
 
-// 사용자가 지정한 할일 타입 정의 ~~
+// 개별 Task 아이템 타입
+export interface TaskItem {
+  id: number;
+  plant_id: number;
+  date: string;
+  contents: string;
+}
+
+// UI에서 사용할 가공된 할 일 데이터 타입
+export interface UITask {
+  id: string | number;
+  text: string;
+  completed: boolean;
+}

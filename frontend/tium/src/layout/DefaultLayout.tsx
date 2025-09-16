@@ -1,5 +1,5 @@
 import React from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useMatch } from 'react-router-dom';
 import Header from '../components/common/Header';
 import Footer from '../components/common/Footer';
 
@@ -11,8 +11,17 @@ interface DefaultLayoutProps {
 function DefaultLayout({ children, centered = false }: DefaultLayoutProps) {
   const location = useLocation();
 
+  // -- 동적 경로 처리 --
+  // useMatch: '/farms/123/...'와 같이 URL에 변수(:farmId)가 포함된 경로의 제목을 설정할 때 사용
+  // 현재 URL이 주어진 경로 패턴과 일치하면 match 객체, 아니면 null 반환
+  const cropDetailMatch = useMatch('/farms/:farmId/crops/:cropId');
+
   // 경로 추가 시 입력
   const getPageTitle = (pathname: string) => {
+    if (cropDetailMatch) {
+      return '작물 상세';
+    }
+
     switch (pathname) {
       case '/login':
         return '로그인';
