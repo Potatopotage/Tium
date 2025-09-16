@@ -3,6 +3,7 @@ package com.example.tium.auth.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.tium.auth.dto.request.DuplicateEmailRequest;
 import com.example.tium.auth.dto.request.LoginRequest;
 import com.example.tium.auth.dto.request.RefreshTokenRequest;
 import com.example.tium.auth.dto.request.SignupRequest;
@@ -32,7 +33,7 @@ public class AuthService {
 	}
 
 	@Transactional
-	public LoginResponse login(LoginRequest request) {
+	public LoginResponse signin(LoginRequest request) {
 		// UserService를 통해 사용자 조회
 		User user = userService.findActiveUserByEmail(request.email())
 			.orElseThrow(() -> new BusinessException(AuthErrorCode.USER_NOT_FOUND_FOR_AUTH));
@@ -78,5 +79,9 @@ public class AuthService {
 
 	public String getUserIdFromRefreshToken(String refreshToken) {
 		return jwtTokenProvider.getUserId(refreshToken);
+	}
+
+	public boolean validateEmail(DuplicateEmailRequest request) {
+		return userService.validateDupleEmail(request.email());
 	}
 }

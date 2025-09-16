@@ -8,13 +8,13 @@ spring:
 
   datasource:
     url: ${SPRING_DATASOURCE_URL}
-    username: ${SPRING_DATASOURCEZ_USERNAME}
-    password: ${SPRING_DATASOURCEZ_PASSWORD}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
     hibernate:
-      ddl-auto: create
+      ddl-auto: ${DDL_AUTO:create}
     show-sql: true
     properties:
       hibernate:
@@ -38,3 +38,19 @@ jwt:
   secret: ${JWT_SECRET:mySecretKeyForJwtTokenGenerationThatShouldBeAtLeast32Characters}
   access-token-expire: 1800000  # 30분
   refresh-token-expire: 1209600000  # 14일
+
+# 환경별 설정
+app:
+  cookie-secure: ${COOKIE_SECURE:false}
+  cors-origins: ${CORS_ORIGINS:http://localhost:3000}
+  swagger-enabled: ${SWAGGER_ENABLED:true}
+
+# Swagger 설정
+springdoc:
+  swagger-ui:
+    enabled: ${app.swagger-enabled}
+    path: /docs
+    disable-swagger-default-url: true
+  api-docs:
+    enabled: ${app.swagger-enabled}
+    path: /api-docs
