@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { signIn as signInAPI } from '../../api/authService';
 import { useAuthStore } from '../../store/useAuthStore';
 import { validateEmail, validatePassword } from './useAuthValidation';
+import { useToast } from '../common/useToast';
 import type { 
   SignInFormData, 
   SignInErrors 
@@ -23,6 +24,7 @@ interface UseSignInReturn {
 export const useSignIn = (): UseSignInReturn => {
   const navigate = useNavigate();
   const { signIn } = useAuthStore();
+  const { showSuccess, showError } = useToast();
 
   const [formData, setFormData] = useState<SignInFormData>({
     email: '',
@@ -80,17 +82,17 @@ export const useSignIn = (): UseSignInReturn => {
       if (response.success) {
         // 로그인 성공 시 useAuthStore에 토큰 저장
         signIn(response.content.refreshToken);
-        alert('로그인에 성공했습니다!');
+        showSuccess('로그인에 성공했습니다!');
 
         // 홈 페이지로 이동
         navigate('/');
       } else {
         // 에러 메시지 표시
-        alert(response.message || '로그인에 실패했습니다.');
+        showError(response.message || '로그인에 실패했습니다.');
       }
     } catch (error) {
       console.error('로그인 오류:', error);
-      alert('로그인 중 오류가 발생했습니다. 다시 시도해주세요.');
+      showError('로그인 중 오류가 발생했습니다. 다시 시도해주세요.');
     } finally {
       setIsLoading(false);
     }

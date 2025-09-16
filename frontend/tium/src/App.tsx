@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Home from './pages/Home';
-import Login from './pages/auth/Login';
+import SignIn from './pages/auth/SignIn';
 import SignUP from './pages/auth/SignUp';
 import FarmList from './pages/farm/FarmList';
 import MyPage from './pages/user/MyPage';
@@ -10,6 +10,7 @@ import CropRegister from './pages/crops/CropRegister';
 import HomeLayout from './layout/HomeLayout';
 import HeaderOnlyLayout from './layout/HeaderOnlyLayout';
 import IndexPage from './pages/advice';
+import ToastContainer from './components/common/ToastContainer';
 
 /*
 
@@ -24,76 +25,77 @@ import IndexPage from './pages/advice';
 
 function App() {
   return (
-    <>
-      <BrowserRouter>
-        <Routes>
-          <Route
-            path='/'
-            element={
-              <HomeLayout>
-                <Home />
-              </HomeLayout>
-            }
-          />
-          {/* crop(작물) 관련 라우터 */}
-          <Route
-            path='/farms/:farmId/select-crops'
-            element={
-              <HeaderOnlyLayout>
-                <CropsSelect />
-              </HeaderOnlyLayout>
-            }
-          />
-          <Route
-            path='/farms/:farmId/register-crop'
-            element={
-              <HeaderOnlyLayout>
-                <CropRegister />
-              </HeaderOnlyLayout>
-            }
-          />
-          <Route path='/ai-recommend' element={<IndexPage />} />
+    <BrowserRouter>
+      <Routes>
+        <Route
+          path='/'
+          element={
+            <HomeLayout>
+              <Home />
+            </HomeLayout>
+          }
+        />
+        {/* crop(작물) 관련 라우터 */}
+        <Route
+          path='/farms/:farmId/select-crops'
+          element={
+            <HeaderOnlyLayout>
+              <CropsSelect />
+            </HeaderOnlyLayout>
+          }
+        />
+        <Route
+          path='/farms/:farmId/register-crop'
+          element={
+            <HeaderOnlyLayout>
+              <CropRegister />
+            </HeaderOnlyLayout>
+          }
+        />
+        <Route path='/ai-recommend' element={<IndexPage />} />
 
-          {/* Auth 관련 라우터 */}
-          <Route
-            path='/login'
-            element={
-              <HeaderOnlyLayout centered={true}>
-                <Login />
-              </HeaderOnlyLayout>
-            }
-          />
-          <Route
-            path='/signup'
-            element={
-              <HeaderOnlyLayout>
-                <SignUP />
-              </HeaderOnlyLayout>
-            }
-          />
+        {/* Auth 관련 라우터 */}
+        <Route
+          path='/login'
+          element={
+            <HeaderOnlyLayout centered={true}>
+              <SignIn />
+            </HeaderOnlyLayout>
+          }
+        />
+        <Route
+          path='/signup'
+          element={
+            <HeaderOnlyLayout>
+              <SignUP />
+            </HeaderOnlyLayout>
+          }
+        />
 
-          {/* farm 관련 라우터 */}
-          <Route
-            path='/farmlist'
-            element={
-              <HeaderOnlyLayout>
-                <FarmList />
-              </HeaderOnlyLayout>
-            }
-          />
+        {/* farm 관련 라우터 */}
+        <Route
+          path='/farmlist'
+          element={
+            <HeaderOnlyLayout>
+              <FarmList />
+            </HeaderOnlyLayout>
+          }
+        />
 
-          {/* user 관련 라우터 */}
-          <Route
-            path='/mypage'
-            element={
-              <HomeLayout>
-                <MyPage />
-              </HomeLayout>
-            }
-          />
-        </Routes>
-      </BrowserRouter>
-    </>
+        {/* user 관련 라우터 */}
+        <Route
+          path='/mypage'
+          element={
+            <HomeLayout>
+              <MyPage />
+            </HomeLayout>
+          }
+        />
+      </Routes>
+
+      {/* 전역 토스트 컨테이너 */}
+      <ToastContainer />
+    </BrowserRouter>
   );
 }
 
