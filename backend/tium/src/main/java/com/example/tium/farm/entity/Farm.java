@@ -48,7 +48,7 @@ public class Farm {
 	@Column(name = "nickname", length = 20)
 	private String nickname;
 
-	@Column(name = "start_date", nullable = false)
+	@Column(name = "start_date")
 	private LocalDate startDate;
 
 	@Column(name = "end_date")
