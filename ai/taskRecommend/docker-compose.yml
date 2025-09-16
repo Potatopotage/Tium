@@ -1,0 +1,61 @@
+services:
+  fastapi_rag:
+    build:
+      context: ./fastapi_rag
+    container_name: fastapi-rag
+    ports:
+      - "11000:11000" # 스프링부트에서 접근할 포트
+    volumes:
+      - ./fastapi_rag:/app # 로컬 코드 변경 시 자동 리로드 (개발용)
+      - /home/ubuntu/data:/app/data
+    networks:
+      - llm_network
+    depends_on:
+      # - ollama
+      - chroma
+    restart: unless-stopped
+  # Ollama 서비스
+  # ollama:
+  #   image: ollama/ollama
+  #   container_name: ollama
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama_data:/root/.ollama
+  #   networks:
+  #     - llm_network
+  #   restart: unless-stopped
+  #   environment:
+  #     - OLLAMA_HOST=0.0.0.0
+  #     - OLLAMA_KEEP_ALIVE=-1
+  # GPU 사용 시 아래 주석 해제 (NVIDIA Container Toolkit 필요)
+  # deploy:
+  #   resources:
+  #     reservations:
+  #       devices:ㅂ
+  #         - driver: nvidia
+  #           count: 1
+  #           capabilities: [gpu]
+
+  # ChromaDB 서비스
+  chroma:
+    image: ghcr.io/chroma-core/chroma:latest
+    container_name: chroma-db
+    ports:
+      - "10000:8000"
+    volumes:
+      - chroma_data:/chroma
+    networks:
+      - llm_network
+    restart: unless-stopped
+    environment:
+      - LOG_LEVEL=DEBUG
+
+networks:
+  llm_network:
+    name: llm_network
+    driver: bridge
+
+volumes:
+  # ollama_data:
+  chroma_data:

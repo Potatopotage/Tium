@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+chromadb-client
+pydantic
+pypdf
+langchain  # langchain 코어 라이브러리
+langchain-community
+openai
