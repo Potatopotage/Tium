@@ -49,6 +49,8 @@ app:
 springdoc:
   swagger-ui:
     enabled: ${app.swagger-enabled}
-    path: /swagger-ui/index.html
+    path: /docs
+    disable-swagger-default-url: true
   api-docs:
     enabled: ${app.swagger-enabled}
+    path: /api-docs
