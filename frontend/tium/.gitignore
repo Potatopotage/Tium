@@ -517,4 +517,7 @@ $RECYCLE.BIN/
 # Windows shortcuts
 *.lnk
 
+# MSW에서 자동 생성되는 서비스 워커 파일 (배포용 아님)
+/public/mockServiceWorker.js
+
 # End of https://www.toptal.com/developers/gitignore/api/react,reactnative,eclipse,visualstudiocode,windows,linux,macos,dotenv,intellij

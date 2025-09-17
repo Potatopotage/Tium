@@ -1,0 +1,9 @@
+export interface User {
+  id: number; // 키 (BIGINT, AUTO INCREMENT, NOT NULL, PRIMARY KEY)
+  email: string; // 이메일 (VARCHAR(128), NOT NULL, DEFAULT "")
+  password?: string; // 비밀번호 (VARCHAR(128), NULL)
+  age?: number; // 나이 (TINYINT, NULL)
+  address?: string; // 주소 (VARCHAR(256), NULL)
+  gender?: string; // 성별 (VARCHAR(4), NULL)
+  nickname?: string; // 닉네임 (VARCHAR(256), NULL)
+}
