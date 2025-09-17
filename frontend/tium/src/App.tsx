@@ -17,6 +17,7 @@ import CropDetail from './pages/crops/CropDetail';
 import IndexPage from './pages/advice';
 import CropSurvey from './pages/advice/CropSurvey';
 import CropSurveyResult from './pages/advice/CropSurveyResult';
+import CropDiagnosis from './pages/crops/CropDiagnosis';
 import FarmRegister from './pages/farm/FarmRegister';
 
 /*
@@ -67,8 +68,10 @@ function App() {
             </DefaultLayout>
           }
         />
+        {/* 나중에 이름 바꿔야함 !!! 까먹지마 !! /farms/:farmId/crops/:cropId/diagnosis 이걸로!! */}
+        <Route path='/farms/crops/diagnosis' element={<CropDiagnosis />} />
 
-        {/* 추천 관련 라우터 */}
+        {/* 추천 관련 페이지 */}
         <Route
           path='/ai-recommend'
           element={
@@ -87,7 +90,7 @@ function App() {
           }
         />
 
-        {/* Auth 관련 라우터 */}
+        {/* Auth 관련 페이지 */}
         <Route
           path='/login'
           element={

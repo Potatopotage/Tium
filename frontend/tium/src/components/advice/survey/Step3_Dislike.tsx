@@ -21,7 +21,7 @@ const Step3_Dislike = ({ onAnswer, preferredCrops }: Step3_DislikeProps) => {
     );
   }, [preferredCrops]);
 
-  const options = [...availableCategories, '상관없음'];
+  const options = [...availableCategories, '상관없음'] as const;
 
   const handleCategoryClick = (category: CropCategory | '상관없음') => {
     // '상관없음'을 클릭한 경우

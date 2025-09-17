@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react';
 import { getCropDetail } from '../../api/cropsService';
-import { calculateCropMetrics } from '../../utils/dateUtils';
-import type { CropUIData } from '../../types/crops';
+import type { CropDetailData } from '../../types/crops';
 
 export const useCropDetail = (farmId?: string, cropId?: string) => {
-  const [cropData, setCropData] = useState<CropUIData | null>(null);
+  const [cropData, setCropData] = useState<CropDetailData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -20,18 +19,8 @@ export const useCropDetail = (farmId?: string, cropId?: string) => {
       // 컴포넌트에 있던 로직을 그대로 가져옵니다.
       try {
         const response = await getCropDetail(Number(farmId), Number(cropId));
-        if (response.isSuccess) {
-          const apiData = response.content;
-          const { growthDays, progress } = calculateCropMetrics(
-            apiData.plantingDate,
-            apiData.harvestDate
-          );
-          setCropData({
-            name: apiData.cropAlias,
-            growthDays: growthDays,
-            progress: progress,
-            imageUrl: `https://i.ibb.co/L5g11Sg/potato-icon.png`,
-          });
+        if (response.success) {
+          setCropData(response.content);
         } else {
           setError(response.message);
         }

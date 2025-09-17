@@ -3,13 +3,23 @@ import { useNavigate } from 'react-router-dom';
 import CenterLayout from '../../layout/CenterLayout';
 import Header from '../../components/common/Header';
 
-// 각 설문 단계 컴포넌트들을 import 합니다.
+// 각 설문 단계 컴포넌트
 import Step1_Period from '../../components/advice/survey/Step1_Period';
 import Step2_Prefer from '../../components/advice/survey/Step2_Prefer';
 import Step3_Dislike from '../../components/advice/survey/Step3_Dislike';
 import Step4_Difficulty from '../../components/advice/survey/Step4_Difficulty';
 import Step5_Companion from '../../components/advice/survey/Step5_Companion';
 import Step6_Frequency from '../../components/advice/survey/Step6_Frequency';
+import type { CropCategory } from '../../data/crops';
+
+interface SurveyAnswers {
+  period?: string;
+  preferredCrops?: (CropCategory | '상관없음')[];
+  dislikedCrops?: (CropCategory | '상관없음')[];
+  difficulty?: '상' | '중' | '하' | '상관없음';
+  companion?: string;
+  frequency?: string;
+}
 
 const TOTAL_STEPS = 6;
 
@@ -17,7 +27,7 @@ const CropSurveyPage = () => {
   const navigate = useNavigate();
 
   const [step, setStep] = useState(1);
-  const [answers, setAnswers] = useState<{ preferredCrops?: string[] }>({});
+  const [answers, setAnswers] = useState<SurveyAnswers>({});
 
   // 이전 단계로 이동하는 함수
   const handlePrevStep = () => {

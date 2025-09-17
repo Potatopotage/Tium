@@ -8,7 +8,7 @@ interface Step2_PreferProps {
 }
 const Step2_Prefer = ({ onAnswer }: Step2_PreferProps) => {
   const { showError } = useToast();
-  const options = [...CROP_CATEGORIES, '상관없음'];
+  const options = [...CROP_CATEGORIES, '상관없음'] as const;
   const [selected, setSelected] = useState<(CropCategory | '상관없음')[]>([]);
 
   // 카테고리 버튼 클릭 시 선택 목록을 업데이트하는 함수
