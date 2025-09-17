@@ -1,5 +1,6 @@
 package com.example.tium.crop.service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -32,6 +33,8 @@ public class CropService {
 	private final UserRepository userRepository;
 	private final CropRefRepository cropRefRepository;
 
+	private final CropCategoryService cropCategoryService;
+
 	@Transactional
 	public void createCrop(Long userId, Long farmId, CropRequest request) {
 		Farm farm = farmRepository.findById(farmId)
@@ -62,7 +65,9 @@ public class CropService {
 
 		validateCropOwnership(crop, userId);
 
-		return CropResponse.from(crop);
+		return CropResponse.from(crop,
+			cropCategoryService.getCropCategories(cropRefRepository.findById(crop.getCropRefId())
+				.orElseThrow(() -> new BusinessException(CropErrorCode.CROP_ACCESS_DENIED))));
 	}
 
 	public List<CropResponse> getCropsByUserAndFarm(Long userId, Long farmId) {
@@ -71,7 +76,13 @@ public class CropService {
 		}
 
 		List<Crop> crops = cropRepository.findByUserIdAndFarmIdActive(userId, farmId);
-		return crops.stream().map(CropResponse::from).collect(Collectors.toList());
+		List<CropResponse> cropResponses = new ArrayList<>();
+		for (Crop crop : crops) {
+			cropResponses.add(CropResponse.from(crop,
+				cropCategoryService.getCropCategories(cropRefRepository.findById(crop.getCropRefId())
+					.orElseThrow(() -> new BusinessException(CropErrorCode.CROP_NOT_FOUND)))));
+		}
+		return cropResponses;
 	}
 
 	public List<CropResponse> getCropsByStatusAndUserFarm(Long userId, Long farmId, String status) {
@@ -82,7 +93,13 @@ public class CropService {
 		validateCropStatus(status);
 
 		List<Crop> crops = cropRepository.findByUserIdAndCropStatusAndFarmIdActive(userId, status, farmId);
-		return crops.stream().map(CropResponse::from).collect(Collectors.toList());
+		List<CropResponse> cropResponses = new ArrayList<>();
+		for (Crop crop : crops) {
+			cropResponses.add(CropResponse.from(crop,
+				cropCategoryService.getCropCategories(cropRefRepository.findById(crop.getCropRefId())
+					.orElseThrow(() -> new BusinessException(CropErrorCode.CROP_NOT_FOUND)))));
+		}
+		return cropResponses;
 	}
 
 	@Transactional
