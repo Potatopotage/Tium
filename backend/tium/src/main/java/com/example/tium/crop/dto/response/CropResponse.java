@@ -2,6 +2,7 @@ package com.example.tium.crop.dto.response;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import com.example.tium.crop.entity.Crop;
 
@@ -14,12 +15,12 @@ public record CropResponse(
 	Long farmId,
 	Long userId,
 	Long cropRefId,
-	String cropCategory,
-	String cropSpecies,
+	List<String> cropCategories,
+	String cropName,
 	LocalDateTime createdAt,
 	LocalDateTime updatedAt
 ) {
-	public static CropResponse from(Crop crop) {
+	public static CropResponse from(Crop crop, List<String> categories) {
 		return new CropResponse(
 			crop.getId(),
 			crop.getPlantingDate(),
@@ -29,8 +30,8 @@ public record CropResponse(
 			crop.getFarmId(),
 			crop.getUserId(),
 			crop.getCropRefId(),
-			crop.getCropRef() != null ? crop.getCropRef().getCategory() : null,
-			crop.getCropRef() != null ? crop.getCropRef().getSpecies() : null,
+			crop.getCropRef() != null ? categories : null,
+			crop.getCropRef() != null ? crop.getCropRef().getCropName() : null,
 			crop.getCreatedAt(),
 			crop.getUpdatedAt()
 		);

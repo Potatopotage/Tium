@@ -1,7 +1,7 @@
 package com.example.tium.crop.service;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,19 +19,26 @@ import lombok.RequiredArgsConstructor;
 public class CropRefService {
 
 	private final CropRefRepository cropRefRepository;
+	private final CropCategoryService cropCategoryService;
 
 	public List<CropRefResponse> getAllCropRefs() {
 		List<CropRef> cropRefs = cropRefRepository.findAll();
-		return cropRefs.stream()
-			.map(CropRefResponse::from)
-			.collect(Collectors.toList());
+		List<CropRefResponse> cropRefResponses = new ArrayList<>();
+		for (CropRef cropRef : cropRefs) {
+			cropRefResponses.add(CropRefResponse.from(cropRef, cropCategoryService.getCropCategories(cropRef)));
+		}
+		return cropRefResponses;
 	}
 
 	@Transactional
 	public void createCropRef(CropRefRequest request) {
 		CropRef cropRef = CropRef.builder()
-			.category(request.category())
-			.species(request.species())
+			.categories(request.categories())
+			.cropName(request.cropName())
+			.sowingTime(request.sowingTime())
+			.growthPeriod(request.growthPeriod())
+			.difficulty(request.difficulty())
+			.visitCycle(request.visitCycle())
 			.build();
 
 		cropRefRepository.save(cropRef);
