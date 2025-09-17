@@ -53,3 +53,15 @@ export interface CreateFarmRequest {
   endDate?: string; // YYYY-MM-DD
   isMain: boolean;
 }
+
+// 농장 목록 아이템 타입
+export interface FarmListItem {
+  id: number; // 농장 ID (long)
+  latitude: number; // 위도 (decimal)
+  longitude: number; // 경도 (decimal)
+  address: string; // 주소
+  nickname: string; // 농장 별명
+  startDate: string; // 시작 날짜 (date)
+  endDate: string; // 종료 날짜 (date)
+  isMain: boolean; // 메인 농장 여부
+}
