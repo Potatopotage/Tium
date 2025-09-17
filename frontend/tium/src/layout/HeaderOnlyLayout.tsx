@@ -36,6 +36,8 @@ function HeaderOnlyLayout({
         return '회원가입';
       case '/farmlist':
         return '내 농장';
+      case '/farmregister':
+        return '농장 등록';
       default:
         return '페이지';
     }

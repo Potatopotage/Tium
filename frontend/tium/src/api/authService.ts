@@ -33,7 +33,7 @@ export const signIn = async (
   signInData: SignInRequest
 ): Promise<ApiResponse<SignInResponse>> => {
   const response = await apiClient.post<ApiResponse<SignInResponse>>(
-    '/auth/login',
+    '/auth/signin',
     signInData
   );
   return response.data;
