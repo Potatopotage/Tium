@@ -22,7 +22,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/crops/{cropId}/diaries")
+@RequestMapping("/crops/{cropId}/diaries")
 @RequiredArgsConstructor
 public class DiaryController implements DiaryApi {
 
