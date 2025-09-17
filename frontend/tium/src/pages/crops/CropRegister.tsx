@@ -20,7 +20,7 @@ const CropRegister = () => {
     handleSubmit,
   } = useCropRegisterFrom({
     farmId: Number(farmId),
-    cropName: cropName,
+    // cropName: cropName,
   });
 
   return (

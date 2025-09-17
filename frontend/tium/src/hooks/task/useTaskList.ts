@@ -23,7 +23,7 @@ export const useTaskList = (cropId: number | undefined, date: Date) => {
         setIsLoading(true);
         const response = await getTaskList(cropId, date);
 
-        if (response.isSuccess) {
+        if (response.success) {
           // API 응답 데이터를 UI에서 사용하기 좋은 형태로 가공 (매우 중요!)
           const transformedTasks = response.content.flatMap(
             (task: ApiTaskItem) => {

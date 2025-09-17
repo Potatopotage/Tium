@@ -1,17 +1,27 @@
-import React, { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import CenterLayout from '../../layout/CenterLayout';
 import TaskList from '../../components/task/TaskList';
 import DiaryCalendar from '../../components/diary/DiaryCalendar';
 import { useCropDetail } from '../../hooks/crops/useCropDetail';
 import { getParticleIga } from '../../utils/koreanUtils';
+import { calculateCropMetrics } from '../../utils/dateUtils';
 
 const CropDetail = () => {
-  const { farmId, cropId } = useParams();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<'tasks' | 'diary'>('tasks');
-
-  // 작물 상세 정보 상태
+  const { farmId, cropId } = useParams();
   const { cropData, isLoading, error } = useCropDetail(farmId, cropId);
+
+  const imageUrl = `https://i.ibb.co/L5g11Sg/potato-icon.png`;
+
+  // 작물 상태 진단 버튼 클릭 핸들러
+  const handleDiagnosisClick = () => {
+    if (farmId && cropId) {
+      navigate(`/farms/${farmId}/crops/${cropId}/diagnosis`);
+      // navigate(`/farms/crops/diagnosis`);
+    }
+  };
 
   // 로딩 및 에러 상태에 따른 UI 처리
   if (isLoading)
@@ -23,27 +33,32 @@ const CropDetail = () => {
       </div>
     );
 
+  // 훅에서 가져온 데이터를 바탕으로 UI에 필요한 값 계산
+  const { growthDays, progress } = calculateCropMetrics(
+    cropData.plantingDate,
+    cropData.harvestDate
+  );
+
   return (
     <CenterLayout>
       <div className='w-full p-4'>
         {/* 상단 정보 카드 */}
         <div className='mb-4 rounded-xl bg-white p-6 text-center shadow-md'>
           <img
-            src={cropData.imageUrl}
-            alt={cropData.name}
+            src={imageUrl}
+            alt={cropData.cropName}
             className='mx-auto h-24 w-24 rounded-full border-4 border-gray-100 object-cover'
           />
           <h2 className='mt-4 text-xl font-bold text-gray-800'>
-            {cropData.name}
-            {getParticleIga(cropData.name)} {cropData.growthDays}일 째 자라는
-            중!
+            {cropData.cropName}
+            {getParticleIga(cropData.cropName)} {growthDays}일 째 자라는 중!
           </h2>
           {/* 진행률 바 */}
           <div className='mt-3'>
             <div className='h-2.5 w-full rounded-full bg-gray-200'>
               <div
                 className='h-2.5 rounded-full bg-[#8ECC2C]'
-                style={{ width: `${cropData.progress}%` }}
+                style={{ width: `${progress}%` }}
               ></div>
             </div>
           </div>
@@ -53,7 +68,10 @@ const CropDetail = () => {
               수확
             </button>
             {/* 작물 상태 보기 버튼 */}
-            <button className='w-1/2 rounded-lg bg-[#8ECC2C] py-3 font-bold text-white transition hover:bg-[#7CBF2A]'>
+            <button
+              onClick={handleDiagnosisClick}
+              className='w-1/2 rounded-lg bg-[#8ECC2C] py-3 font-bold text-white transition hover:bg-[#7CBF2A]'
+            >
               작물 상태 보기
             </button>
           </div>

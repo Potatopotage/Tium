@@ -1,18 +1,18 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { registerCrop } from '../../api/cropsService'; // API 함수 경로는 실제 프로젝트에 맞게 수정해주세요.
+import { registerCrop } from '../../api/cropsService';
+import { useToast } from '../common/useToast';
+import type { RegisterCropRequest } from '../../types/crops';
 
 // 훅에 필요한 props 타입 정의
 interface UseCropRegisterFromProps {
   farmId: number;
-  cropName: string;
+  // cropName: string;
 }
 
-export const useCropRegisterFrom = ({
-  farmId,
-  cropName,
-}: UseCropRegisterFromProps) => {
+export const useCropRegisterFrom = ({ farmId }: UseCropRegisterFromProps) => {
   const navigate = useNavigate();
+  const { showSuccess, showError } = useToast();
   const [cropDetails, setCropDetails] = useState({
     plantingDate: '',
     endDate: '',
@@ -41,22 +41,23 @@ export const useCropRegisterFrom = ({
     setError(null);
 
     try {
-      const requestData = {
-        cropName: cropName,
-        cropNickname: nickname,
-        cropStartedAt: plantingDate,
-        cropEndedAt: endDate,
+      const requestData: RegisterCropRequest = {
+        plantingDate: cropDetails.plantingDate,
+        harvestDate: cropDetails.endDate,
+        cropStatus: 'PROGRESS', // 기본값으로 설정
+        cropAlias: cropDetails.nickname,
+        cropRefId: '1',
       };
 
       // API 호출
       await registerCrop(farmId, requestData);
 
-      alert('작물이 성공적으로 등록되었습니다!');
+      showSuccess('작물이 성공적으로 등록되었습니다!');
       navigate('/');
     } catch (err) {
       console.error('작물 등록 실패:', err);
       setError('작물 등록에 실패했습니다. 다시 시도해주세요.');
-      alert('작물 등록에 실패했습니다.');
+      showError('작물 등록에 실패했습니다.');
     } finally {
       setIsLoading(false);
     }

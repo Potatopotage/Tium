@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import TaskAdvice from '../../components/advice/TaskAdvice';
 import CropAdviceCard from '../../components/advice/CropsAdvice';
+import { useToast } from '../../hooks/common/useToast';
 
 const IndexPage = () => {
   const navigate = useNavigate();
+  const { showSuccess } = useToast();
 
   // 전체 할 일 목록
   const allTasks = [
@@ -71,7 +73,7 @@ const IndexPage = () => {
 
   // 할 일 추가 버튼 핸들러
   const handleAddTask = (taskId: number) => {
-    alert(`Task ID ${taskId}가 추가되었습니다!`);
+    showSuccess(`Task ID ${taskId}가 추가되었습니다!`);
   };
 
   // --- 작물 추천 카드 관련 로직 ---
