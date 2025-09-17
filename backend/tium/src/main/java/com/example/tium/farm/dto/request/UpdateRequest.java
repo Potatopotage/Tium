@@ -30,7 +30,6 @@ public record UpdateRequest(
 	@Pattern(regexp = "^\\S.*\\S$|^\\S$|^$", message = "농장 별명은 앞뒤 공백이 올 수 없습니다")
 	String nickname,
 
-	@NotNull(message = "시작 날짜 값은 필수입니다.")
 	LocalDate startDate,
 
 	LocalDate endDate

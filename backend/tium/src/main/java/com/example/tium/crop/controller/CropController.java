@@ -26,7 +26,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/farms/{farmId}/crops")
+@RequestMapping("/farms/{farmId}/crops")
 @RequiredArgsConstructor
 public class CropController implements CropApi {
 
