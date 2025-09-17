@@ -68,10 +68,6 @@ public class FarmService {
 			.build();
 
 		farmRepository.save(farm);
-
-		if (existingFarmCount > 0 && !request.isMain()) {
-			setLatestFarmAsMain(userId);
-		}
 	}
 
 	@Transactional
