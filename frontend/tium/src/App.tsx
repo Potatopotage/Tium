@@ -17,6 +17,7 @@ import CropDetail from './pages/crops/CropDetail';
 import IndexPage from './pages/advice';
 import CropSurvey from './pages/advice/CropSurvey';
 import CropSurveyResult from './pages/advice/CropSurveyResult';
+import FarmRegister from './pages/farm/FarmRegister';
 
 /*
 
@@ -110,6 +111,14 @@ function App() {
           element={
             <HeaderOnlyLayout>
               <FarmList />
+            </HeaderOnlyLayout>
+          }
+        />
+        <Route
+          path='/farmregister'
+          element={
+            <HeaderOnlyLayout>
+              <FarmRegister />
             </HeaderOnlyLayout>
           }
         />
