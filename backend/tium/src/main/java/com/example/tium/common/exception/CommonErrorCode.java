@@ -15,7 +15,8 @@ public enum CommonErrorCode implements ErrorCode {
 	METHOD_NOT_ALLOWED("C006", "허용되지 않은 HTTP 메소드입니다.", 405),
 	VALIDATION_FAILED("C100", "데이터 검증에 실패했습니다.", 400),
 	MISSING_REQUIRED_FIELD("C101", "필수 입력값이 누락되었습니다.", 400),
-	INVALID_FORMAT("C102", "잘못된 형식입니다.", 400);
+	INVALID_FORMAT("C102", "잘못된 형식입니다.", 400),
+	INVALID_JSON_FORMAT("C103", "JSON 형식이 올바르지 않습니다.", 400);
 
 	private final String code;
 	private final String message;

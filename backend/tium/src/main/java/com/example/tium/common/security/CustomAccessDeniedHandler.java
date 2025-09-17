@@ -1,0 +1,34 @@
+package com.example.tium.common.security;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.stereotype.Component;
+
+import com.example.tium.common.exception.CommonErrorCode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+@Component
+public class CustomAccessDeniedHandler implements AccessDeniedHandler {
+	@Override
+	public void handle(HttpServletRequest request, HttpServletResponse response,
+		AccessDeniedException accessDeniedException) throws IOException {
+		response.setContentType("application/json;charset=UTF-8");
+		response.setStatus(HttpStatus.FORBIDDEN.value());
+
+		Map<String, Object> errorDetails = new HashMap<>();
+		errorDetails.put("success", false);
+		errorDetails.put("errorCode", CommonErrorCode.FORBIDDEN.getCode());
+		errorDetails.put("message", CommonErrorCode.FORBIDDEN.getMessage());
+
+		ObjectMapper mapper = new ObjectMapper();
+		response.getWriter().write(mapper.writeValueAsString(errorDetails));
+	}
+}
