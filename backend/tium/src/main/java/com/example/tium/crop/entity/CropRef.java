@@ -1,5 +1,8 @@
 package com.example.tium.crop.entity;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -25,9 +28,21 @@ public class CropRef {
 	@Column(name = "id")
 	private Long id;
 
-	@Column(name = "category", nullable = false, length = 32)
-	private String category;
+	@Column(name = "categories", nullable = false)
+	private Long categories;
 
-	@Column(name = "species", nullable = false, length = 64)
-	private String species;
+	@Column(name = "crop_name", nullable = false)
+	private String cropName;
+
+	@Column(name = "sowing_time", nullable = false)
+	private String sowingTime;
+
+	@Column(name = "growth_period", nullable = false)
+	private Integer growthPeriod;
+
+	@Column(name = "difficulty", nullable = false, columnDefinition = "TINYINT")
+	private Integer difficulty;
+
+	@Column(name = "visit_cycle", nullable = false, columnDefinition = "TINYINT")
+	private Integer visitCycle;
 }

@@ -39,6 +39,7 @@ public class User {
 	@Column(nullable = false)
 	private String nickname;
 
+	@Column(columnDefinition = "TINYINT")
 	private Integer age;
 
 	@Enumerated(EnumType.STRING)

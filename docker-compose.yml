@@ -50,6 +50,7 @@ services:
       - jenkins_network
       - portainer_network
       - minio_network
+      - yolo_network
       - llm_network
 
   certbot:
@@ -70,6 +71,9 @@ networks:
   tium_network:
     name: tium_network
     driver: bridge
+  yolo_network:
+    driver: bridge
+    external: true
   llm_network:
     driver: bridge
     external: true

@@ -5,7 +5,6 @@ import java.time.LocalDate;
 
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -31,11 +30,8 @@ public record CreateRequest(
 	@Pattern(regexp = "^\\S.*\\S$|^\\S$|^$", message = "농장 별명은 앞뒤 공백이 올 수 없습니다")
 	String nickname,
 
-	@NotNull(message = "시작 날짜 값은 필수입니다.")
-	@FutureOrPresent(message = "시작 날짜는 현재 혹은 미래여야 합니다")
 	LocalDate startDate,
 
-	@NotNull(message = "종료 날짜 값은 필수입니다.")
 	LocalDate endDate,
 
 	@NotNull(message = "메인 농장 여부 값은 필수입니다.")
