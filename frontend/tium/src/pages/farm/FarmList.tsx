@@ -62,6 +62,7 @@ const FarmList = () => {
           {farms.map((farm) => (
             <FarmCard
               key={farm.id}
+              id={farm.id}
               nickname={farm.nickname}
               isMain={farm.isMain}
               address={farm.address}
