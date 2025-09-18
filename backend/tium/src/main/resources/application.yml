@@ -54,3 +54,6 @@ springdoc:
   api-docs:
     enabled: ${app.swagger-enabled}
     path: /api-docs
+
+ai:
+  rag-url: ${RAG_BASE_URL}
