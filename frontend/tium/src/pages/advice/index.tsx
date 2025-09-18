@@ -48,14 +48,13 @@ const IndexPage = () => {
   ];
 
   // 작물 종류 목록
-  const crops = ['전체', ...new Set(allTasks.map((task) => task.crop))];
+  const crops = [...new Set(allTasks.map((task) => task.crop))];
   const [currentCropIndex, setCurrentCropIndex] = useState(0);
 
   // 현재 선택된 작물에 따라 필터링된 할 일 목록
-  const filteredTasks =
-    crops[currentCropIndex] === '전체'
-      ? allTasks
-      : allTasks.filter((task) => task.crop === crops[currentCropIndex]);
+  const filteredTasks = allTasks.filter(
+    (task) => task.crop === crops[currentCropIndex]
+  );
 
   // 이전 작물로 이동
   const handlePreviousCrop = () => {

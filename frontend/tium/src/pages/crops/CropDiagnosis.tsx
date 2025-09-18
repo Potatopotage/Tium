@@ -1,10 +1,11 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useToast } from '../../hooks/common/useToast';
 import Button from '../../components/common/Button';
 
 const CropDiagnosis = () => {
   const navigate = useNavigate();
+  const { farmId, cropId } = useParams();
   const { showWarning } = useToast();
 
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -13,11 +14,18 @@ const CropDiagnosis = () => {
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
 
-  // 카메라 스트림 요청 함수 (재사용 가능하게 useCallback으로 감쌈)
+  // 작물 상태 진단 버튼 클릭 핸들러
+  const handleResultClick = () => {
+    if (farmId && cropId) {
+      navigate(`/farms/${farmId}/crops/${cropId}/diagnosis/result`);
+    }
+  };
+
+  // 카메라 스트림 요청 함수
   const getCameraStream = useCallback(async () => {
     try {
       const mediaStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' },
+        video: { facingMode: { ideal: 'environment' } },
       });
 
       if (videoRef.current) {
@@ -80,7 +88,7 @@ const CropDiagnosis = () => {
               다시 찍기
             </Button>
 
-            <Button onClick={() => alert('AI 분석 API 호출!')}>AI 분석</Button>
+            <Button onClick={handleResultClick}>AI 분석</Button>
           </div>
         </div>
       ) : (
