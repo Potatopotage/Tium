@@ -134,14 +134,15 @@ async def rag_checklist(request: RagRequest):
 * 배열의 각 요소는 오직 `text` (string) 키 하나만 가진 JSON 객체여야 합니다.
 * 다른 어떤 설명, 주석, Markdown 코드 블록(```
 
-### 좋은 출력 예시 (Few-Shot Example)
+### 출력 예시 (Few-Shot Example)
 ```json
 [
-  { "text": "오늘 날씨가 맑고 건조하므로, 고구마 밭에 충분히 물을 줍니다." },
-  { "text": "고구마 덩굴쪼김병 초기 증상이 없는지 잎과 줄기를 면밀히 관찰합니다." },
-  { "text": "밭고랑 주변의 잡초를 제거하여 양분 경쟁을 막습니다." }
+  {{ "text": "오늘 날씨가 맑고 건조하므로, 고구마 밭에 충분히 물을 줍니다." }},
+  {{ "text": "고구마 덩굴쪼김병 초기 증상이 없는지 잎과 줄기를 면밀히 관찰합니다." }},
+  {{ "text": "밭고랑 주변의 잡초를 제거하여 양분 경쟁을 막습니다." }}
 ]
 ```
+이 형식을 **절대로** 지켜야 해
 """
 
         logger.info(prompt)
@@ -149,7 +150,7 @@ async def rag_checklist(request: RagRequest):
         messages = [HumanMessage(content=prompt)]
         response = chat_model.invoke(messages)
         checklist_data = parser.parse(response.content)
-        
+
         logger.info(checklist_data)
         if not isinstance(checklist_data, list):
             checklist_data = [checklist_data]
