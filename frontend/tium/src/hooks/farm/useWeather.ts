@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
-import { latLonToGrid, getCurrentWeatherTime, getWeatherValue } from '../../utils/weatherUtils';
+import { useState } from 'react';
+import axios from 'axios';
+import { latLonToGrid, getWeatherValue } from '../../utils/weatherUtils';
 
 // 기상청 단기예보 API 응답 타입
 interface WeatherItem {
@@ -40,6 +41,7 @@ export interface WeatherData {
   windDirection: number | null; // 풍향 (VEC)
   precipitationProbability: number | null; // 강수확률 (POP)
   skyCondition: string | null; // 하늘상태 (SKY)
+  precipitationType: string | null; // 강수형태 (PTY)
   baseDate: string;
   baseTime: string;
   forecastDate: string; // 예보일자
@@ -64,37 +66,54 @@ export const useWeather = (): UseWeatherReturn => {
     setError(null);
 
     try {
-      // 서울 좌표로 하드코딩 테스트
-      const grid = { nx: 60, ny: 127 }; // 서울시청 좌표
-      
-      // 하드코딩으로 테스트 (현재 날짜)
-      const baseDate = '20250918'; // 오늘 날짜 (2025년 9월 18일)
-      const baseTime = '1100'; // 11시 발표 (현재 시간에 맞춤)
-      
+      // 위도와 경도를 격자 좌표로 변환
+      const grid = latLonToGrid(latitude, longitude);
+
       // API 키 가져오기
       const apiKey = import.meta.env.VITE_WEATHER_API_KEY;
       if (!apiKey) {
         throw new Error('기상청 API 키가 설정되지 않았습니다.');
       }
 
-      console.log('🔑 API 키 확인:', apiKey);
-      console.log('📍 격자 좌표:', grid);
-      console.log('⏰ 요청 시간:', { baseDate, baseTime });
-      console.log('📋 파라미터 상세:', {
-        serviceKey: apiKey,
-        numOfRows: '1000',
-        pageNo: '1',
-        dataType: 'JSON',
-        base_date: baseDate,
-        base_time: baseTime,
-        nx: grid.nx.toString(),
-        ny: grid.ny.toString()
-      });
+      // 현재 시간 기준으로 조회 가능한 가장 가까운 발표시간 찾기
+      const now = new Date();
+      const currentDate = now.toISOString().slice(0, 10).replace(/-/g, '');
 
-      // API URL 구성 (직접 기상청 API 호출)
-      const apiUrl = new URL('http://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst');
-      apiUrl.searchParams.set('serviceKey', apiKey); // encodeURIComponent 제거
-      apiUrl.searchParams.set('numOfRows', '1000'); // 단기예보는 더 많은 데이터
+      // 단기예보 발표시간
+      const forecastTimes = [2, 5, 8, 11, 14, 17, 20, 23];
+
+      // 현재 시간에서 10분을 뺀 시간 계산 (API 제공 시간 고려)
+      const availableTime = new Date(now.getTime() - 10 * 60 * 1000); // 10분 전
+      const availableHour = availableTime.getHours();
+
+      // 현재 시간 이전에서 조회 가능한 가장 가까운 발표시간 찾기
+      let targetHour = 23; // 기본값 (전날 23시)
+      let targetDate = new Date(now);
+
+      // 현재 시간 이전의 발표시간 중 가장 최근 것 찾기
+      for (let i = forecastTimes.length - 1; i >= 0; i--) {
+        if (availableHour >= forecastTimes[i]) {
+          targetHour = forecastTimes[i];
+          targetDate = now;
+          break;
+        }
+      }
+
+      // 현재 시간이 02:10 이전이면 전날 23:00 발표 사용
+      if (availableHour < 2) {
+        targetHour = 23;
+        targetDate = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+      }
+
+      // 최종 요청 형태
+      const baseDate = targetDate.toISOString().slice(0, 10).replace(/-/g, '');
+      const baseTime = targetHour.toString().padStart(2, '0') + '00';
+
+      const apiUrl = new URL(
+        'http://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst'
+      );
+      apiUrl.searchParams.set('serviceKey', apiKey);
+      apiUrl.searchParams.set('numOfRows', '1000');
       apiUrl.searchParams.set('pageNo', '1');
       apiUrl.searchParams.set('dataType', 'JSON');
       apiUrl.searchParams.set('base_date', baseDate);
@@ -102,79 +121,112 @@ export const useWeather = (): UseWeatherReturn => {
       apiUrl.searchParams.set('nx', grid.nx.toString());
       apiUrl.searchParams.set('ny', grid.ny.toString());
 
-      console.log('🌐 최종 API URL:', apiUrl.toString());
-      console.log('🔍 현재 Origin:', window.location.origin);
-
       // API 호출
-      const response = await fetch(apiUrl.toString());
-      
-      if (!response.ok) {
-        throw new Error(`API 호출 실패: ${response.status}`);
+      const response = await axios.get<WeatherResponse>(apiUrl.toString());
+      const data = response.data;
+
+      // 응답이 문자열인지 확인 (XML 에러 응답)
+      if (typeof data === 'string') {
+        // XML에서 에러 메시지 추출
+        const xmlString = data as string;
+        const errMsgMatch = xmlString.match(/<errMsg>(.*?)<\/errMsg>/);
+        const returnAuthMsgMatch = xmlString.match(/<returnAuthMsg>(.*?)<\/returnAuthMsg>/);
+        const returnReasonCodeMatch = xmlString.match(/<returnReasonCode>(.*?)<\/returnReasonCode>/);
+        
+        const errMsg = errMsgMatch ? errMsgMatch[1] : 'UNKNOWN ERROR';
+        const returnAuthMsg = returnAuthMsgMatch ? returnAuthMsgMatch[1] : '';
+        const returnReasonCode = returnReasonCodeMatch ? returnReasonCodeMatch[1] : '';
+        
+        console.error('❌ 기상청 API 에러:', {
+          에러메시지: errMsg,
+          상세메시지: returnAuthMsg,
+          에러코드: returnReasonCode
+        });
+        
+        throw new Error(`기상청 API 에러: ${returnAuthMsg || errMsg}`);
       }
 
-      const data: WeatherResponse = await response.json();
-
       // 응답 검증
-      if (data.response.header.resultCode !== '00') {
-        throw new Error(`API 오류: ${data.response.header.resultMsg}`);
+      if (!data.response || data.response.header.resultCode !== '00') {
+        throw new Error(`API 오류: ${data.response?.header?.resultMsg || '알 수 없는 오류'}`);
       }
 
       const items = data.response.body.items.item;
-      
-      console.log('🔍 API 응답 데이터:', data);
-      console.log('📋 items 배열:', items);
-      console.log('📊 items 개수:', items.length);
-      
-      // 첫 번째 아이템 확인
-      if (items && items.length > 0) {
-        console.log('📝 첫 번째 아이템:', items[0]);
-        console.log('🏷️ 카테고리들:', items.map(item => item.category));
-        console.log('⏰ 예보 시간들:', items.map(item => `${item.fcstDate} ${item.fcstTime}`));
-      }
-      
-      // 현재 시간 기준으로 가장 가까운 예보 시간 찾기
-      const now = new Date();
-      const currentDate = now.toISOString().slice(0, 10).replace(/-/g, '');
-      const currentHour = now.getHours();
-      
-      // 단기예보는 3시간 간격 (12, 15, 18, 21, 00, 03, 06, 09시)
-      const forecastTimes = ['12', '15', '18', '21', '00', '03', '06', '09'];
-      let targetForecastTime = '12'; // 기본값
-      
-      // 현재 시간보다 큰 가장 가까운 예보 시간 찾기
-      for (let i = 0; i < forecastTimes.length; i++) {
-        const forecastHour = parseInt(forecastTimes[i]);
-        if (currentHour < forecastHour) {
-          targetForecastTime = forecastTimes[i];
-          break;
-        }
-      }
-      
-      console.log('🎯 선택된 예보 시간:', { currentDate, targetForecastTime, currentHour });
-      
-      // 실제 사용 가능한 예보 시간 찾기
-      const availableTimes = [...new Set(items.map(item => item.fcstTime))].sort();
-      console.log('📅 사용 가능한 예보 시간들:', availableTimes);
-      
-      // 12시 데이터가 있으면 12시, 없으면 첫 번째 시간 사용
-      const actualForecastTime = availableTimes.includes('1200') ? '1200' : availableTimes[0];
-      console.log('✅ 실제 사용할 예보 시간:', actualForecastTime);
-      
-      // 날씨 데이터 파싱 (단기예보)
+
+      // 발표된 예보 중 가장 가까운 예보를 사용
+      const firstItem = items[0];
+      const actualForecastDate = firstItem.fcstDate;
+      const actualForecastTime = firstItem.fcstTime;
+
+      // 날씨 데이터 파싱
       const weatherInfo: WeatherData = {
-        temperature: getWeatherValue(items, 'TMP', currentDate, actualForecastTime) ? 
-          parseFloat(getWeatherValue(items, 'TMP', currentDate, actualForecastTime)!) : null,
-        precipitation: getWeatherValue(items, 'PCP', currentDate, actualForecastTime) ? 
-          parseFloat(getWeatherValue(items, 'PCP', currentDate, actualForecastTime)!) : null,
-        humidity: getWeatherValue(items, 'REH', currentDate, actualForecastTime) ? 
-          parseFloat(getWeatherValue(items, 'REH', currentDate, actualForecastTime)!) : null,
-        windSpeed: getWeatherValue(items, 'WSD', currentDate, actualForecastTime) ? 
-          parseFloat(getWeatherValue(items, 'WSD', currentDate, actualForecastTime)!) : null,
-        windDirection: getWeatherValue(items, 'VEC', currentDate, actualForecastTime) ? 
-          parseFloat(getWeatherValue(items, 'VEC', currentDate, actualForecastTime)!) : null,
-        precipitationProbability: getWeatherValue(items, 'POP', currentDate, actualForecastTime) ? 
-          parseFloat(getWeatherValue(items, 'POP', currentDate, actualForecastTime)!) : null,
-        skyCondition: getWeatherValue(items, 'SKY', currentDate, actualForecastTime),
+        temperature: getWeatherValue(
+          items,
+          'TMP',
+          actualForecastDate,
+          actualForecastTime
+        )
+          ? parseFloat(
+              getWeatherValue(items, 'TMP', currentDate, actualForecastTime)!
+            )
+          : null,
+        precipitation: getWeatherValue(
+          items,
+          'PCP',
+          currentDate,
+          actualForecastTime
+        )
+          ? parseFloat(
+              getWeatherValue(items, 'PCP', currentDate, actualForecastTime)!
+            )
+          : null,
+        humidity: getWeatherValue(items, 'REH', currentDate, actualForecastTime)
+          ? parseFloat(
+              getWeatherValue(items, 'REH', currentDate, actualForecastTime)!
+            )
+          : null,
+        windSpeed: getWeatherValue(
+          items,
+          'WSD',
+          currentDate,
+          actualForecastTime
+        )
+          ? parseFloat(
+              getWeatherValue(items, 'WSD', currentDate, actualForecastTime)!
+            )
+          : null,
+        windDirection: getWeatherValue(
+          items,
+          'VEC',
+          currentDate,
+          actualForecastTime
+        )
+          ? parseFloat(
+              getWeatherValue(items, 'VEC', currentDate, actualForecastTime)!
+            )
+          : null,
+        precipitationProbability: getWeatherValue(
+          items,
+          'POP',
+          currentDate,
+          actualForecastTime
+        )
+          ? parseFloat(
+              getWeatherValue(items, 'POP', currentDate, actualForecastTime)!
+            )
+          : null,
+        skyCondition: getWeatherValue(
+          items,
+          'SKY',
+          currentDate,
+          actualForecastTime
+        ),
+        precipitationType: getWeatherValue(
+          items,
+          'PTY',
+          currentDate,
+          actualForecastTime
+        ),
         baseDate,
         baseTime,
         forecastDate: currentDate,
@@ -183,7 +235,10 @@ export const useWeather = (): UseWeatherReturn => {
 
       setWeatherData(weatherInfo);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : '날씨 정보를 가져오는 중 오류가 발생했습니다.';
+      const errorMessage =
+        err instanceof Error
+          ? err.message
+          : '날씨 정보를 가져오는 중 오류가 발생했습니다.';
       setError(errorMessage);
       console.error('날씨 API 호출 오류:', err);
     } finally {
