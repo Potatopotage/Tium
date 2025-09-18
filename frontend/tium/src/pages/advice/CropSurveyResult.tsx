@@ -1,52 +1,95 @@
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, createSearchParams } from 'react-router-dom';
+import type { RecommendedCrop } from '../../types/survey';
 import CenterLayout from '../../layout/CenterLayout';
+import { useFarmStore } from '../../store/useFarmStore';
+import { formatCropName } from '../../utils/cropUtils';
 
 const CropSurveyResultPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { selectedFarmId } = useFarmStore();
 
-  // location.state가 없을 경우에 대비해 기본값을 설정합니다.
-  const { answers } = location.state || { answers: null };
+  const { results } = (location.state as { results: RecommendedCrop[] }) || {
+    results: null,
+  };
 
-  if (!answers) {
+  const handlePlantClick = (crop: RecommendedCrop) => {
+    if (!selectedFarmId) {
+      alert('농장을 먼저 선택해주세요.'); // 혹은 토스트 메시지
+      navigate('/'); // 홈으로 보내기
+      return;
+    }
+
+    // 작물 등록 페이지로 이동하면서 필요한 정보를 쿼리 파라미터로 전달
+    navigate({
+      pathname: `/farms/${selectedFarmId}/register-crop`,
+      search: `?${createSearchParams({
+        cropName: formatCropName(crop.nickname),
+      })}`,
+    });
+  };
+
+  if (!results || results.length === 0) {
     return (
-      <div className='p-4 text-center'>
-        <p>설문 데이터가 없습니다.</p>
-        <button
-          onClick={() => navigate('/crop-survey')}
-          className='mt-4 rounded bg-green-500 px-4 py-2 text-white'
-        >
-          설문 다시하기
-        </button>
-      </div>
+      <CenterLayout>
+        <div className='p-4 text-center'>
+          <p>추천 작물 정보가 없습니다.</p>
+          <button
+            onClick={() => navigate('/crops-survey')}
+            className='mt-4 rounded bg-green-500 px-4 py-2 text-white'
+          >
+            설문 다시하기
+          </button>
+        </div>
+      </CenterLayout>
     );
   }
 
   return (
     <CenterLayout>
-      <div className='p-6'>
-        <h1 className='mb-6 text-2xl font-bold'>설문 결과 (임시)</h1>
-        <div className='space-y-4 rounded-lg bg-gray-50 p-4'>
-          {Object.entries(answers).map(([key, value]) => (
-            <div key={key}>
-              <p className='font-semibold text-gray-500'>{key}:</p>
-              {/* 값이 배열이면 쉼표로 구분하여 표시 */}
-              <p className='text-lg font-bold'>
-                {Array.isArray(value) ? value.join(', ') : String(value)}
-              </p>
+      <div className='py-6'>
+        <div className='text-center'>
+          <h1 className='text-balance text-2xl font-bold'>
+            당신을 위한 작물입니다!
+          </h1>
+          <p className='mt-2 text-balance text-gray-500'>
+            설문 내용을 바탕으로 가장 잘 맞는 작물을 골라보았어요.
+          </p>
+        </div>
+
+        <div className='mt-8 space-y-3'>
+          {results.map((crop, index) => (
+            <div
+              key={crop.cropRefId}
+              className='flex items-center space-x-4 rounded-xl bg-white p-4 shadow-md'
+            >
+              {/* 순위 */}
+              <div className='text-2xl font-bold text-green-500'>
+                {index + 1}
+              </div>
+              {/* 임시 이미지 */}
+              <div className='flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-2xl'>
+                🌱
+              </div>
+              {/* 작물 정보 */}
+              <div className='flex-grow'>
+                <p className='text-lg font-bold'>
+                  {formatCropName(crop.nickname)}
+                </p>
+                <p className='text-sm text-gray-500'>
+                  나와의 궁합 {Math.round(crop.score * 100)}점
+                </p>
+              </div>
+              {/* 작물 심기 버튼 */}
+              <button
+                onClick={() => handlePlantClick(crop)}
+                className='rounded-lg bg-green-100 px-3 py-2 font-semibold text-green-700 hover:bg-green-200'
+              >
+                심으러 가기
+              </button>
             </div>
           ))}
         </div>
-
-        {/* 개발/디버깅용으로 전체 데이터를 확인하고 싶을 때 유용합니다. */}
-        <details className='mt-6'>
-          <summary className='cursor-pointer text-gray-500'>
-            전체 데이터 보기 (JSON)
-          </summary>
-          <pre className='mt-2 rounded bg-gray-100 p-4 text-sm'>
-            {JSON.stringify(answers, null, 2)}
-          </pre>
-        </details>
       </div>
     </CenterLayout>
   );

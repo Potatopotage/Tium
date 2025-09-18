@@ -6,6 +6,7 @@ import DiaryCalendar from '../../components/diary/DiaryCalendar';
 import { useCropDetail } from '../../hooks/crops/useCropDetail';
 import { getParticleIga } from '../../utils/koreanUtils';
 import { calculateCropMetrics } from '../../utils/dateUtils';
+import { formatCropName } from '../../utils/cropUtils';
 
 const CropDetail = () => {
   const navigate = useNavigate();
@@ -46,12 +47,13 @@ const CropDetail = () => {
         <div className='mb-4 rounded-xl bg-white p-6 text-center shadow-md'>
           <img
             src={imageUrl}
-            alt={cropData.cropName}
+            alt={formatCropName(cropData.cropName)}
             className='mx-auto h-24 w-24 rounded-full border-4 border-gray-100 object-cover'
           />
           <h2 className='mt-4 text-xl font-bold text-gray-800'>
             {cropData.cropName}
-            {getParticleIga(cropData.cropName)} {growthDays}일 째 자라는 중!
+            {getParticleIga(formatCropName(cropData.cropName))} {growthDays}일
+            째 자라는 중!
           </h2>
           {/* 진행률 바 */}
           <div className='mt-3'>
