@@ -118,7 +118,7 @@ function App() {
           }
         />
         <Route
-          path='/farmregister'
+          path='/register-farm'
           element={
             <HeaderOnlyLayout>
               <FarmRegister />

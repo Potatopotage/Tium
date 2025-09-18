@@ -1,4 +1,8 @@
-import type { CreateFarmRequest, FarmListItem } from '../types/farm';
+import type {
+  CreateFarmRequest,
+  FarmListItem,
+  GetFarmItem,
+} from '../types/farm';
 import type { ApiResponse } from '../types/api';
 import apiClient from './axiosInstance';
 
@@ -18,5 +22,11 @@ export const getFarmListAPI = async (): Promise<
   ApiResponse<FarmListItem[]>
 > => {
   const response = await apiClient.get<ApiResponse<FarmListItem[]>>('/farms');
+  return response.data;
+};
+
+// 농장 상세 조회
+export const getFarmAPI = async (farmId: number): Promise<ApiResponse<GetFarmItem>> => {
+  const response = await apiClient.get(`/farms/${farmId}`);
   return response.data;
 };

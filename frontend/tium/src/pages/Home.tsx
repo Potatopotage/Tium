@@ -1,27 +1,40 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import CenterLayout from '../layout/CenterLayout';
-import FarmSelector from '../components/common/FarmSelector';
 import CropCard from '../components/crop/CropCard';
+import InitialFarm from '../components/farm/InitialFarm';
+import FarmHome from '../components/farm/FarmHome';
+import { useFarm } from '../hooks/farm/useFarm';
 import { useToast } from '../hooks/common/useToast';
 import { useCropList } from '../hooks/crops/useCropList';
 
 const Home = () => {
-  const navigate = useNavigate();
   const { showWarning } = useToast();
 
-  const [selectedFarmId, _setSelectedFarmId] = useState<number | null>(1);
-  const { crops, isLoading, error } = useCropList(selectedFarmId);
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { isFarm, isLoading, effectiveFarmId, getFarmStatus } = useFarm();
+  // 추후에 농장 셀렉트바에서 선택한 farmId로 set 해야됨 (미사용 상태 제거)
+
+  const selectedFarmIdParam = searchParams.get('farmId');
+  const selectedFarmId = selectedFarmIdParam
+    ? Number(selectedFarmIdParam)
+    : null;
+  // 컴포넌트 마운트 및 쿼리 변경 시 농장 상태 확정
+  const { crops, error } = useCropList(selectedFarmId);
+  useEffect(() => {
+    void getFarmStatus({ urlFarmId: selectedFarmId });
+  }, [selectedFarmId]);
 
   // handleCropClick: '작물 상세' 버튼 클릭 핸들러
   const handleCropClick = (cropId: number) => {
-    navigate(`/farms/${selectedFarmId}/crops/${cropId}`);
+    navigate(`/farms/${effectiveFarmId}/crops/${cropId}`);
   };
 
   // handleAddCropClick: '작물 추가' 버튼 클릭 핸들러
   const handleAddCropClick = () => {
-    if (selectedFarmId) {
-      navigate(`/farms/${selectedFarmId}/select-crops`);
+    if (effectiveFarmId != null) {
+      navigate(`/farms/${effectiveFarmId}/select-crops`);
     } else {
       showWarning('먼저 농장을 선택해주세요.');
     }
@@ -49,12 +62,31 @@ const Home = () => {
     );
   };
 
+  // 로딩 중일 때
+  if (isLoading) {
+    return (
+      <CenterLayout>
+        <div className='flex items-center justify-center'>
+          <div className='text-lg text-gray-600'>로딩 중...</div>
+        </div>
+      </CenterLayout>
+    );
+  }
+
+  // 농장이 없을 때 InitialFarm 컴포넌트 렌더링
+  if (!isFarm && !effectiveFarmId) {
+    return (
+      <CenterLayout>
+        <InitialFarm />
+      </CenterLayout>
+    );
+  }
+
+  // 농장이 있을 때 기존 Home 화면 렌더링
   return (
     <CenterLayout>
       <div className='flex flex-col'>
-        <div className='mb-6'>
-          <FarmSelector />
-        </div>
+        <FarmHome farmId={effectiveFarmId} />
         {/* 심은 작물 헤더 */}
         <div className='mb-4 flex items-center justify-between'>
           <p className='text-xl font-bold text-gray-800'>심은 작물</p>
