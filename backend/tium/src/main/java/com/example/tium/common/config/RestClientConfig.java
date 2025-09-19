@@ -15,6 +15,9 @@ public class RestClientConfig {
 	private final int connectionTimeout = 30;
 	private final int readTimeout = 60;
 
+	@Value("${ai.api-key}")
+	private String aiApiKey;
+
 	@Bean
 	public RestClient restClient() {
 		SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
@@ -24,6 +27,7 @@ public class RestClientConfig {
 
 		return RestClient.builder()
 			.requestFactory(requestFactory)
+			.defaultHeader("x-api-key", aiApiKey)
 			.build();
 	}
 
