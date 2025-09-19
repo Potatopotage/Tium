@@ -1,7 +1,7 @@
 function HomeHeader() {
   return (
     <header className='border-b border-gray-200 bg-white'>
-      <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'>
+      <div className='mx-auto h-[63px] max-w-7xl px-4 sm:px-6 lg:px-8'>
         <div className='flex h-16 items-center justify-between'>
           <div className='text-2xl font-semibold text-green-800'>틔움</div>
           <button
