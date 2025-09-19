@@ -88,10 +88,7 @@ function Footer() {
 
   return (
     <footer className='border-t border-gray-200'>
-      <div
-        className='flex items-center justify-around'
-        style={{ paddingTop: '5px', paddingBottom: '5px' }}
-      >
+      <div className='flex items-center justify-around'>
         {navItems.map((item) => {
           const active = isActive(item.path);
           return (

@@ -8,29 +8,35 @@ interface HomeLayoutProps {
 }
 
 function HomeLayout({ children, centered = false }: HomeLayoutProps) {
-  // Header/Footer 고정 높이 (Tailwind h-16 = 64px)
-  const BAR_H = 64;
-
   return (
-    <div className='h-[100dvh] bg-white'>
-      {/* 상단 고정 홈 헤더 */}
-      <div className='fixed left-0 right-0 top-0 z-50 h-16 bg-white'>
+    // 1. 최상위 div를 flex 컨테이너로 만듭니다. 화면 전체 높이를 차지합니다.
+    <div className='flex h-[100dvh] flex-col bg-white'>
+      {/* Header: 높이만 지정합니다. fixed가 필요 없습니다. */}
+      <header className='h-16'>
         <HomeHeader />
-      </div>
+      </header>
 
-      {/* 스크롤 되는 메인 영역 */}
+      {/* 2. Main: 남은 공간을 모두 차지하고(flex-1), 내용이 길어지면 스스로 스크롤됩니다. */}
       <main
-        // centered 설정한 경우 중앙정렬
-        className={`flex min-h-full ${centered ? 'items-center justify-center' : 'items-start'}`}
-        style={{ paddingTop: BAR_H, paddingBottom: BAR_H }}
+        className={`flex-1 overflow-y-auto ${
+          centered ? 'flex items-center justify-center' : ''
+        }`}
       >
-        {children}
+        {/*
+          만약 centered일 때 자식 요소가 flex 레이아웃을 가져야 한다면
+          별도의 div로 한 번 더 감싸주는 것이 좋습니다.
+        */}
+        <div className='h-full w-full'>
+          {' '}
+          {/* centered 시 내부 콘텐츠 정렬을 위한 래퍼 */}
+          {children}
+        </div>
       </main>
 
-      {/* 하단 고정 푸터 */}
-      <div className='fixed bottom-0 left-0 right-0 z-50 h-16 border-t border-gray-200 bg-white'>
+      {/* Footer: 높이만 지정합니다. fixed가 필요 없습니다. */}
+      <footer className='h-16 border-t border-gray-200'>
         <Footer />
-      </div>
+      </footer>
     </div>
   );
 }

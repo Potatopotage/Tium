@@ -23,7 +23,7 @@ function Header({
   };
   return (
     <header className='relative z-50 border-b border-gray-200 bg-white'>
-      <div className='flex items-center justify-between px-4 py-3'>
+      <div className='flex h-[63px] items-center justify-between px-4 py-3'>
         {showBackButton && (
           <button
             onClick={handleBackClick}
