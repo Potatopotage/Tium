@@ -1,5 +1,5 @@
 import io
-from fastapi import FastAPI, File, UploadFile
+from fastapi import FastAPI,HTTPException, File, UploadFile, Header, Depends
 from fastapi.responses import JSONResponse
 from PIL import Image
 from ultralytics import YOLO
@@ -14,6 +14,12 @@ app = FastAPI(title="YOLOv11 Object Detection API")
 # Dockerfile에서 소스 코드를 /app으로 복사했으므로, 그 기준에 맞춥니다.
 MODEL_PATH = os.path.join(os.path.dirname(__file__), "best.pt")
 
+SECRET_API_KEY = "your-secret-api-key-12345"
+
+async def verify_api_key(x_api_key: str = Header(...)):
+    if x_api_key != SECRET_API_KEY:
+        raise HTTPException(status_code=403, detail="Invalid API Key")
+    
 
 
 # INFO 레벨 이상의 로그만 출력하도록 기본 설정
@@ -41,7 +47,7 @@ async def startup_event():
     else:
         logger.info("Model loaded successfully. Ready to accept requests.")
 
-@app.get("/detect", summary="Health Check")
+@app.get("/detect", summary="Health Check", dependencies=[Depends(verify_api_key)])
 async def root():
     """서버 상태를 확인하는 기본 엔드포인트입니다."""
     if not model_loaded:
@@ -52,7 +58,7 @@ async def root():
     return {"message": "YOLOv11 FastAPI server is running and model is loaded."}
 
 
-@app.post("/detect", summary="Perform Object Detection")
+@app.post("/detect", summary="Perform Object Detection", dependencies=[Depends(verify_api_key)])
 async def detect_objects(file: UploadFile = File(..., description="Image file for object detection")):
     """
     업로드된 이미지 파일에서 객체를 탐지하고 결과를 반환합니다.
