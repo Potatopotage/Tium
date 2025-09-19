@@ -1,6 +1,10 @@
 import apiClient from './axiosInstance';
 import type { ApiResponse } from '../types/api';
-import type { RegisterCropRequest, CropDetailData } from '../types/crops';
+import type {
+  RegisterCropRequest,
+  CropDetailData,
+  CropRefItem,
+} from '../types/crops';
 import type { SurveyAnswers, RecommendedCrop } from '../types/survey';
 
 // 작물 등록 API 함수
@@ -44,6 +48,14 @@ export const recommendCrop = async (
   const response = await apiClient.post<ApiResponse<RecommendedCrop[]>>(
     `/farms/${farmId}/crop-recom`,
     data
+  );
+  return response.data;
+};
+
+// 작물 참조 목록 조회 API 함수
+export const getCropRefs = async (): Promise<ApiResponse<CropRefItem[]>> => {
+  const response = await apiClient.get<ApiResponse<CropRefItem[]>>(
+    '/crop-refs'
   );
   return response.data;
 };
