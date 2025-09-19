@@ -9,6 +9,7 @@ services:
       - ./backend/tium/.env
     volumes:
       - ./backend/tium/src/main/resources/jwt_key.pem:/app/jwt_key.pem
+      - ./logs:/app/logs
     networks:
       - tium_network
       - redis_network
