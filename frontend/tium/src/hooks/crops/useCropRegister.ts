@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { registerCrop } from '../../api/cropsService';
 import { useToast } from '../common/useToast';
 import type { RegisterCropRequest } from '../../types/crops';
@@ -12,6 +12,7 @@ interface UseCropRegisterFromProps {
 
 export const useCropRegisterFrom = ({ farmId }: UseCropRegisterFromProps) => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { showSuccess, showError } = useToast();
   const [cropDetails, setCropDetails] = useState({
     plantingDate: '',
@@ -41,12 +42,17 @@ export const useCropRegisterFrom = ({ farmId }: UseCropRegisterFromProps) => {
     setError(null);
 
     try {
+      const cropRefId = searchParams.get('cropRefId');
+      if (!cropRefId) {
+        throw new Error('작물 참조 ID가 없습니다.');
+      }
+
       const requestData: RegisterCropRequest = {
         plantingDate: cropDetails.plantingDate,
         harvestDate: cropDetails.endDate,
         cropStatus: 'PROGRESS', // 기본값으로 설정
         cropAlias: cropDetails.nickname,
-        cropRefId: '1',
+        cropRefId: cropRefId,
       };
 
       // API 호출

@@ -35,7 +35,7 @@ const CropCard = ({
         <div className='mt-1 flex items-center space-x-2'>
           <div className='h-2 flex-grow rounded-full bg-gray-200'>
             <div
-              className='h-full rounded-full bg-[#8ECC2C]'
+              className='h-full rounded-full bg-gradient-to-r from-[#9FE64A] via-[#8ECC2C] to-[#64CF3A]'
               style={{ width: `${progress}%` }}
             ></div>
           </div>
