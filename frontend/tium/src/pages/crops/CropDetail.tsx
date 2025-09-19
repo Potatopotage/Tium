@@ -108,7 +108,11 @@ const CropDetail = () => {
       {activeTab === 'tasks' && cropId && <TaskList cropId={Number(cropId)} />}
 
       {/* 일지 목록 */}
-      {activeTab === 'diary' && <DiaryCalendar />}
+      {activeTab === 'diary' && (
+        <div className='mb-4'>
+          <DiaryCalendar />
+        </div>
+      )}
 
       {/* 할 일 추가 버튼 (Floating) */}
       {activeTab === 'tasks' && (

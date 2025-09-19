@@ -1,0 +1,247 @@
+/* 캘린더 컨테이너 */
+.cute-calendar-container {
+  background: white;
+  border-radius: 20px;
+  border: 2px solid #8ecc2c;
+  overflow: hidden;
+  max-width: 400px;
+  margin: 0 auto;
+  font-family: inherit;
+}
+
+/* 전체 캘린더 */
+.cute-calendar {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+}
+
+/* 네비게이션 (헤더) */
+.cute-calendar .react-calendar__navigation {
+  background: #8ecc2c;
+  padding: 0 0px;
+  height: 65px;
+  border: none;
+  border-bottom: 2px solid #8ecc2c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* 네비게이션 헤더에 + 아이콘 추가 */
+.cute-calendar .react-calendar__navigation::after {
+  content: '';
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  background: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='M12 4v16m8-8H4'/%3E%3C/svg%3E");
+  background-size: 24px 24px;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: all 0.2s ease;
+}
+
+.cute-calendar .react-calendar__navigation::after:hover {
+  transform: translateY(-50%) scale(1.1);
+}
+
+.cute-calendar .react-calendar__navigation button {
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 15px;
+  transition: all 0.2s ease;
+  font-weight: 600;
+}
+
+.cute-calendar .react-calendar__navigation button:hover {
+  background: rgba(34, 197, 94, 0.2);
+}
+
+.cute-calendar .react-calendar__navigation__label {
+  font-size: 22px;
+  font-weight: bold;
+  color: white;
+  letter-spacing: 1px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.cute-calendar .react-calendar__navigation__arrow {
+  font-size: 20px;
+}
+
+/* 연단위 네비게이션 화살표 숨기기 */
+.cute-calendar .react-calendar__navigation__prev2-button,
+.cute-calendar .react-calendar__navigation__next2-button {
+  display: none !important;
+}
+
+/* 월 네비게이션 화살표 위치 조정 */
+.cute-calendar .react-calendar__navigation__prev-button {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-100px);
+}
+
+.cute-calendar .react-calendar__navigation__next-button {
+  position: absolute;
+  right: 50%;
+  transform: translateX(100px);
+}
+
+/* 요일 헤더 */
+.cute-calendar .react-calendar__month-view__weekdays {
+  background: white;
+  padding: 5px 5px 15px 5px;
+  height: 40px;
+  border-bottom: none;
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+}
+
+.cute-calendar .react-calendar__month-view__weekdays::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 15px;
+  right: 15px;
+  height: 2px;
+  background: #8ecc2c;
+}
+
+.cute-calendar .react-calendar__month-view__weekdays__weekday {
+  color: black !important;
+  font-weight: bold !important;
+  font-size: 14px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 1px !important;
+  padding: 0 !important;
+  text-decoration: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  flex: 1;
+  text-align: center !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* 요일 헤더의 모든 가상 요소 제거 */
+.cute-calendar .react-calendar__month-view__weekdays__weekday::before,
+.cute-calendar .react-calendar__month-view__weekdays__weekday::after {
+  display: none !important;
+}
+
+/* 요일 헤더 abbr 태그 스타일 오버라이드 */
+.cute-calendar .react-calendar__month-view__weekdays__weekday abbr {
+  text-decoration: none !important;
+  border-bottom: none !important;
+}
+
+/* 날짜 컨테이너 */
+.cute-calendar .react-calendar__month-view__days {
+  padding: 5px 10px 15px 10px;
+  background: white;
+  display: grid !important;
+  grid-template-columns: repeat(7, 1fr) !important;
+  gap: 4px !important;
+}
+
+/* 날짜 타일 */
+.cute-calendar .react-calendar__tile {
+  background: none !important;
+  border: none !important;
+  color: black !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  height: 55px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  border-radius: 12px !important;
+  transition: all 0.2s ease !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: relative !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+}
+
+.cute-calendar .react-calendar__tile:hover {
+  background: rgba(34, 197, 94, 0.1) !important;
+  transform: scale(1.1);
+}
+
+/* 선택된 날짜 - 헤더 색상과 동일 */
+.cute-calendar .react-calendar__tile--active {
+  background: #8ecc2c !important;
+  color: white !important;
+  font-weight: bold;
+  border-radius: 12px !important;
+  transform: scale(1.05);
+  width: 45px !important;
+  height: 45px !important;
+  margin: auto !important;
+}
+
+.cute-calendar .react-calendar__tile--active:hover {
+  background: #8ecc2c !important;
+  transform: scale(1.1);
+}
+
+/* 오늘 날짜 - 밝은 초록색 */
+.cute-calendar .react-calendar__tile--now {
+  background: #86efac;
+  color: black;
+  font-weight: bold;
+  border-radius: 12px;
+  border: 2px solid #8ecc2c !important;
+  width: 45px !important;
+  height: 45px !important;
+  margin: auto !important;
+}
+
+.cute-calendar .react-calendar__tile--now:hover {
+  background: #6ee7b7;
+}
+
+/* 다른 달 날짜 */
+.cute-calendar .react-calendar__month-view__days__day--neighboringMonth {
+  color: #bbf7d0;
+  opacity: 0.6;
+}
+
+/* 선택된 날짜와 오늘 날짜가 겹칠 때 */
+.cute-calendar .react-calendar__tile--active.react-calendar__tile--now {
+  background: #8ecc2c !important;
+  color: white !important;
+}
+
+/* 반응형 */
+@media (max-width: 480px) {
+  .cute-calendar-container {
+    max-width: 100%;
+    margin: 0 10px;
+  }
+
+  .cute-calendar .react-calendar__tile {
+    height: 45px;
+    font-size: 16px;
+  }
+
+  .cute-calendar .react-calendar__navigation__label {
+    font-size: 20px;
+  }
+}

@@ -65,7 +65,10 @@ const FarmHome = ({ farmId }: FarmHomeProps) => {
       <div>
         <div className='mb-4 flex items-center justify-between'>
           <p className='text-xl font-bold text-gray-800'>심은 작물</p>
-          <button onClick={handleAddCropClick} className='...'>
+          <button 
+            onClick={handleAddCropClick} 
+            className='flex h-8 w-8 items-center justify-center rounded-full bg-green-500 text-white hover:bg-green-600'
+          >
             +
           </button>
         </div>
