@@ -1,19 +1,28 @@
-import { useState, useEffect } from 'react';
-import { getTaskList } from '../../api/taskService';
-import type { TaskItem as ApiTaskItem, UITask } from '../../types/task';
+import { useState, useEffect, useCallback } from 'react';
+import { getTaskList, postOrUpdateTasks } from '../../api/taskService';
+import type { UITask, TaskRequest } from '../../types/task';
+import { getWeekSincePlanted } from '../../utils/cropUtils';
+import { useToast } from '../common/useToast';
+import { isAxiosError } from 'axios';
 
 /**
  * 특정 작물의 할 일 목록을 가져오는 커스텀 훅
  * @param cropId 작물 ID
+ * @param date 현재 날짜
+ * @param plantingDate 심은 날짜
  */
-export const useTaskList = (cropId: number | undefined, date: Date) => {
+export const useTaskList = (
+  cropId: number | undefined,
+  date: Date,
+  plantingDate: string | undefined
+) => {
+  const { showError } = useToast();
   const [tasks, setTasks] = useState<UITask[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    // cropId가 유효하지 않으면 API를 호출하지 않음
-    if (!cropId) {
+  const fetchTasks = useCallback(async () => {
+    if (!cropId || !plantingDate) {
       setIsLoading(false);
       return;
     }
@@ -21,38 +30,115 @@ export const useTaskList = (cropId: number | undefined, date: Date) => {
     const fetchTasks = async () => {
       try {
         setIsLoading(true);
-        const response = await getTaskList(cropId, date);
+        const response = await getTaskList(cropId, date, plantingDate);
 
         if (response.success) {
-          // API 응답 데이터를 UI에서 사용하기 좋은 형태로 가공 (매우 중요!)
-          const transformedTasks = response.content.flatMap(
-            (task: ApiTaskItem) => {
-              // contents는 JSON 문자열이므로 JSON.parse()로 실제 객체로 변환
-              const parsedContents = JSON.parse(task.contents);
-              // "contents" 키 안의 배열을 TodoItem 형태로 변환
-              return parsedContents.contents.map(
-                (item: { checked: boolean; text: string }, index: number) => ({
-                  id: `${task.id}-${index}`, // 고유 ID 생성
-                  text: item.text || `할 일 ${task.id}-${index + 1}`, // text가 비어있을 경우 대비
-                  completed: item.checked,
-                })
-              );
-            }
-          );
+          const taskGroup = response.content;
+
+          const transformedTasks = taskGroup.content.map((item, index) => ({
+            id: `${taskGroup.id}-${index}`,
+            text: item.text || `할 일 ${taskGroup.id}-${index + 1}`,
+            checked: item.checked,
+          }));
           setTasks(transformedTasks);
         } else {
           setError(response.message);
         }
       } catch (err) {
-        setError('할 일 목록을 불러오는 데 실패했습니다.');
-        console.error(err);
+        if (isAxiosError(err) && err.response?.status === 404) {
+          setTasks([]);
+        } else {
+          setError('할 일 목록을 불러오는 데 실패했습니다.');
+          console.error(err);
+        }
       } finally {
         setIsLoading(false);
       }
     };
 
     fetchTasks();
-  }, [cropId, date]);
+  }, [cropId, date, plantingDate]);
 
-  return { tasks, isLoading, error };
+  // 변경된 목록을 서버에 저장하는 내부 함수
+  const saveChangesToApi = useCallback(
+    async (newTasks: UITask[]) => {
+      if (!cropId || !plantingDate) return;
+
+      const requestData: TaskRequest = {
+        week: getWeekSincePlanted(plantingDate, date),
+        contents: newTasks.map((task) => ({
+          checked: task.checked,
+          text: task.text,
+        })),
+      };
+
+      try {
+        await postOrUpdateTasks(cropId, requestData);
+      } catch (e) {
+        showError('변경사항 저장에 실패했습니다.');
+        setTasks(tasks); // 롤백
+      }
+    },
+    [cropId, date, plantingDate, showError, tasks]
+  );
+
+  useEffect(() => {
+    fetchTasks();
+  }, [fetchTasks]);
+
+  const toggleTask = useCallback(
+    (taskId: UITask['id']) => {
+      const newTasks = tasks.map((task) =>
+        task.id === taskId ? { ...task, checked: !task.checked } : task
+      );
+      newTasks.sort((a, b) => Number(a.checked) - Number(b.checked));
+      setTasks(newTasks);
+      saveChangesToApi(newTasks);
+    },
+    [tasks, saveChangesToApi]
+  );
+
+  const updateTaskText = useCallback(
+    (taskId: UITask['id'], text: string) => {
+      const newTasks = tasks.map((task) =>
+        task.id === taskId ? { ...task, text } : task
+      );
+      setTasks(newTasks);
+      saveChangesToApi(newTasks);
+    },
+    [tasks, saveChangesToApi]
+  );
+
+  const addTask = useCallback(() => {
+    const newTaskId = `new-${Date.now()}`;
+    const newTask: UITask = {
+      id: newTaskId,
+      text: '',
+      checked: false,
+    };
+    const newTasks = [...tasks, newTask];
+    setTasks(newTasks);
+    return newTaskId;
+  }, [tasks, saveChangesToApi]);
+
+  // deleteTask 함수
+  const deleteTask = useCallback(
+    (taskId: UITask['id']) => {
+      const newTasks = tasks.filter((task) => task.id !== taskId);
+      setTasks(newTasks);
+      saveChangesToApi(newTasks);
+    },
+    [tasks, saveChangesToApi]
+  );
+
+  return {
+    tasks,
+    isLoading,
+    error,
+    toggleTask,
+    addTask,
+    updateTaskText,
+    deleteTask,
+    refetch: fetchTasks,
+  };
 };
