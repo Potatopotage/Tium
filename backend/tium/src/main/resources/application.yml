@@ -36,8 +36,8 @@ spring:
 # JWT 설정
 jwt:
   secret: ${JWT_SECRET:mySecretKeyForJwtTokenGenerationThatShouldBeAtLeast32Characters}
-  access-token-expire: 1800000  # 30분
-  refresh-token-expire: 1209600000  # 14일
+  access-token-expire: 1800000 # 30분
+  refresh-token-expire: 1209600000 # 14일
 
 # 환경별 설정
 app:
@@ -86,7 +86,7 @@ logging:
   file:
     name: /app/logs/application.log
   pattern:
-    file: '%d{yyyy-MM-dd HH:mm:ss.SSS} %5level %d{PID} --- [%15.15thread] %-40.40logger{39} : %msg%n'
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} %5level %d{PID} --- [%15.15thread] %-40.40logger{39} : %msg%n"
   logback:
     rollingpolicy:
       max-file-size: 100MB

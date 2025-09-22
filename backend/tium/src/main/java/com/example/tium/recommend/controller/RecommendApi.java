@@ -1,6 +1,5 @@
 package com.example.tium.recommend.controller;
 
-import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -12,7 +11,6 @@ import com.example.tium.common.security.CustomUserPrincipal;
 import com.example.tium.recommend.dto.request.CropRecommendRequest;
 import com.example.tium.recommend.dto.request.TaskRecommendRequest;
 import com.example.tium.recommend.dto.response.CropRecommendListResponse;
-import com.example.tium.recommend.dto.response.CropRecommendResponse;
 import com.example.tium.recommend.dto.response.TaskRecommendResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
