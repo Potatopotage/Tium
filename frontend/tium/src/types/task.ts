@@ -1,5 +1,5 @@
 // AITask : ai가 추천한 할일 타입 정의
-export interface Task {
+export interface AITask {
   id: number;
   title: string;
   description: string;
@@ -28,4 +28,11 @@ export interface ApiTaskItem {
 export interface TaskRequest {
   week: number;
   contents: ContentItem[];
+}
+
+// AI 할 일 추천 API에 보낼 요청 본문(Body)의 타입
+export interface TaskRecommendationRequest {
+  userData: {
+    [key: string]: any;
+  };
 }

@@ -1,7 +1,12 @@
 import apiClient from './axiosInstance';
 import { getWeekSincePlanted } from '../utils/cropUtils';
 import type { ApiResponse } from '../types/api';
-import type { ApiTaskItem, TaskRequest } from '../types/task';
+import type {
+  ApiTaskItem,
+  TaskRequest,
+  AITask,
+  TaskRecommendationRequest,
+} from '../types/task';
 
 /**
  * 특정 작물, 특정 주의 할 일 목록을 서버에서 가져옵니다.
@@ -34,6 +39,18 @@ export const postOrUpdateTasks = async (
 ): Promise<ApiResponse<null>> => {
   const response = await apiClient.post<ApiResponse<null>>(
     `/crops/${cropId}/tasks`,
+    data
+  );
+  return response.data;
+};
+
+// 할 일 추천
+export const getRecommendedTasks = async (
+  cropId: number,
+  data: TaskRecommendationRequest
+): Promise<ApiResponse<AITask[]>> => {
+  const response = await apiClient.post<ApiResponse<AITask[]>>(
+    `/crops/${cropId}/task-recom`,
     data
   );
   return response.data;
