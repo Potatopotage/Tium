@@ -1,3 +1,4 @@
+import { useMemo, useEffect } from 'react';
 import type { DiaryDetailResponse } from '../../types/diary';
 import { useDiaryEdit } from '../../hooks/diary/useDiary';
 
@@ -28,6 +29,18 @@ const DiaryEditModal = ({
     handleSubmit,
     resetForm,
   } = useDiaryEdit(cropId, diaryId, diary, isOpen, onSuccess, onClose);
+
+  // 미리보기 blob URL 생성
+  const imageBlobUrls = useMemo(() => {
+    return selectedImages.map((file) => URL.createObjectURL(file));
+  }, [selectedImages]);
+
+  // 컴포넌트 언마운트 시 blob URL 정리
+  useEffect(() => {
+    return () => {
+      imageBlobUrls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [imageBlobUrls]);
 
   const handleClose = () => {
     resetForm();
@@ -70,8 +83,8 @@ const DiaryEditModal = ({
               isLoading
                 ? 'cursor-not-allowed text-gray-400'
                 : formData.title.trim() && formData.content.trim()
-                ? 'text-[#8ECC2C] hover:text-[#7CBF2A]'
-                : 'cursor-not-allowed text-gray-400'
+                  ? 'text-[#8ECC2C] hover:text-[#7CBF2A]'
+                  : 'cursor-not-allowed text-gray-400'
             }`}
           >
             {isLoading ? '수정 중...' : '완료'}
@@ -88,7 +101,7 @@ const DiaryEditModal = ({
               onChange={handleImageChange}
               className='absolute inset-0 h-full w-full cursor-pointer opacity-0'
             />
-            <div 
+            <div
               className='flex h-32 w-full cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 hover:bg-gray-100'
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -123,7 +136,6 @@ const DiaryEditModal = ({
             </div>
           </div>
 
-
           {/* 선택된 이미지 미리보기 */}
           {selectedImages.length > 0 && (
             <div className='mt-3'>
@@ -131,7 +143,7 @@ const DiaryEditModal = ({
                 {selectedImages.map((file, index) => (
                   <div key={`${file.name}-${index}`} className='relative'>
                     <img
-                      src={URL.createObjectURL(file)}
+                      src={imageBlobUrls[index]}
                       alt={`미리보기 ${index + 1}`}
                       className='h-16 w-16 rounded-lg object-cover'
                     />
@@ -164,9 +176,7 @@ const DiaryEditModal = ({
           <input
             type='text'
             value={formData.title}
-            onChange={(e) =>
-              updateFormData({ title: e.target.value })
-            }
+            onChange={(e) => updateFormData({ title: e.target.value })}
             placeholder='제목을 입력해주세요'
             className='w-full rounded-lg border border-gray-300 p-3 text-sm focus:border-[#8ECC2C] focus:outline-none'
             maxLength={100}
@@ -180,9 +190,7 @@ const DiaryEditModal = ({
         <div className='px-6 pb-6'>
           <textarea
             value={formData.content}
-            onChange={(e) =>
-              updateFormData({ content: e.target.value })
-            }
+            onChange={(e) => updateFormData({ content: e.target.value })}
             placeholder='농장에 대한 소감을 작성해주세요'
             className='w-full resize-none rounded-lg border border-gray-300 p-3 text-sm focus:border-[#8ECC2C] focus:outline-none'
             rows={4}
