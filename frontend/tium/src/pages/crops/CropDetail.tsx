@@ -116,9 +116,9 @@ const CropDetail = () => {
       )}
 
       {/* 일지 목록 */}
-      {activeTab === 'diary' && (
+      {activeTab === 'diary' && cropId && (
         <div className='mb-4'>
-          <DiaryCalendar />
+          <DiaryCalendar cropId={Number(cropId)} />
         </div>
       )}
 
