@@ -6,14 +6,14 @@ services:
       - "9090:9090"
     volumes:
       - ./prometheus.yml:/etc/monitoring/prometheus.yml
-      - prometheus-data:/monitoring
+      - ./prometheus-data:/monitoring
     command:
-      - '--config.file=/etc/monitoring/prometheus.yml'
-      - '--storage.tsdb.path=/monitoring'
-      - '--web.console.libraries=/etc/monitoring/console_libraries'
-      - '--web.console.templates=/etc/monitoring/consoles'
-      - '--storage.tsdb.retention.time=200h'
-      - '--web.enable-lifecycle'
+      - "--config.file=/etc/monitoring/prometheus.yml"
+      - "--storage.tsdb.path=/monitoring"
+      - "--web.console.libraries=/etc/monitoring/console_libraries"
+      - "--web.console.templates=/etc/monitoring/consoles"
+      - "--storage.tsdb.retention.time=200h"
+      - "--web.enable-lifecycle"
     restart: unless-stopped
     networks:
       - tium_network
@@ -26,6 +26,7 @@ services:
       - "3100:3100"
     volumes:
       - ./loki-config.yml:/etc/loki/local-config.yaml
+      - loki-data:/loki
     command: -config.file=/etc/loki/local-config.yaml
     restart: unless-stopped
     networks:
@@ -48,9 +49,13 @@ services:
     container_name: grafana
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SERVER_ROOT_URL=https://j13a102.p.ssafy.io/grafana/
+      - GF_SERVER_SERVE_FROM_SUB_PATH=true
     volumes:
-      - grafana-storage:/var/lib/grafana
+      - grafana-data:/var/lib/grafana
     restart: unless-stopped
+    ports:
+      - "3000:3000"
     networks:
       - monitoring_network
 
@@ -61,5 +66,7 @@ networks:
     name: monitoring_network
     driver: bridge
 volumes:
-  grafana-storage:
-  prometheus-data:
+  grafana-data:
+    name: grafana-data
+  loki-data:
+    name: loki-data
