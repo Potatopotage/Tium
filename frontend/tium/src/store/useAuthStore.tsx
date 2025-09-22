@@ -47,9 +47,10 @@ export const useAuthStore = create<AuthState>()(
     {
       // storage에 저장
       name: 'auth-storage',
-      // refreshToken만 저장
+      // refreshToken과 isLoggedIn 모두 저장
       partialize: (state) => ({
         refreshToken: state.refreshToken,
+        isLoggedIn: state.isLoggedIn,
       }),
     }
   )

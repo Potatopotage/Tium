@@ -35,12 +35,15 @@ function HeaderOnlyLayout({
     }
   };
 
+  // 로그인, 회원가입 페이지에서는 뒤로가기 버튼 숨기기
+  const shouldShowBackButton = location.pathname !== '/login' && location.pathname !== '/signup';
+
   return (
     // 1. 최상위 div를 flex 컨테이너로 변경
     <div className='flex h-[100dvh] flex-col bg-white'>
       {/* Header: 높이만 지정 */}
       <header className='h-16'>
-        <Header title={getPageTitle(location.pathname)} showBackButton={true} />
+        <Header title={getPageTitle(location.pathname)} showBackButton={shouldShowBackButton} />
       </header>
 
       {/* 2. Main: 남은 공간을 모두 차지하고(flex-1) 스스로 스크롤 */}

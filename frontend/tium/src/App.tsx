@@ -4,6 +4,7 @@ import DefaultLayout from './layout/DefaultLayout';
 import HomeLayout from './layout/HomeLayout';
 import HeaderOnlyLayout from './layout/HeaderOnlyLayout';
 import ToastContainer from './components/common/ToastContainer';
+import ProtectedRoute from './components/common/ProtectedRoute';
 
 // 페이지
 import Home from './pages/Home';
@@ -39,50 +40,62 @@ function App() {
         <Route
           path='/'
           element={
-            <HomeLayout>
-              <Home />
-            </HomeLayout>
+            <ProtectedRoute>
+              <HomeLayout>
+                <Home />
+              </HomeLayout>
+            </ProtectedRoute>
           }
         />
         {/* crop(작물) 관련 라우터 */}
         <Route
           path='/farms/:farmId/select-crops'
           element={
-            <HeaderOnlyLayout>
-              <CropsSelect />
-            </HeaderOnlyLayout>
+            <ProtectedRoute>
+              <HeaderOnlyLayout>
+                <CropsSelect />
+              </HeaderOnlyLayout>
+            </ProtectedRoute>
           }
         />
         <Route
           path='/farms/:farmId/register-crop'
           element={
-            <HeaderOnlyLayout>
-              <CropRegister />
-            </HeaderOnlyLayout>
+            <ProtectedRoute>
+              <HeaderOnlyLayout>
+                <CropRegister />
+              </HeaderOnlyLayout>
+            </ProtectedRoute>
           }
         />
         <Route
           path='/farms/:farmId/crops/:cropId'
           element={
-            <DefaultLayout>
-              <CropDetail />
-            </DefaultLayout>
+            <ProtectedRoute>
+              <DefaultLayout>
+                <CropDetail />
+              </DefaultLayout>
+            </ProtectedRoute>
           }
         />
         <Route
           path='/farms/:farmId/crops/:cropId/diagnosis'
           element={
-            <HeaderOnlyLayout>
-              <CropDiagnosis />
-            </HeaderOnlyLayout>
+            <ProtectedRoute>
+              <HeaderOnlyLayout>
+                <CropDiagnosis />
+              </HeaderOnlyLayout>
+            </ProtectedRoute>
           }
         />
         <Route
           path='/farms/:farmId/crops/:cropId/diagnosis/result'
           element={
-            <HeaderOnlyLayout>
-              <CropDiagnosisResult />
-            </HeaderOnlyLayout>
+            <ProtectedRoute>
+              <HeaderOnlyLayout>
+                <CropDiagnosisResult />
+              </HeaderOnlyLayout>
+            </ProtectedRoute>
           }
         />
 
@@ -90,18 +103,29 @@ function App() {
         <Route
           path='/ai-recommend'
           element={
-            <HomeLayout>
-              <IndexPage />
-            </HomeLayout>
+            <ProtectedRoute>
+              <HomeLayout>
+                <IndexPage />
+              </HomeLayout>
+            </ProtectedRoute>
           }
         />
-        <Route path='/crops-survey' element={<CropSurvey />} />
+        <Route
+          path='/crops-survey'
+          element={
+            <ProtectedRoute>
+              <CropSurvey />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path='/crop-survey/results'
           element={
-            <DefaultLayout>
-              <CropSurveyResult />
-            </DefaultLayout>
+            <ProtectedRoute>
+              <DefaultLayout>
+                <CropSurveyResult />
+              </DefaultLayout>
+            </ProtectedRoute>
           }
         />
 
@@ -127,17 +151,21 @@ function App() {
         <Route
           path='/farmlist'
           element={
-            <HeaderOnlyLayout>
-              <FarmList />
-            </HeaderOnlyLayout>
+            <ProtectedRoute>
+              <HeaderOnlyLayout>
+                <FarmList />
+              </HeaderOnlyLayout>
+            </ProtectedRoute>
           }
         />
         <Route
           path='/register-farm'
           element={
-            <HeaderOnlyLayout>
-              <FarmRegister />
-            </HeaderOnlyLayout>
+            <ProtectedRoute>
+              <HeaderOnlyLayout>
+                <FarmRegister />
+              </HeaderOnlyLayout>
+            </ProtectedRoute>
           }
         />
 
@@ -145,9 +173,11 @@ function App() {
         <Route
           path='/mypage'
           element={
-            <HomeLayout>
-              <MyPage />
-            </HomeLayout>
+            <ProtectedRoute>
+              <HomeLayout>
+                <MyPage />
+              </HomeLayout>
+            </ProtectedRoute>
           }
         />
       </Routes>
