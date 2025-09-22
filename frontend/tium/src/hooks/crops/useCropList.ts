@@ -23,8 +23,13 @@ export const useCropList = (farmId: number | null) => {
       try {
         const response = await getCropList(farmId);
         if (response.success) {
+          // 수확된 작물 필터링
+          const visibleCrops = response.content.filter(
+            (apiCrop: CropDetailData) => apiCrop.cropStatus !== 'HARVESTED'
+          );
+
           // API 데이터를 UI 카드에 맞는 형태로 변환 (map)
-          const transformedCrops = response.content.map(
+          const transformedCrops = visibleCrops.map(
             (apiCrop: CropDetailData) => {
               const { progress } = calculateCropMetrics(
                 apiCrop.plantingDate,

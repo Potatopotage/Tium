@@ -1,26 +1,46 @@
 import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import CenterLayout from '../../layout/CenterLayout';
 import TaskList from '../../components/task/TaskList';
 import DiaryCalendar from '../../components/diary/DiaryCalendar';
+import CropHarvestModal from '../../components/crop/CropHarvestModal';
 import { useCropDetail } from '../../hooks/crops/useCropDetail';
+import { useCropHarvest } from '../../hooks/crops/useCropHarvest';
 import { getParticleIga } from '../../utils/koreanUtils';
 import { calculateCropMetrics } from '../../utils/dateUtils';
 import { formatCropName } from '../../utils/cropUtils';
 
 const CropDetail = () => {
-  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<'tasks' | 'diary'>('tasks');
+  const [isHarvestModalOpen, setIsHarvestModalOpen] = useState(false);
   const { farmId, cropId } = useParams();
   const { cropData, isLoading, error } = useCropDetail(farmId, cropId);
+  const { harvestCrop } = useCropHarvest();
 
   const imageUrl = `https://i.ibb.co/L5g11Sg/potato-icon.png`;
 
   // 작물 상태 진단 버튼 클릭 핸들러
   const handleDiagnosisClick = () => {
     if (farmId && cropId) {
-      navigate(`/farms/${farmId}/crops/${cropId}/diagnosis`);
+      window.location.href = `/farms/${farmId}/crops/${cropId}/diagnosis`;
     }
+  };
+
+  // 수확 버튼 클릭 핸들러
+  const handleHarvestClick = () => {
+    setIsHarvestModalOpen(true);
+  };
+
+  // 수확 모달 닫기 핸들러
+  const handleCloseHarvestModal = () => {
+    setIsHarvestModalOpen(false);
+  };
+
+  // 수확 확인 핸들러
+  const handleConfirmHarvest = async () => {
+    if (!farmId || !cropId) return;
+    
+    await harvestCrop(Number(farmId), Number(cropId));
   };
 
   // 로딩 및 에러 상태에 따른 UI 처리
@@ -68,7 +88,10 @@ const CropDetail = () => {
           </div>
           <div className='mt-5 flex justify-center space-x-3'>
             {/* 수확 버튼 */}
-            <button className='flex w-1/2 items-center justify-center rounded-lg bg-gray-200 py-3 font-bold text-gray-700 transition hover:bg-gray-300'>
+            <button 
+              onClick={handleHarvestClick}
+              className='flex w-1/2 items-center justify-center rounded-lg bg-gray-200 py-3 font-bold text-gray-700 transition hover:bg-gray-300'
+            >
               수확
             </button>
             {/* 작물 상태 보기 버튼 */}
@@ -117,6 +140,13 @@ const CropDetail = () => {
           <DiaryCalendar cropId={Number(cropId)} />
         </div>
       )}
+
+      {/* 수확 모달 */}
+      <CropHarvestModal
+        isOpen={isHarvestModalOpen}
+        onClose={handleCloseHarvestModal}
+        onConfirm={handleConfirmHarvest}
+      />
     </CenterLayout>
   );
 };
