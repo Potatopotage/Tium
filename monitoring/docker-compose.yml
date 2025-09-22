@@ -6,6 +6,7 @@ services:
       - "9090:9090"
     volumes:
       - ./prometheus.yml:/etc/monitoring/prometheus.yml
+      - prometheus-data:/monitoring
     command:
       - '--config.file=/etc/monitoring/prometheus.yml'
       - '--storage.tsdb.path=/monitoring'
@@ -28,7 +29,6 @@ services:
     command: -config.file=/etc/loki/local-config.yaml
     restart: unless-stopped
     networks:
-      - tium_network
       - monitoring_network
 
   promtail:
@@ -52,14 +52,14 @@ services:
       - grafana-storage:/var/lib/grafana
     restart: unless-stopped
     networks:
-      - tium_network
       - monitoring_network
 
 networks:
   tium_network:
     external: true
-    name: monitoring_network
   monitoring_network:
+    name: monitoring_network
     driver: bridge
 volumes:
   grafana-storage:
+  prometheus-data:

@@ -53,6 +53,7 @@ services:
       - minio_network
       - yolo_network
       - llm_network
+      - monitoring_network
 
   certbot:
     image: certbot/certbot
@@ -88,6 +89,9 @@ networks:
     driver: bridge
     external: true
   minio_network:
+    driver: bridge
+    external: true
+  monitoring_network:
     driver: bridge
     external: true
 volumes:
