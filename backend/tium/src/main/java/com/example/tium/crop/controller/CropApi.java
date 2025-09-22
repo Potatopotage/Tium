@@ -72,4 +72,11 @@ public interface CropApi {
 		@Parameter(hidden = true) @AuthenticationPrincipal CustomUserPrincipal principal,
 		@Parameter(description = "농장 ID") @PathVariable Long farmId,
 		@Parameter(description = "삭제할 작물 ID 목록") @RequestBody List<Long> cropIds);
+
+	@Operation(summary = "추천 작물 등록", description = "추천 받은 작물을 등록합니다.")
+	ResponseEntity<ApiResponse<Void>> createRecommendedCrop(
+		@Parameter(hidden = true) @AuthenticationPrincipal CustomUserPrincipal principal,
+		@Parameter(description = "농장 ID") @PathVariable Long farmId,
+		@Parameter(description = "설문 ID") @PathVariable Long surveyId,
+		@Parameter(description = "작물 등록 정보") @RequestBody CropRequest request);
 }
