@@ -142,3 +142,53 @@ export const useTaskList = (
     refetch: fetchTasks,
   };
 };
+
+export const useTaskListManager = () => {
+  const { showSuccess, showError } = useToast();
+
+  const addTaskFromRecommendation = useCallback(
+    async (cropId: number, plantingDate: string, newTaskText: string) => {
+      const date = new Date();
+
+      try {
+        // 오늘 날짜에 해당하는 기존 할 일 목록 불러오기
+        const response = await getTaskList(cropId, date, plantingDate);
+        let existingContents: { checked: boolean; text: string }[] = [];
+
+        if (response.success && response.content) {
+          existingContents = response.content.content;
+        } else if (
+          isAxiosError(response) &&
+          response.response?.status !== 404
+        ) {
+          // 404(목록 없음)가 아닌 다른 에러일 경우 실패 처리
+          throw new Error('기존 할 일 목록을 불러오지 못했습니다.');
+        }
+
+        // 새로운 할 일 추가
+        const newContent = { checked: false, text: newTaskText };
+        const updatedContents = [...existingContents, newContent];
+
+        const requestData: TaskRequest = {
+          week: getWeekSincePlanted(plantingDate, date),
+          contents: updatedContents,
+        };
+
+        const upsertResponse = await postOrUpdateTasks(cropId, requestData);
+        if (upsertResponse.success) {
+          showSuccess('나의 할 일에 추가되었습니다.');
+        } else {
+          throw new Error(
+            upsertResponse.message || '할 일 추가에 실패했습니다.'
+          );
+        }
+      } catch (e) {
+        showError('할 일 추가 중 오류가 발생했습니다.');
+        console.error(e);
+      }
+    },
+    [showSuccess, showError]
+  );
+
+  return { addTaskFromRecommendation };
+};

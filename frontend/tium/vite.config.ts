@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react-swc';
+import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
@@ -8,7 +9,21 @@ export default defineConfig(({ mode }) => {
   const serverUrl = env.VITE_SERVER_URL || 'http://localhost:8088';
 
   return {
-    plugins: [react()],
+    plugins: [
+      react(),
+      VitePWA({
+        registerType: 'autoUpdate',
+        manifest: false,
+        includeAssets: [
+          'favicon.ico',
+          'apple-touch-icon.png',
+          'masked-icon.svg',
+          'assets/GmarketSans*.ttf',
+          'assets/GmarketSans*.woff',
+          'assets/GmarketSans*.woff2',
+        ],
+      }),
+    ],
     server: {
       proxy: {
         // 프론트에서 '/api/...'로 호출하면 환경변수에 설정된 서버로 전달
@@ -24,10 +39,13 @@ export default defineConfig(({ mode }) => {
           secure: false,
           rewrite: (path) => {
             console.log('🔄 프록시 경로 변경:', path);
-            const newPath = path.replace(/^\/api\/weather/, '/1360000/VilageFcstInfoService_2.0/getVilageFcst');
+            const newPath = path.replace(
+              /^\/api\/weather/,
+              '/1360000/VilageFcstInfoService_2.0/getVilageFcst'
+            );
             console.log('🔄 새로운 경로:', newPath);
             return newPath;
-          }
+          },
         },
       },
     },

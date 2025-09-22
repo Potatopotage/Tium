@@ -81,9 +81,7 @@ const CropDetail = () => {
           </div>
         </div>
       </div>
-
       {/* 탭 네비게이션 */}
-
       <div className='mb-4 flex rounded-lg bg-gray-200 p-1'>
         <button
           onClick={() => setActiveTab('tasks')}
@@ -106,7 +104,6 @@ const CropDetail = () => {
           일지
         </button>
       </div>
-
       {/* 할 일 목록 */}
       {activeTab === 'tasks' && cropId && (
         <TaskList
@@ -114,19 +111,11 @@ const CropDetail = () => {
           plantingDate={cropData.plantingDate}
         />
       )}
-
       {/* 일지 목록 */}
       {activeTab === 'diary' && cropId && (
         <div className='mb-4'>
           <DiaryCalendar cropId={Number(cropId)} />
         </div>
-      )}
-
-      {/* 할 일 추가 버튼 (Floating) */}
-      {activeTab === 'tasks' && (
-        <button className='fixed bottom-24 right-6 flex h-14 w-14 items-center justify-center rounded-full bg-[#8ECC2C] text-4xl text-white shadow-lg'>
-          +
-        </button>
       )}
     </CenterLayout>
   );
