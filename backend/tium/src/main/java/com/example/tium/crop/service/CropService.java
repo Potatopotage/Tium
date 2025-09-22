@@ -18,6 +18,8 @@ import com.example.tium.crop.repository.CropRefRepository;
 import com.example.tium.crop.repository.CropRepository;
 import com.example.tium.farm.entity.Farm;
 import com.example.tium.farm.repository.FarmRepository;
+import com.example.tium.recommend.entity.Survey;
+import com.example.tium.recommend.repository.SurveyRepository;
 import com.example.tium.user.entity.User;
 import com.example.tium.user.repository.UserRepository;
 
@@ -32,6 +34,7 @@ public class CropService {
 	private final FarmRepository farmRepository;
 	private final UserRepository userRepository;
 	private final CropRefRepository cropRefRepository;
+	private final SurveyRepository surveyRepository;
 
 	private final CropCategoryService cropCategoryService;
 
@@ -173,6 +176,19 @@ public class CropService {
 		Crop crop = cropRepository.findById(cropId)
 			.orElseThrow(() -> new BusinessException(CropErrorCode.CROP_NOT_FOUND));
 		validateCropOwnership(crop, userId);
+	}
+
+	@Transactional
+	public void createRecommendedCrop(Long userId, Long farmId, Long surveyId, CropRequest request) {
+		createCrop(userId, farmId, request);
+
+		Survey survey = surveyRepository.findById(surveyId)
+			.orElseThrow(() -> new BusinessException(CropErrorCode.SURVEY_NOT_FOUND));
+
+		CropRef cropRef = cropRefRepository.findById(request.cropRefId())
+			.orElseThrow(() -> new BusinessException(CropErrorCode.CROP_REF_NOT_FOUND));
+
+		survey.updateCropRef(cropRef);
 	}
 
 	private void validateCropOwnership(Crop crop, Long userId) {

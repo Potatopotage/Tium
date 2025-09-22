@@ -105,4 +105,14 @@ public class CropController implements CropApi {
 		int deletedCount = cropIds.size();
 		return ResponseEntity.ok(ApiResponse.success(deletedCount + "개의 작물이 삭제되었습니다."));
 	}
+
+	@PostMapping("/surveys/{surveyId}")
+	public ResponseEntity<ApiResponse<Void>> createRecommendedCrop(
+		@AuthenticationPrincipal CustomUserPrincipal principal,
+		@PathVariable Long farmId,
+		@PathVariable Long surveyId,
+		@Valid @RequestBody CropRequest request) {
+		cropService.createRecommendedCrop(principal.getUserId(), farmId, surveyId, request);
+		return ResponseEntity.ok(ApiResponse.success("추천 작물이 등록되었습니다."));
+	}
 }
