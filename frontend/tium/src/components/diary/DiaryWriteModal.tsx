@@ -1,66 +1,43 @@
-import { useState } from 'react';
-import { useToast } from '../../hooks/common/useToast';
+import type { DiaryFormData } from '../../types/diary';
+import { useDiaryWrite } from '../../hooks/diary/useDiaryWrite';
 
 interface DiaryWriteModalProps {
+  cropId: number;
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (data: DiaryFormData) => void;
 }
 
-export interface DiaryFormData {
-  title: string;
-  content: string;
-  imageUrl: string[];
-}
-
 const DiaryWriteModal = ({
+  cropId,
   isOpen,
   onClose,
   onSubmit,
 }: DiaryWriteModalProps) => {
-  const { showWarning } = useToast();
-  const [formData, setFormData] = useState<DiaryFormData>({
-    title: '',
-    content: '',
-    imageUrl: [],
+  const {
+    formData,
+    selectedImages,
+    isLoading,
+    handleImageChange,
+    removeImage,
+    handleSubmit,
+    resetForm,
+    updateFormData,
+  } = useDiaryWrite({
+    cropId,
+    onSuccess: onSubmit,
+    onClose,
   });
-  const [selectedImages, setSelectedImages] = useState<File[]>([]);
-
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    const currentImageCount = selectedImages.length;
-    const newImageCount = files.length;
-
-    // 최대 5장 제한 확인
-    if (currentImageCount + newImageCount > 5) {
-      showWarning('이미지는 최대 5장까지만 첨부 가능합니다');
-      return;
-    }
-
-    setSelectedImages((prev) => [...prev, ...files]);
-  };
-
-  const removeImage = (index: number) => {
-    setSelectedImages((prev) => prev.filter((_, i) => i !== index));
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // API 변경 후 작성
-    onSubmit(formData);
-    handleClose();
-  };
 
   const handleClose = () => {
-    setFormData({ title: '', content: '', imageUrl: [] });
-    setSelectedImages([]);
+    resetForm();
     onClose();
   };
 
   if (!isOpen) return null;
 
   return (
-    <div className='fixed inset-0 z-[60] flex items-center justify-center bg-black bg-opacity-50'>
+    <div className='fixed inset-0 z-[60] flex items-center justify-center bg-black bg-opacity-50 px-4'>
       <div className='w-full max-w-md rounded-2xl bg-white shadow-xl'>
         {/* 헤더 */}
         <div className='flex items-center justify-between border-b border-gray-200 px-6 py-4'>
@@ -84,10 +61,20 @@ const DiaryWriteModal = ({
           </button>
           <h2 className='text-lg font-semibold text-gray-800'>오늘의 일지</h2>
           <span
-            onClick={handleSubmit}
-            className='cursor-pointer text-sm font-medium text-[#8ECC2C] hover:text-[#7CBF2A]'
+            onClick={
+              isLoading || !(formData.title.trim() && formData.content.trim())
+                ? undefined
+                : handleSubmit
+            }
+            className={`cursor-pointer text-sm font-medium ${
+              isLoading
+                ? 'cursor-not-allowed text-gray-400'
+                : formData.title.trim() && formData.content.trim()
+                ? 'text-[#8ECC2C] hover:text-[#7CBF2A]'
+                : 'cursor-not-allowed text-gray-400'
+            }`}
           >
-            완료
+            {isLoading ? '작성 중...' : '완료'}
           </span>
         </div>
 
@@ -160,20 +147,37 @@ const DiaryWriteModal = ({
           )}
         </div>
 
+        {/* 제목 입력 영역 */}
+        <div className='px-6 py-4'>
+          <input
+            type='text'
+            value={formData.title}
+            onChange={(e) =>
+              updateFormData({ title: e.target.value })
+            }
+            placeholder='제목을 입력해주세요'
+            className='w-full rounded-lg border border-gray-300 p-3 text-sm focus:border-[#8ECC2C] focus:outline-none'
+            maxLength={100}
+          />
+          <div className='mt-1 text-right text-xs text-gray-400'>
+            {formData.title.length}/100
+          </div>
+        </div>
+
         {/* 텍스트 입력 영역 */}
         <div className='px-6 pb-6'>
           <textarea
             value={formData.content}
             onChange={(e) =>
-              setFormData((prev) => ({ ...prev, content: e.target.value }))
+              updateFormData({ content: e.target.value })
             }
             placeholder='농장에 대한 소감을 작성해주세요'
             className='w-full resize-none rounded-lg border border-gray-300 p-3 text-sm focus:border-[#8ECC2C] focus:outline-none'
             rows={4}
-            maxLength={500}
+            maxLength={1000}
           />
           <div className='mt-1 text-right text-xs text-gray-400'>
-            {formData.content.length}/500
+            {formData.content.length}/1000
           </div>
         </div>
       </div>
