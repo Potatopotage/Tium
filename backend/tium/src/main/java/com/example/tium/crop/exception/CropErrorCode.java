@@ -20,7 +20,8 @@ public enum CropErrorCode implements ErrorCode {
 	INVALID_CROP_IDS("CROP_009", "삭제할 작물 ID 목록이 비어있습니다.", 400),
 	CROP_ACCESS_DENIED("CROP_010", "해당 농장에 대한 접근 권한이 없습니다.", 403),
 	UNAUTHORIZED_ACCESS("CROP_011", "인증이 필요합니다.", 401),
-	CATEGORY_NOT_FOUND("CROP_012", "작물 대분류를 찾을 수 없습니다.", 404);
+	CATEGORY_NOT_FOUND("CROP_012", "작물 대분류를 찾을 수 없습니다.", 404),
+	SURVEY_NOT_FOUND("CROP_013", "설문을 찾을 수 없습니다.", 404);
 
 	private final String code;
 	private final String message;

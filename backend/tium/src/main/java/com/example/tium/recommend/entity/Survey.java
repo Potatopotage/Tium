@@ -64,4 +64,8 @@ public class Survey {
 		this.createdAt = LocalDate.now();
 	}
 
+	public void updateCropRef(CropRef cropRef) {
+		this.cropRef = cropRef;
+	}
+
 }

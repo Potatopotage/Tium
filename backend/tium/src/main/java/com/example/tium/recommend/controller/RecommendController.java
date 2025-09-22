@@ -13,6 +13,7 @@ import com.example.tium.common.response.ApiResponse;
 import com.example.tium.common.security.CustomUserPrincipal;
 import com.example.tium.recommend.dto.request.CropRecommendRequest;
 import com.example.tium.recommend.dto.request.TaskRecommendRequest;
+import com.example.tium.recommend.dto.response.CropRecommendListResponse;
 import com.example.tium.recommend.dto.response.CropRecommendResponse;
 import com.example.tium.recommend.dto.response.TaskRecommendResponse;
 import com.example.tium.recommend.service.RecommendService;
@@ -27,7 +28,7 @@ public class RecommendController implements RecommendApi {
 
 	@Override
 	@PostMapping("/farms/{farmId}/crop-recom")
-	public ResponseEntity<ApiResponse<List<CropRecommendResponse>>> recommendCrop(
+	public ResponseEntity<ApiResponse<CropRecommendListResponse>> recommendCrop(
 		@AuthenticationPrincipal CustomUserPrincipal principal,
 		@PathVariable(name = "farmId") Long farmId,
 		@RequestBody CropRecommendRequest request) {

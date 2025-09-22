@@ -8,7 +8,6 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 
 public record TaskRequest(
 	@NotNull(message = "주차를 입력해주세요.")
@@ -18,7 +17,6 @@ public record TaskRequest(
 
 	@Valid
 	@NotNull(message = "할일 내용을 입력해주세요.")
-	@Size(min = 1, message = "할일을 최소 1개 이상 입력해주세요.")
 	List<Content> contents
 ) {
 }
