@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from typing import List, Dict, Any
 
 import chromadb
-from fastapi import FastAPI, HTTPException, BackgroundTasks
+from fastapi import FastAPI, HTTPException, BackgroundTasks, Header, Depends
 from pydantic import BaseModel
 from pypdf import PdfReader
 
@@ -45,6 +45,12 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
+SECRET_API_KEY = "your-secret-api-key-12345"
+
+async def verify_api_key(x_api_key: str = Header(...)):
+    if x_api_key != SECRET_API_KEY:
+        raise HTTPException(status_code=403, detail="Invalid API Key")
+    
 # --- Pydantic 모델 정의 ---
 class RagRequest(BaseModel):
     user_data: Dict[str, Any]
@@ -88,7 +94,7 @@ def process_and_embed_documents():
 
 # --- API 엔드포인트 ---
 
-@app.post("/rag/train", status_code=202)
+@app.post("/rag/train", status_code=202, dependencies=[Depends(verify_api_key)])
 async def rag_train_endpoint(background_tasks: BackgroundTasks):
     global chroma_client, collection
     logger.info("RAG 학습 요청 수신. 기존 데이터 삭제 후 재학습을 시작합니다.")
@@ -103,7 +109,7 @@ async def rag_train_endpoint(background_tasks: BackgroundTasks):
 
     return {"message": "데이터 재학습(임베딩) 작업이 백그라운드에서 시작되었습니다."}
 
-@app.post("/rag/checklist", response_model=ChecklistResponse)
+@app.post("/rag/checklist", response_model=ChecklistResponse, dependencies=[Depends(verify_api_key)])
 async def rag_checklist(request: RagRequest):
     global collection, embed_func, chat_model
 
@@ -160,6 +166,6 @@ async def rag_checklist(request: RagRequest):
     except Exception as e:
         logger.error(f"RAG 체크리스트 생성 중 오류 발생: {e}", exc_info=True)
         raise HTTPException(status_code=500, detail=f"RAG 처리 중 오류 발생: {str(e)}")
-@app.get("/rag")
+@app.get("/rag", dependencies=[Depends(verify_api_key)])
 def read_root():
     return {"message": "농업 RAG 체크리스트 API (OpenAI 버전)가 실행 중입니다."}

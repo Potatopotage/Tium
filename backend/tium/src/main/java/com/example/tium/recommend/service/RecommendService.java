@@ -9,7 +9,6 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.example.tium.common.exception.BusinessException;
@@ -23,7 +22,7 @@ import com.example.tium.farm.exception.FarmErrorCode;
 import com.example.tium.farm.repository.FarmRepository;
 import com.example.tium.recommend.dto.request.CropRecommendRequest;
 import com.example.tium.recommend.dto.request.TaskRecommendRequest;
-import com.example.tium.recommend.dto.response.CropRecommendResponse;
+import com.example.tium.recommend.dto.response.CropRecommendListResponse;
 import com.example.tium.recommend.dto.response.RagChecklistResponse;
 import com.example.tium.recommend.dto.response.TaskRecommendResponse;
 import com.example.tium.recommend.entity.Survey;
@@ -32,7 +31,6 @@ import com.example.tium.recommend.repository.SurveyRepository;
 import com.example.tium.task.entity.Task;
 import com.example.tium.task.repository.TaskRepository;
 
-import jakarta.annotation.Resource;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
@@ -56,7 +54,7 @@ public class RecommendService {
 	private String ragBaseUrl;
 
 	@Transactional
-	public List<CropRecommendResponse> recommendCrop(Long userId, Long farmId, CropRecommendRequest request) {
+	public CropRecommendListResponse recommendCrop(Long userId, Long farmId, CropRecommendRequest request) {
 		validateFarmOwnership(userId, farmId);
 
 		Survey survey = cropRecommendRequestToSurvey(request);
