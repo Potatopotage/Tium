@@ -15,12 +15,12 @@ interface DiaryCalendarProps {
 }
 
 const DiaryCalendar = ({ cropId }: DiaryCalendarProps) => {
-  const [date] = useState<Date>(new Date());
+  
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [selectedDiaryId, setSelectedDiaryId] = useState<number | null>(null);
   const [diaries, setDiaries] = useState<DiaryResponse[]>([]);
-  const [_isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
   const [isDuplicateModalOpen, setIsDuplicateModalOpen] = useState(false);
   const [existingDiary, setExistingDiary] = useState<DiaryResponse | null>(
     null
@@ -58,14 +58,13 @@ const DiaryCalendar = ({ cropId }: DiaryCalendarProps) => {
     }
   };
 
-  // 날짜 클릭 이벤트
+  // 일지가 있는 날짜만 클릭 시 보기 모달 열기
   const handleDateClick = (clickedDate: Date) => {
     const year = clickedDate.getFullYear();
     const month = String(clickedDate.getMonth() + 1).padStart(2, '0');
     const day = String(clickedDate.getDate()).padStart(2, '0');
     const dateString = `${year}-${month}-${day}`;
 
-    // 해당 날짜의 첫 번째 일지 찾기
     const diaryOnDate = diaries.find((diary) => {
       const diaryDateString = diary.createdAt.split('T')[0];
       return diaryDateString === dateString;
@@ -76,6 +75,8 @@ const DiaryCalendar = ({ cropId }: DiaryCalendarProps) => {
       setIsViewModalOpen(true);
     }
   };
+
+  // 날짜 클릭 시 효과를 비활성화하기 위해 onClickDay를 제거했습니다.
 
   // 일지 목록 조회
   const fetchDiaries = async () => {
@@ -164,9 +165,8 @@ const DiaryCalendar = ({ cropId }: DiaryCalendarProps) => {
 
   return (
     <>
-      <div className='cute-calendar-container'>
+      <div className='cute-calendar-container' aria-busy={isLoading}>
         <Calendar
-          value={date}
           formatDay={(_locale, date) => date.getDate().toString()}
           className='cute-calendar'
           tileClassName={tileClassName}
