@@ -15,7 +15,7 @@ const SignIn = () => {
   } = useSignIn();
   return (
     <CenterLayout>
-      <div className='mx-auto w-full max-w-sm space-y-8'>
+      <div className='mx-auto w-full max-w-sm space-y-8 pt-10'>
         {/* 콩부 캐릭터 이미지 */}
         <div className='flex justify-center'>
           <img
@@ -56,23 +56,25 @@ const SignIn = () => {
             error={errors.password}
             required
           />
-
-          <Button onClick={handleSignIn} disabled={!isFormValid() || isLoading}>
-            {isLoading ? '로그인 중...' : '로그인'}
-          </Button>
-        </div>
-
-        {/* 회원가입 링크 */}
-        <div className='text-center'>
-          <p className='text-sm text-gray-600'>
-            계정이 없으신가요?{' '}
-            <a
-              href='/signup'
-              className='font-medium text-green-500 hover:underline'
+          <div>
+            <Button
+              onClick={handleSignIn}
+              disabled={!isFormValid() || isLoading}
             >
-              회원가입
-            </a>
-          </p>
+              {isLoading ? '로그인 중...' : '로그인'}
+            </Button>
+
+            {/* 회원가입 링크 */}
+            <p className='pb-10 pt-4 text-center text-sm text-gray-600'>
+              계정이 없으신가요?{' '}
+              <a
+                href='/signup'
+                className='font-medium text-green-500 hover:underline'
+              >
+                회원가입
+              </a>
+            </p>
+          </div>
         </div>
       </div>
     </CenterLayout>

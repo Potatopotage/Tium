@@ -5,8 +5,13 @@ export default {
     './src/**/*.{js,ts,jsx,tsx}',
     './node_modules/lucide-react/**/*.js',
   ],
+  darkMode: 'class',
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        'our-green': '#8ECC2C',
+      },
+    },
   },
   plugins: [],
 };

@@ -25,7 +25,7 @@ const CropRegister = () => {
 
   return (
     <CenterLayout>
-      <div className='flex h-screen flex-col items-center justify-start p-4'>
+      <div className='flex h-full flex-col items-center justify-start p-4'>
         <div className='w-full max-w-sm'>
           <h2 className='mt-12 text-3xl font-bold text-gray-900'>{cropName}</h2>
           <p className='mt-2 text-lg text-gray-600'>

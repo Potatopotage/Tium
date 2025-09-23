@@ -33,6 +33,20 @@ spring:
           max-idle: 8
           min-idle: 0
 
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+      enabled: true
+
+# minio 설정
+minio:
+  enabled: ${MINIO_ENABLED:true}
+  endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+  access-key: ${MINIO_ACCESS_KEY:minioadmin}
+  secret-key: ${MINIO_SECRET_KEY:minioadmin}
+  bucket-name: ${MINIO_BUCKET_NAME:images}
+
 # JWT 설정
 jwt:
   secret: ${JWT_SECRET:mySecretKeyForJwtTokenGenerationThatShouldBeAtLeast32Characters}
@@ -58,6 +72,11 @@ springdoc:
 ai:
   api-key: ${AI_API_KEY}
   rag-url: ${RAG_BASE_URL}
+  yolo-url: ${YOLO_BASE_URL}
+
+weather:
+  api:
+    key: ${WEATHER_API_KEY}
 
 # application.yml에 추가
 management:
@@ -95,4 +114,6 @@ logging:
       file-name-pattern: ./monitoring/logs/application.%d{yyyy-MM-dd}.%i.log
   level:
     root: INFO
-    com.your.package: DEBUG
+    com.example.tium: DEBUG
+    com.example.tium.weather.service.WeatherService: DEBUG
+    software.amazon.awssdk: DEBUG

@@ -1,5 +1,7 @@
 package com.example.tium.crop.dto.request;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -22,6 +24,8 @@ public record CropRefRequest(
 	Integer difficulty,
 
 	@NotNull(message = "권장 방문 주기는 필수입니다.")
-	Integer visitCycle
+	Integer visitCycle,
+
+	MultipartFile imageUrl
 ) {
 }

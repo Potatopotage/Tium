@@ -3,7 +3,6 @@ package com.example.tium.crop.dto.response;
 import java.util.List;
 
 import com.example.tium.crop.entity.CropRef;
-import com.example.tium.crop.service.CropRefService;
 
 public record CropRefResponse(
 	Long id,
@@ -12,7 +11,8 @@ public record CropRefResponse(
 	String sowingTime,
 	Integer growthPeriod,
 	Integer difficulty,
-	Integer visitCycle
+	Integer visitCycle,
+	String imageUrl
 ) {
 	public static CropRefResponse from(CropRef cropRef, List<String> categories) {
 		return new CropRefResponse(
@@ -22,7 +22,8 @@ public record CropRefResponse(
 			cropRef.getSowingTime(),
 			cropRef.getGrowthPeriod(),
 			cropRef.getDifficulty(),
-			cropRef.getVisitCycle()
+			cropRef.getVisitCycle(),
+			cropRef.getImageUrl()
 		);
 	}
 }
