@@ -26,9 +26,15 @@ export interface SurveyAnswers {
   frequency?: FrequencyOption;
 }
 
-// 서버로부터 받을 추천 결과 작물의 타입 (예시)
+// 서버로부터 받을 추천 결과 작물의 타입
 export interface RecommendedCrop {
   cropRefId: number;
   nickname: string;
   score: number;
+}
+
+// 추천 API 응답의 content 필드 타입을 정의합니다.
+export interface SurveyResultContent {
+  surveyId: number;
+  cropRecommends: RecommendedCrop[];
 }
