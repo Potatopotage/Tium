@@ -46,7 +46,14 @@ public class CropRef {
 	@Column(name = "image_url")
 	private String imageUrl;
 
-	public void updateImageUrl(String imageUrl) {
-		this.imageUrl = imageUrl;
+	public void updateCropRef(Long categories, String cropName, String sowingTime,
+		Integer growthPeriod, Integer difficulty, Integer visitCycle, String imageUrl) {
+		this.categories = categories != null ? categories : this.categories;
+		this.cropName = cropName != null ? cropName : this.cropName;
+		this.sowingTime = sowingTime != null ? sowingTime : this.sowingTime;
+		this.growthPeriod = growthPeriod != null ? growthPeriod : this.growthPeriod;
+		this.difficulty = difficulty != null ? difficulty : this.difficulty;
+		this.visitCycle = visitCycle != null ? visitCycle : this.visitCycle;
+		this.imageUrl = imageUrl != null ? imageUrl : this.imageUrl;
 	}
 }
