@@ -24,15 +24,17 @@ const TaskAdvice = ({ onAddClick }: TaskAdviceProps) => {
   } = useTaskAdvice();
 
   return (
-    <div className='mx-auto w-full max-w-lg items-center space-y-3 rounded-2xl bg-blue-50 bg-gradient-to-br p-6 text-center shadow-sm'>
+    <div className='mx-auto w-full max-w-lg items-center space-y-3 rounded-2xl bg-gradient-to-br from-blue-50 to-blue-100 px-4 py-6 text-center shadow-sm'>
       {/* --- 제목 --- */}
-      <div className='flex flex-col items-center space-y-2 text-center'>
-        <h2 className='text-center text-xl font-bold text-gray-900'>
-          이번 주 AI 추천 할 일
-        </h2>
-        <p className='text-sm text-gray-600'>
-          할 일을 추천 받으려면 작물을 선택하세요.
-        </p>
+      <div className='flex w-full flex-col items-center space-y-2'>
+        <div className='text-center'>
+          <h2 className='text-xl font-bold text-gray-900'>
+            이번 주 AI 추천 할 일
+          </h2>
+          <p className='text-sm text-gray-600'>
+            할 일을 추천 받으려면 작물을 선택하세요.
+          </p>
+        </div>
       </div>
 
       {/* --- 내용 --- */}
@@ -86,7 +88,7 @@ const TaskAdvice = ({ onAddClick }: TaskAdviceProps) => {
       ) : (
         // 작물 선택 전: 작물 선택 화면
         <div className='space-y-3 text-center'>
-          <div className='grid grid-cols-3 justify-items-center gap-x-2 gap-y-4 pt-4'>
+          <div className='flex flex-col space-y-4 pt-2'>
             {isLoading ? (
               <p className='col-span-3'>내 작물 목록을 불러오는 중...</p>
             ) : myCrops.length > 0 ? (

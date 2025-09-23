@@ -2,8 +2,9 @@ import axios from 'axios';
 import { useAuthStore } from '../store/useAuthStore';
 
 // axios 인스턴스 생성 (baseURL 자동 추가)
+const base = import.meta.env.VITE_API_BASE?.replace(/\/$/, '');
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE,
+  baseURL: `${base}/api`,
   withCredentials: true,
 });
 

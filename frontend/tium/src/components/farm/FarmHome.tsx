@@ -4,7 +4,6 @@ import { useFarmStore } from '../../store/useFarmStore';
 import { useCropList } from '../../hooks/crops/useCropList';
 import { useToast } from '../../hooks/common/useToast';
 import { useFarmDetail } from '../../hooks/farm/useFarmDetail';
-import FarmSelector from './FarmSelector';
 import FarmWeather from './FarmWeather';
 import CropCard from '../crop/CropCard';
 
@@ -45,12 +44,7 @@ const FarmHome = ({ farmId }: FarmHomeProps) => {
   };
 
   return (
-    <div className='flex flex-col'>
-      {/* 농장 정보 */}
-      <div className='mb-6'>
-        <FarmSelector farmNickname={farmDetail?.nickname} />
-      </div>
-
+    <div className='mt-3 flex flex-col'>
       {/* 날씨 정보 컴포넌트 */}
       {farmDetail && (
         <div className='mb-6'>
@@ -86,9 +80,6 @@ const FarmHome = ({ farmId }: FarmHomeProps) => {
             </svg>
           </button>
         </div>
-
-        {/* 심은 작물 제목 아래에 구분선 추가 */}
-        {/* <div className='-mt-2 mb-4 h-0.5 bg-gray-200'></div> */}
 
         {isCropsLoading && <p>작물을 불러오는 중...</p>}
         {cropsError && <p className='text-red-500'>{cropsError}</p>}

@@ -4,7 +4,7 @@ interface CropAdviceCardProps {
 
 const CropAdviceCard = ({ onRecommendClick }: CropAdviceCardProps) => {
   return (
-    <div className='flex w-full max-w-lg flex-col items-center space-y-6 rounded-2xl bg-green-50 bg-gradient-to-br p-6 shadow-sm'>
+    <div className='flex w-full max-w-lg flex-col items-center space-y-6 rounded-2xl bg-gradient-to-br from-green-50 to-green-100 p-6 shadow-sm'>
       {/* 제목 부분 */}
       <div className='flex w-full flex-col items-center space-y-2'>
         <div className='text-center'>

@@ -42,7 +42,14 @@ const AddressInputWithSearch = ({
   isAddressSelected = false,
   onReSearch,
 }: AddressInputWithSearchProps) => {
-  const { searchAddress, places, isLoading, resetSearch } = useAddressSearch();
+  const {
+    searchAddress,
+    places,
+    isLoading,
+    isSearched,
+    error: searchError,
+    resetSearch,
+  } = useAddressSearch();
 
   const inputId =
     id ||
@@ -80,6 +87,13 @@ const AddressInputWithSearch = ({
     resetSearch(); // 드롭다운 닫기
   };
 
+  // 검색 결과가 없을 때 에러 메세지 출력
+  const inputError =
+    error ??
+    (isSearched && !isLoading && places.length === 0
+      ? '검색 결과가 없습니다. 다시 검색해보세요.'
+      : searchError);
+
   return (
     <div className={`w-full ${className}`}>
       {label && (
@@ -106,7 +120,7 @@ const AddressInputWithSearch = ({
             required={required}
             autoComplete={autoComplete}
             readOnly={isAddressSelected}
-            className={`w-full rounded-lg border px-4 py-3 text-gray-900 placeholder-gray-400 transition-colors duration-200 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-green-500 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 ${error ? 'border-red-500 focus:ring-red-500' : isAddressSelected ? 'border-green-500 bg-green-50' : 'border-gray-300'} ${inputClassName} `.trim()}
+            className={`w-full rounded-lg border px-4 py-3 text-gray-900 placeholder-gray-400 transition-colors duration-200 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-green-500 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 ${inputError ? 'border-red-500 focus:ring-red-500' : isAddressSelected ? 'border-green-500 bg-green-50' : 'border-gray-300'} ${inputClassName} `.trim()}
           />
           {isAddressSelected && (
             <div className='absolute right-3 top-1/2 -translate-y-1/2 text-green-500'>
@@ -151,7 +165,7 @@ const AddressInputWithSearch = ({
         </div>
       </div>
 
-      {error && <p className='mt-1 text-sm text-red-600'>{error}</p>}
+      {inputError && <p className='mt-1 text-sm text-red-600'>{inputError}</p>}
     </div>
   );
 };
