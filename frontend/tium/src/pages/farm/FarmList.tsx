@@ -40,6 +40,32 @@ const FarmList = () => {
     fetchFarms();
   }, []);
 
+  const handleFarmUpdated = (updated: { id: number; nickname: string; address: string; isMain: boolean }) => {
+    setFarms((prev) => {
+      const next = prev.map((f) => {
+        if (f.id === updated.id) {
+          return { ...f, nickname: updated.nickname, address: updated.address, isMain: updated.isMain };
+        }
+        // 대표로 설정된 경우, 나머지는 대표 해제
+        if (updated.isMain) {
+          return { ...f, isMain: f.id === updated.id };
+        }
+        return f;
+      });
+      // 대표 농장을 맨 위로 정렬 유지
+      next.sort((a, b) => {
+        if (a.isMain && !b.isMain) return -1;
+        if (!a.isMain && b.isMain) return 1;
+        return 0;
+      });
+      return next;
+    });
+  };
+
+  const handleFarmDeleted = (deletedId: number) => {
+    setFarms((prev) => prev.filter((f) => f.id !== deletedId));
+  };
+
   if (loading) {
     return (
       <CenterLayout>
@@ -66,6 +92,8 @@ const FarmList = () => {
               nickname={farm.nickname}
               isMain={farm.isMain}
               address={farm.address}
+              onUpdated={handleFarmUpdated}
+              onDeleted={handleFarmDeleted}
             />
           ))}
         </div>
