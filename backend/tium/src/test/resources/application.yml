@@ -37,8 +37,22 @@ app:
   cors-origins: "http://localhost:3000"
   swagger-enabled: false
 
+# minio 설정
+minio:
+  enabled: false
+  endpoint: http://localhost:9000
+  access-key: minioadmin
+  secret-key: minioadmin
+  bucket-name: images
+
 ai:
   rag-url: http://localhost:8080/mock-ai
+  yolo-url: http://localhost:8080/mock-ai
+  api-key: test-ai-api-key
+
+weather:
+  api:
+    key: test-weather-api-key
 
 logging:
   level:

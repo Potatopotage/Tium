@@ -20,9 +20,9 @@ import com.example.tium.user.entity.Gender;
 import com.example.tium.user.entity.User;
 import com.example.tium.user.repository.UserRepository;
 
-@SpringBootTest
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @ActiveProfiles("test")
-@Import(EmbeddedRedisConfig.class)
+@Import({EmbeddedRedisConfig.class, com.example.tium.config.TestConfig.class})
 @Transactional
 @DisplayName("Simple Integration Test")
 class SimpleIntegrationTest {

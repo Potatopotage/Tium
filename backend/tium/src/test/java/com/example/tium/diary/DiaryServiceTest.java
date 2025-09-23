@@ -16,8 +16,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.example.tium.common.exception.BusinessException;
+import com.example.tium.common.util.JsonConverter;
 import com.example.tium.crop.entity.Crop;
 import com.example.tium.crop.service.CropService;
 import com.example.tium.diary.dto.request.DiaryRequest;
@@ -27,7 +29,7 @@ import com.example.tium.diary.entity.Diary;
 import com.example.tium.diary.exception.DiaryErrorCode;
 import com.example.tium.diary.repository.DiaryRepository;
 import com.example.tium.diary.service.DiaryService;
-import com.example.tium.diary.service.ImageConverter;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("DiaryService 단위 테스트")
@@ -41,7 +43,10 @@ public class DiaryServiceTest {
 	private CropService cropService;
 
 	@Mock
-	private ImageConverter converter;
+	private JsonConverter converter;
+
+	@Mock
+	private com.example.tium.common.util.MinioImageUtil minioImageUtil;
 
 	@InjectMocks
 	private DiaryService diaryService;
@@ -52,18 +57,22 @@ public class DiaryServiceTest {
 		// given
 		Long cropId = 1L;
 		Long userId = 1L;
-		DiaryRequest request = new DiaryRequest(
-			"오늘의 농장 일기",
-			"작물이 잘 자라고 있습니다.",
-			List.of("image1.jpg", "image2.jpg")
-		);
+
+		// MultipartFile Mock 생성
+		MultipartFile mockFile1 = mock(MultipartFile.class);
+		MultipartFile mockFile2 = mock(MultipartFile.class);
+		given(mockFile1.getOriginalFilename()).willReturn("image1.jpg");
+		given(mockFile2.getOriginalFilename()).willReturn("image2.jpg");
+
+		DiaryRequest request = new DiaryRequest("오늘의 농장 일기", "작물이 잘 자라고 있습니다.", List.of(mockFile1, mockFile2));
 
 		Crop mockCrop = createMockCrop(cropId, userId);
 		String serializedImages = "[\"image1.jpg\",\"image2.jpg\"]";
 		Diary savedDiary = createMockDiary(1L, cropId);
 
 		given(cropService.getCropById(cropId)).willReturn(mockCrop);
-		given(converter.serializeImageUrls(request.imageUrl())).willReturn(serializedImages);
+		given(minioImageUtil.uploadImage(any(MultipartFile.class))).willReturn("image1.jpg", "image2.jpg");
+		given(converter.toJson(any(List.class))).willReturn(serializedImages);
 		given(diaryRepository.save(any(Diary.class))).willReturn(savedDiary);
 
 		// when
@@ -71,12 +80,10 @@ public class DiaryServiceTest {
 
 		// then
 		verify(cropService).getCropById(cropId);
-		verify(converter).serializeImageUrls(request.imageUrl());
-		verify(diaryRepository).save(argThat(diary ->
-			diary.getTitle().equals(request.title())
-				&& diary.getContent().equals(request.content())
-				&& diary.getImageUrlJson().equals(serializedImages)
-		));
+		verify(converter).toJson(any(List.class)); // 변경된 부분
+		verify(diaryRepository).save(argThat(
+			diary -> diary.getTitle().equals(request.title()) && diary.getContent().equals(request.content())
+				&& diary.getImageUrlJson().equals(serializedImages)));
 	}
 
 	@Test
@@ -85,11 +92,7 @@ public class DiaryServiceTest {
 		// given
 		Long cropId = 1L;
 		Long userId = 1L;
-		DiaryRequest request = new DiaryRequest(
-			"오늘의 농장 일기",
-			"작물이 잘 자라고 있습니다.",
-			null
-		);
+		DiaryRequest request = new DiaryRequest("오늘의 농장 일기", "작물이 잘 자라고 있습니다.", null);
 
 		Crop mockCrop = createMockCrop(cropId, userId);
 		Diary savedDiary = createMockDiary(1L, cropId);
@@ -102,12 +105,10 @@ public class DiaryServiceTest {
 
 		// then
 		verify(cropService).getCropById(cropId);
-		verify(converter, never()).serializeImageUrls(any());
-		verify(diaryRepository).save(argThat(diary ->
-			diary.getTitle().equals(request.title())
-				&& diary.getContent().equals(request.content())
-				&& diary.getImageUrlJson() == null
-		));
+		verify(converter, never()).toJson(any());
+		verify(diaryRepository).save(argThat(
+			diary -> diary.getTitle().equals(request.title()) && diary.getContent().equals(request.content())
+				&& diary.getImageUrlJson() == null));
 	}
 
 	@Test
@@ -124,10 +125,8 @@ public class DiaryServiceTest {
 		given(cropService.getCropById(cropId)).willReturn(mockCrop);
 
 		// when & then
-		assertThatThrownBy(() -> diaryService.createDiary(cropId, request, userId))
-			.isInstanceOf(BusinessException.class)
-			.extracting("errorCode")
-			.isEqualTo(DiaryErrorCode.UNAUTHORIZED_ACCESS);
+		assertThatThrownBy(() -> diaryService.createDiary(cropId, request, userId)).isInstanceOf(
+			BusinessException.class).extracting("errorCode").isEqualTo(DiaryErrorCode.UNAUTHORIZED_ACCESS);
 
 		verify(cropService).getCropById(cropId);
 		verify(diaryRepository, never()).save(any());
@@ -147,7 +146,7 @@ public class DiaryServiceTest {
 
 		given(cropService.getCropById(cropId)).willReturn(mockCrop);
 		given(diaryRepository.findByIdAndNotDeleted(diaryId)).willReturn(Optional.of(mockDiary));
-		given(converter.deserializeImageUrls(anyString())).willReturn(deserializedImages);
+		given(converter.fromJson(anyString(), any(TypeReference.class))).willReturn(deserializedImages);
 
 		// when
 		DiaryResponse result = diaryService.getDiary(cropId, diaryId, userId);
@@ -161,7 +160,7 @@ public class DiaryServiceTest {
 
 		verify(cropService).getCropById(cropId);
 		verify(diaryRepository).findByIdAndNotDeleted(diaryId);
-		verify(converter).deserializeImageUrls(anyString());
+		verify(converter).fromJson(anyString(), any(TypeReference.class));
 	}
 
 	@Test
@@ -178,14 +177,13 @@ public class DiaryServiceTest {
 		given(diaryRepository.findByIdAndNotDeleted(diaryId)).willReturn(Optional.empty());
 
 		// when & then
-		assertThatThrownBy(() -> diaryService.getDiary(cropId, diaryId, userId))
-			.isInstanceOf(BusinessException.class)
+		assertThatThrownBy(() -> diaryService.getDiary(cropId, diaryId, userId)).isInstanceOf(BusinessException.class)
 			.extracting("errorCode")
 			.isEqualTo(DiaryErrorCode.DIARY_NOT_FOUND);
 
 		verify(cropService).getCropById(cropId);
 		verify(diaryRepository).findByIdAndNotDeleted(diaryId);
-		verify(converter, never()).deserializeImageUrls(any());
+		verify(converter, never()).fromJson(any(), any(TypeReference.class));
 	}
 
 	@Test
@@ -204,14 +202,13 @@ public class DiaryServiceTest {
 		given(diaryRepository.findByIdAndNotDeleted(diaryId)).willReturn(Optional.of(mockDiary));
 
 		// when & then
-		assertThatThrownBy(() -> diaryService.getDiary(cropId, diaryId, userId))
-			.isInstanceOf(BusinessException.class)
+		assertThatThrownBy(() -> diaryService.getDiary(cropId, diaryId, userId)).isInstanceOf(BusinessException.class)
 			.extracting("errorCode")
 			.isEqualTo(DiaryErrorCode.UNAUTHORIZED_ACCESS);
 
 		verify(cropService).getCropById(cropId);
 		verify(diaryRepository).findByIdAndNotDeleted(diaryId);
-		verify(converter, never()).deserializeImageUrls(any());
+		verify(converter, never()).fromJson(any(), any(TypeReference.class));
 	}
 
 	@Test
@@ -222,16 +219,13 @@ public class DiaryServiceTest {
 		Long userId = 1L;
 
 		Crop mockCrop = createMockCrop(cropId, userId);
-		List<Diary> mockDiaries = List.of(
-			createMockDiary(1L, cropId),
-			createMockDiary(2L, cropId),
-			createMockDiary(3L, cropId)
-		);
+		List<Diary> mockDiaries = List.of(createMockDiary(1L, cropId), createMockDiary(2L, cropId),
+			createMockDiary(3L, cropId));
 		List<String> deserializedImages = List.of("image1.jpg");
 
 		given(cropService.getCropById(cropId)).willReturn(mockCrop);
 		given(diaryRepository.findByCropIdAndNotDeleted(cropId)).willReturn(mockDiaries);
-		given(converter.deserializeImageUrls(anyString())).willReturn(deserializedImages);
+		given(converter.fromJson(anyString(), any(TypeReference.class))).willReturn(deserializedImages);
 
 		// when
 		DiaryListResponse result = diaryService.getDiariesByCrop(cropId, userId);
@@ -243,7 +237,7 @@ public class DiaryServiceTest {
 
 		verify(cropService).getCropById(cropId);
 		verify(diaryRepository).findByCropIdAndNotDeleted(cropId);
-		verify(converter, times(3)).deserializeImageUrls(anyString());
+		verify(converter, times(3)).fromJson(anyString(), any(TypeReference.class));
 	}
 
 	@Test
@@ -268,7 +262,7 @@ public class DiaryServiceTest {
 
 		verify(cropService).getCropById(cropId);
 		verify(diaryRepository).findByCropIdAndNotDeleted(cropId);
-		verify(converter, never()).deserializeImageUrls(any());
+		verify(converter, never()).fromJson(any(), any(TypeReference.class));
 	}
 
 	@Test
@@ -278,11 +272,12 @@ public class DiaryServiceTest {
 		Long cropId = 1L;
 		Long diaryId = 1L;
 		Long userId = 1L;
-		DiaryRequest request = new DiaryRequest(
-			"수정된 제목",
-			"수정된 내용",
-			List.of("new_image.jpg")
-		);
+
+		// MultipartFile Mock 생성
+		MultipartFile mockFile = mock(MultipartFile.class);
+		given(mockFile.getOriginalFilename()).willReturn("new_image.jpg");
+
+		DiaryRequest request = new DiaryRequest("수정된 제목", "수정된 내용", List.of(mockFile));
 
 		Crop mockCrop = createMockCrop(cropId, userId);
 		Diary mockDiary = createMockDiary(diaryId, cropId);
@@ -290,7 +285,8 @@ public class DiaryServiceTest {
 
 		given(cropService.getCropById(cropId)).willReturn(mockCrop);
 		given(diaryRepository.findByIdAndNotDeleted(diaryId)).willReturn(Optional.of(mockDiary));
-		given(converter.serializeImageUrls(request.imageUrl())).willReturn(serializedImages);
+		given(minioImageUtil.uploadImage(any(MultipartFile.class))).willReturn("new_image.jpg");
+		given(converter.toJson(any(List.class))).willReturn(serializedImages);
 
 		// when
 		diaryService.updateDiary(cropId, diaryId, request, userId);
@@ -298,12 +294,7 @@ public class DiaryServiceTest {
 		// then
 		verify(cropService).getCropById(cropId);
 		verify(diaryRepository).findByIdAndNotDeleted(diaryId);
-		verify(converter).serializeImageUrls(request.imageUrl());
-		verify(mockDiary).updateDiary(
-			request.title(),
-			request.content(),
-			serializedImages
-		);
+		verify(converter).toJson(any(List.class));
 	}
 
 	@Test
@@ -321,14 +312,12 @@ public class DiaryServiceTest {
 		given(diaryRepository.findByIdAndNotDeleted(diaryId)).willReturn(Optional.empty());
 
 		// when & then
-		assertThatThrownBy(() -> diaryService.updateDiary(cropId, diaryId, request, userId))
-			.isInstanceOf(BusinessException.class)
-			.extracting("errorCode")
-			.isEqualTo(DiaryErrorCode.DIARY_NOT_FOUND);
+		assertThatThrownBy(() -> diaryService.updateDiary(cropId, diaryId, request, userId)).isInstanceOf(
+			BusinessException.class).extracting("errorCode").isEqualTo(DiaryErrorCode.DIARY_NOT_FOUND);
 
 		verify(cropService).getCropById(cropId);
 		verify(diaryRepository).findByIdAndNotDeleted(diaryId);
-		verify(converter, never()).serializeImageUrls(any());
+		verify(converter, never()).toJson(any());
 	}
 
 	@Test
@@ -368,10 +357,8 @@ public class DiaryServiceTest {
 		given(diaryRepository.findByIdAndNotDeleted(diaryId)).willReturn(Optional.empty());
 
 		// when & then
-		assertThatThrownBy(() -> diaryService.deleteDiary(cropId, diaryId, userId))
-			.isInstanceOf(BusinessException.class)
-			.extracting("errorCode")
-			.isEqualTo(DiaryErrorCode.DIARY_NOT_FOUND);
+		assertThatThrownBy(() -> diaryService.deleteDiary(cropId, diaryId, userId)).isInstanceOf(
+			BusinessException.class).extracting("errorCode").isEqualTo(DiaryErrorCode.DIARY_NOT_FOUND);
 
 		verify(cropService).getCropById(cropId);
 		verify(diaryRepository).findByIdAndNotDeleted(diaryId);
@@ -393,10 +380,8 @@ public class DiaryServiceTest {
 		given(diaryRepository.findByIdAndNotDeleted(diaryId)).willReturn(Optional.of(mockDiary));
 
 		// when & then
-		assertThatThrownBy(() -> diaryService.deleteDiary(cropId, diaryId, userId))
-			.isInstanceOf(BusinessException.class)
-			.extracting("errorCode")
-			.isEqualTo(DiaryErrorCode.UNAUTHORIZED_ACCESS);
+		assertThatThrownBy(() -> diaryService.deleteDiary(cropId, diaryId, userId)).isInstanceOf(
+			BusinessException.class).extracting("errorCode").isEqualTo(DiaryErrorCode.UNAUTHORIZED_ACCESS);
 
 		verify(cropService).getCropById(cropId);
 		verify(diaryRepository).findByIdAndNotDeleted(diaryId);

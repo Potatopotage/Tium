@@ -8,11 +8,11 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 
 import com.example.tium.common.exception.BusinessException;
-import com.example.tium.common.util.HttpUtil;
 import com.example.tium.crop.entity.Crop;
 import com.example.tium.crop.exception.CropErrorCode;
 import com.example.tium.crop.repository.CropCategoryRepository;
@@ -49,9 +49,8 @@ public class RecommendService {
 	@Qualifier("RuleBased")
 	private final CropRecommendService cropRecommendService;
 	private final CropService cropService;
-	private final HttpUtil httpUtil;
-	@Value("${ai.rag-url}")
-	private String ragBaseUrl;
+
+	private final RestClient restClientRag;
 
 	@Transactional
 	public CropRecommendListResponse recommendCrop(Long userId, Long farmId, CropRecommendRequest request) {
@@ -83,8 +82,13 @@ public class RecommendService {
 		Map<String, Object> userData = request.userData();
 		userData.put("재배 기간", week + "주차");
 
-		RagChecklistResponse ragChecklistResponse = httpUtil.post(ragBaseUrl + "/rag/checklist",
-			Map.of("user_data", userData), RagChecklistResponse.class);
+		RagChecklistResponse ragChecklistResponse = restClientRag.post()
+			.uri("/rag/checklist")
+			.contentType(MediaType.APPLICATION_JSON)
+			.body(Map.of("user_data", userData))
+			.retrieve()
+			.body(RagChecklistResponse.class);
+
 		TaskRecommendResponse taskRecommendResponse = new TaskRecommendResponse(
 			LocalDateTime.now(),
 			ragChecklistResponse.checklist()

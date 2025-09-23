@@ -72,6 +72,11 @@ springdoc:
 ai:
   api-key: ${AI_API_KEY}
   rag-url: ${RAG_BASE_URL}
+  yolo-url: ${YOLO_BASE_URL}
+
+weather:
+  api:
+    key: ${WEATHER_API_KEY}
 
 # application.yml에 추가
 management:
@@ -109,5 +114,6 @@ logging:
       file-name-pattern: ./monitoring/logs/application.%d{yyyy-MM-dd}.%i.log
   level:
     root: INFO
-    com.your.package: DEBUG
+    com.example.tium: DEBUG
+    com.example.tium.weather.service.WeatherService: DEBUG
     software.amazon.awssdk: DEBUG
