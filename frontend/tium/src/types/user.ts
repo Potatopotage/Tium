@@ -7,3 +7,20 @@ export interface User {
   gender?: string; // 성별 (VARCHAR(4), NULL)
   nickname?: string; // 닉네임 (VARCHAR(256), NULL)
 }
+
+// 마이페이지 프로필 조회 응답의 content 타입
+export interface MyProfileContent {
+  email: string;
+  nickname: string;
+  age: number;
+  gender: 'M' | 'F' | string;
+  address: string;
+}
+
+// 프로필 수정 요청 타입
+export interface ModifyProfileRequest {
+  nickname: string;
+  age?: number | null;
+  gender: 'M' | 'F';
+  address?: string | null;
+}
