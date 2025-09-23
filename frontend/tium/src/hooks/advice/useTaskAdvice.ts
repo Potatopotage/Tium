@@ -51,8 +51,13 @@ export const useTaskAdvice = () => {
       try {
         const response = await getCropList(selectedFarmId);
         if (response.success) {
-          response.content.sort((a, b) => a.cropName.localeCompare(b.cropName));
-          setMyCrops(response.content);
+          const activeCrops = response.content.filter(
+            (crop) => crop.cropStatus !== 'HARVESTED'
+          );
+
+          activeCrops.sort((a, b) => a.cropName.localeCompare(b.cropName));
+
+          setMyCrops(activeCrops);
         } else {
           throw new Error(response.message);
         }

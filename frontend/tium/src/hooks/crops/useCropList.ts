@@ -58,7 +58,7 @@ export const useCropList = (farmId: number | null) => {
     };
 
     fetchCrops();
-  }, [farmId]); // farmId가 바뀔 때마다 다시 데이터를 가져옴
+  }, [farmId]);
 
   return { crops, isLoading, error };
 };

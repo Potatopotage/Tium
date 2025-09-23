@@ -18,8 +18,7 @@ const CropCard = ({
       className='flex w-full cursor-pointer flex-row items-center justify-between space-x-5 rounded-2xl bg-slate-50 p-5 transition-transform duration-300 hover:scale-[1.01] hover:shadow-xl'
       onClick={onClick}
     >
-      {/* 작물 아이콘/이미지 및 정보 컨테이너 */}
-      <div className='flex items-center space-x-5'>
+      <div className='flex min-w-0 flex-1 items-center space-x-5'>
         {/* 작물 아이콘/이미지 */}
         <div className='flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-slate-100 p-2'>
           <img
@@ -29,16 +28,13 @@ const CropCard = ({
           />
         </div>
 
-        <div className='flex flex-col'>
+        <div className='flex min-w-0 flex-1 flex-col'>
           {/* 작물 이름 */}
-          <h4 className='text-xl font-bold text-gray-800'>{name}</h4>
-
+          <h4 className='truncate text-lg font-bold text-gray-800'>{name}</h4>
           {/* 심은 날짜 */}
           <p className='mt-1 text-sm text-gray-500'>심은 날 : {plantedDate}</p>
 
-          {/* 진행률 바 */}
-          {/* ⭐ 여기를 수정했습니다. ⭐ */}
-          <div className='mt-3 flex items-center space-x-2'>
+          <div className='mt-1 flex items-center space-x-2'>
             <div className='h-2.5 flex-1 rounded-full bg-gray-200'>
               <div
                 className='h-full rounded-full bg-gradient-to-r from-[#9FE64A] via-[#8ECC2C] to-[#64CF3A] transition-all duration-500'

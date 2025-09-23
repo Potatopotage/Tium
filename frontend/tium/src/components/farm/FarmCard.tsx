@@ -1,14 +1,22 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import FarmUpdateModal from './FarmUpdateModal';
 import FarmDeleteModal from './FarmDeleteModal';
+import { useFarmDelete } from '../../hooks/farm/useFarmDelete';
 
 interface FarmCardProps {
   readonly id: number;
   readonly nickname: string;
   readonly address: string;
   readonly isMain: boolean;
+  readonly onUpdated?: (data: {
+    id: number;
+    nickname: string;
+    address: string;
+    isMain: boolean;
+  }) => void;
+  readonly onDeleted?: (id: number) => void;
 }
 
 function FarmCard({
@@ -16,10 +24,23 @@ function FarmCard({
   nickname = '농장 이름',
   isMain = false,
   address = '주소',
+  onUpdated,
+  onDeleted,
 }: FarmCardProps) {
   // 모달 상태 관리
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [localNickname, setLocalNickname] = useState(nickname);
+  const [localAddress, setLocalAddress] = useState(address);
+  const [localIsMain, setLocalIsMain] = useState(isMain);
+  const { deleteFarm, isLoading: isDeleting } = useFarmDelete();
+
+  // 로컬 표시값 동기화
+  useEffect(() => {
+    setLocalNickname(nickname);
+    setLocalAddress(address);
+    setLocalIsMain(isMain);
+  }, [nickname, address, isMain]);
   const navigate = useNavigate();
 
   // 업데이트 모달 열기
@@ -42,9 +63,12 @@ function FarmCard({
     setIsDeleteModalOpen(false);
   };
 
-  const handleConfirmDelete = () => {
-    console.log('농장 삭제:', nickname);
-    // 실제 삭제 API 호출 로직 구현 예정
+  // 농장 삭제 함수
+  const handleConfirmDelete = async () => {
+    const respond = await deleteFarm(id);
+    if (respond.success) {
+      onDeleted?.(id);
+    }
   };
 
   const handleSelectFarm = () => {
@@ -62,14 +86,14 @@ function FarmCard({
       >
         <div className='flex-1'>
           <div className='mb-1 flex items-center gap-2'>
-            <h3 className='text-lg font-bold text-gray-800'>{nickname}</h3>
-            {isMain && (
-              <span className='mb-0.5 flex rounded-full bg-green-500 px-2 py-1 pt-1.5 text-xs text-white'>
+            <h3 className='text-lg font-bold text-gray-800'>{localNickname}</h3>
+            {localIsMain && (
+              <span className='mb-0.5 flex rounded-full bg-our-green px-2 py-1 pt-1.5 text-xs text-white'>
                 대표
               </span>
             )}
           </div>
-          <p className='text-sm text-gray-600'>{address}</p>
+          <p className='text-sm text-gray-600'>{localAddress}</p>
         </div>
 
         <div className='flex items-center gap-2'>
@@ -106,6 +130,7 @@ function FarmCard({
               e.stopPropagation();
               handleDeleteClick();
             }}
+            disabled={isDeleting}
           >
             <svg
               xmlns='http://www.w3.org/2000/svg'
@@ -134,7 +159,27 @@ function FarmCard({
         <FarmUpdateModal
           isOpen={isUpdateModalOpen}
           onClose={handleCloseUpdateModal}
-          farmData={{ nickname, address, isMain }}
+          farmData={{
+            nickname: localNickname,
+            address: localAddress,
+            isMain: localIsMain,
+          }}
+          farmId={id}
+          onSuccess={({
+            nickname: uNickname,
+            address: uAddress,
+            isMain: uIsMain,
+          }) => {
+            setLocalNickname(uNickname);
+            setLocalAddress(uAddress);
+            setLocalIsMain(uIsMain);
+            onUpdated?.({
+              id,
+              nickname: uNickname,
+              address: uAddress,
+              isMain: uIsMain,
+            });
+          }}
         />
       )}
 

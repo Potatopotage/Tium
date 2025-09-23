@@ -1,9 +1,9 @@
 import { useNavigate } from 'react-router-dom';
 
 interface HeaderProps {
-  title?: string;
-  showBackButton?: boolean;
-  onBackClick?: () => void;
+  readonly title?: string;
+  readonly showBackButton?: boolean;
+  readonly onBackClick?: () => void;
 }
 
 function Header({
@@ -22,11 +22,11 @@ function Header({
   };
   return (
     <header className='relative z-50 border-b border-gray-200 bg-white'>
-      <div className='flex items-center justify-between px-4 py-3'>
+      <div className='grid grid-cols-3 items-center px-4 py-3'>
         {showBackButton && (
           <button
             onClick={handleBackClick}
-            className='flex h-8 w-8 items-center justify-center rounded-lg bg-gray-100 bg-white hover:bg-gray-200'
+            className='flex h-8 w-8 items-center justify-center justify-self-start rounded-lg bg-gray-100 bg-white hover:bg-gray-200'
             aria-label='뒤로가기'
           >
             <svg
@@ -44,7 +44,9 @@ function Header({
           </button>
         )}
 
-        <h1 className='text-lg font-medium text-gray-800'>{title}</h1>
+        <h1 className='col-start-2 justify-self-center text-center text-lg font-medium text-gray-800'>
+          {title}
+        </h1>
       </div>
     </header>
   );
