@@ -39,7 +39,7 @@ const TaskItem = ({
   return (
     <div
       key={task.id}
-      className='flex items-center space-x-3 rounded-lg bg-gray-50 p-3'
+      className='flex items-center space-x-3 rounded-md bg-gray-50 p-3'
     >
       <div
         onClick={() => onToggle(task.id)}
@@ -88,7 +88,7 @@ const TaskItem = ({
       {!isEditing && (
         <button
           onClick={() => onDelete(task.id)}
-          className='flex-shrink-0 text-gray-400 hover:text-red-500'
+          className='flex-shrink-0 bg-gray-50 text-gray-600 hover:text-red-600'
         >
           <svg
             xmlns='http://www.w3.org/2000/svg'

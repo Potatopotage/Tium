@@ -9,6 +9,7 @@ import { useCropHarvest } from '../../hooks/crops/useCropHarvest';
 import { getParticleIga } from '../../utils/koreanUtils';
 import { calculateCropMetrics } from '../../utils/dateUtils';
 import { formatCropName } from '../../utils/cropUtils';
+import garlicImage from '../../assets/crops/garlic.jpg';
 
 const CropDetail = () => {
   const [activeTab, setActiveTab] = useState<'tasks' | 'diary'>('tasks');
@@ -17,7 +18,8 @@ const CropDetail = () => {
   const { cropData, isLoading, error } = useCropDetail(farmId, cropId);
   const { harvestCrop } = useCropHarvest();
 
-  const imageUrl = `https://i.ibb.co/L5g11Sg/potato-icon.png`;
+  type CropWithOptionalImage = typeof cropData & { imageUrl?: string };
+  const imageUrl = (cropData as CropWithOptionalImage)?.imageUrl || garlicImage;
 
   // 작물 상태 진단 버튼 클릭 핸들러
   const handleDiagnosisClick = () => {
@@ -39,7 +41,7 @@ const CropDetail = () => {
   // 수확 확인 핸들러
   const handleConfirmHarvest = async () => {
     if (!farmId || !cropId) return;
-    
+
     await harvestCrop(Number(farmId), Number(cropId));
   };
 
@@ -63,11 +65,19 @@ const CropDetail = () => {
     <CenterLayout>
       <div className='w-full p-4'>
         {/* 상단 정보 카드 */}
-        <div className='mb-4 rounded-xl bg-white p-6 text-center shadow-md'>
+        <div className='relative p-4 text-center'>
+          {/* 상단 우측 수확 텍스트 */}
+          <button
+            type='button'
+            onClick={handleHarvestClick}
+            className='absolute right-4 top-4 bg-transparent p-0 text-base font-bold text-gray-300 underline underline-offset-4 focus:outline-none'
+          >
+            수확
+          </button>
           <img
             src={imageUrl}
             alt={formatCropName(cropData.cropName)}
-            className='mx-auto h-24 w-24 rounded-full border-4 border-gray-100 object-cover'
+            className='mx-auto h-24 w-24 rounded-full object-cover'
           />
           <h2 className='mt-4 text-xl font-bold text-gray-800'>
             {cropData.cropAlias}
@@ -86,46 +96,70 @@ const CropDetail = () => {
               ></div>
             </div>
           </div>
-          <div className='mt-5 flex justify-center space-x-3'>
-            {/* 수확 버튼 */}
-            <button 
-              onClick={handleHarvestClick}
-              className='flex w-1/2 items-center justify-center rounded-lg bg-gray-200 py-3 font-bold text-gray-700 transition hover:bg-gray-300'
-            >
-              수확
-            </button>
+          <div className='mt-5 flex justify-center'>
             {/* 작물 상태 보기 버튼 */}
             <button
               onClick={handleDiagnosisClick}
-              className='w-1/2 rounded-lg bg-[#8ECC2C] py-3 font-bold text-white transition hover:bg-[#7CBF2A]'
+              className='inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#8ECC2C] py-3 font-bold text-white transition hover:bg-[#7CBF2A]'
             >
-              작물 상태 보기
+              {/* Camera icon */}
+              <svg
+                xmlns='http://www.w3.org/2000/svg'
+                width='24'
+                height='24'
+                viewBox='0 0 24 24'
+                fill='none'
+                stroke='currentColor'
+                strokeWidth='2'
+                strokeLinecap='round'
+                strokeLinejoin='round'
+                className='h-5 w-5 shrink-0'
+                aria-hidden='true'
+                focusable='false'
+              >
+                <path d='M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z' />
+                <circle cx='12' cy='13' r='3' />
+              </svg>
+              <span className='pt-1.5'>작물 상태 보기</span>
             </button>
           </div>
         </div>
       </div>
       {/* 탭 네비게이션 */}
-      <div className='mb-4 flex rounded-lg bg-gray-200 p-1'>
-        <button
-          onClick={() => setActiveTab('tasks')}
-          className={`w-1/2 rounded-md py-2 font-semibold transition ${
-            activeTab === 'tasks'
-              ? 'bg-white text-gray-800 shadow'
-              : 'bg-transparent text-gray-500'
-          }`}
-        >
-          My 할 일
-        </button>
-        <button
-          onClick={() => setActiveTab('diary')}
-          className={`w-1/2 rounded-md py-2 font-semibold transition ${
-            activeTab === 'diary'
-              ? 'bg-white text-gray-800 shadow'
-              : 'bg-transparent text-gray-500'
-          }`}
-        >
-          일지
-        </button>
+      <div className='sticky top-0 z-10 mb-4 bg-white'>
+        <div className='relative flex border-b border-gray-200 bg-white'>
+          <button
+            role='tab'
+            aria-selected={activeTab === 'tasks'}
+            onClick={() => setActiveTab('tasks')}
+            className={`w-1/2 bg-white py-3 text-center text-sm font-semibold transition-colors ${
+              activeTab === 'tasks'
+                ? 'text-gray-900'
+                : 'text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            My 할 일
+          </button>
+          <button
+            role='tab'
+            aria-selected={activeTab === 'diary'}
+            onClick={() => setActiveTab('diary')}
+            className={`w-1/2 bg-white py-3 text-center text-sm font-semibold transition-colors ${
+              activeTab === 'diary'
+                ? 'text-gray-900'
+                : 'text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            일지
+          </button>
+          <span
+            className='absolute bottom-0 left-0 h-0.5 w-1/2 bg-[#8ECC2C] transition-transform duration-300'
+            style={{
+              transform:
+                activeTab === 'tasks' ? 'translateX(0%)' : 'translateX(100%)',
+            }}
+          />
+        </div>
       </div>
       {/* 할 일 목록 */}
       {activeTab === 'tasks' && cropId && (
