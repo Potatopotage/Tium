@@ -88,7 +88,7 @@ function FarmCard({
           <div className='mb-1 flex items-center gap-2'>
             <h3 className='text-lg font-bold text-gray-800'>{localNickname}</h3>
             {localIsMain && (
-              <span className='bg-our-green mb-0.5 flex rounded-full px-2 py-1 pt-1.5 text-xs text-white'>
+              <span className='mb-0.5 flex rounded-full bg-our-green px-2 py-1 pt-1.5 text-xs text-white'>
                 대표
               </span>
             )}

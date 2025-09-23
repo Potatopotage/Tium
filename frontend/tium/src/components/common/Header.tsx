@@ -37,7 +37,7 @@ function Header({
               strokeWidth='2'
               strokeLinecap='round'
               strokeLinejoin='round'
-              className='h-5 w-5 shrink-0 text-gray-800'
+              className='h-5 w-5 text-gray-800'
             >
               <path d='M15 18l-6-6 6-6' />
             </svg>

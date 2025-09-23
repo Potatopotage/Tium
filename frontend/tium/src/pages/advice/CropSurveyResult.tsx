@@ -45,7 +45,7 @@ const CropSurveyResultPage = () => {
 
           <button
             onClick={() => navigate('/crops-survey')}
-            className='bg-our-green mt-8 rounded-full px-6 py-3 text-white transition-colors duration-200 hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2'
+            className='mt-8 rounded-full bg-our-green px-6 py-3 text-white transition-colors duration-200 hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2'
           >
             설문 다시하기
           </button>
@@ -96,7 +96,7 @@ const CropSurveyResultPage = () => {
               {/* 작물 심기 버튼 */}
               <button
                 onClick={() => handlePlantClick(crop)}
-                className='bg-our-green flex items-center space-x-2 rounded-full px-5 py-2 font-semibold text-white transition-colors duration-200 hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2'
+                className='flex items-center space-x-2 rounded-full bg-our-green px-5 py-2 font-semibold text-white transition-colors duration-200 hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2'
               >
                 <svg
                   xmlns='http://www.w3.org/2000/svg'
