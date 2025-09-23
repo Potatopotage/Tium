@@ -40,6 +40,16 @@ export interface CreateFarmRequest {
   isMain: boolean;
 }
 
+// 농장 수정 요청 타입 (위도/경도는 기존 값 그대로 포함)
+export interface UpdateFarmRequest {
+  latitude: number;
+  longitude: number;
+  address: string;
+  nickname: string;
+  startDate?: string; // YYYY-MM-DD
+  endDate?: string; // YYYY-MM-DD
+}
+
 // 농장 목록 조회 응답 타입
 export interface FarmListItem {
   id: number;
