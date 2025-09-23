@@ -8,11 +8,11 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 
 import com.example.tium.common.exception.BusinessException;
-import com.example.tium.common.util.HttpUtil;
 import com.example.tium.crop.entity.Crop;
 import com.example.tium.crop.exception.CropErrorCode;
 import com.example.tium.crop.repository.CropCategoryRepository;
@@ -33,25 +33,24 @@ import com.example.tium.task.repository.TaskRepository;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class RecommendService {
 
+	private static final int RECOMMEND_COOLDOWN_HOURS = 1;
 	private final SurveyRepository surveyRepository;
 	private final CropCategoryRepository cropCategoryRepository;
 	private final FarmRepository farmRepository;
 	private final CropRepository cropRepository;
 	private final TaskRepository taskRepository;
-
 	@Qualifier("RuleBased")
 	private final CropRecommendService cropRecommendService;
 	private final CropService cropService;
 
-	private final HttpUtil httpUtil;
-
-	@Value("${ai.rag-url}")
-	private String ragBaseUrl;
+	private final RestClient restClientRag;
 
 	@Transactional
 	public CropRecommendListResponse recommendCrop(Long userId, Long farmId, CropRecommendRequest request) {
@@ -70,6 +69,12 @@ public class RecommendService {
 
 		Crop crop = cropRepository.findById(cropId)
 			.orElseThrow(() -> new BusinessException(CropErrorCode.CROP_NOT_FOUND));
+
+		if (!isRecommendRequestAllowed(crop)) {
+			log.info("Recommendation request rejected for crop: {}. userId: {}", crop.getId(), userId);
+			throw new BusinessException(RecommendErrorCode.TOO_FREQUENT_REQUEST);
+		}
+
 		LocalDate startDate = crop.getPlantingDate();
 		int days = (int)ChronoUnit.DAYS.between(startDate, LocalDate.now());
 		int week = days / 7 + 1;
@@ -77,10 +82,14 @@ public class RecommendService {
 		Map<String, Object> userData = request.userData();
 		userData.put("재배 기간", week + "주차");
 
-		RagChecklistResponse ragChecklistResponse = httpUtil.post(ragBaseUrl + "/rag/checklist",
-			Map.of("user_data", userData), RagChecklistResponse.class);
+		RagChecklistResponse ragChecklistResponse = restClientRag.post()
+			.uri("/rag/checklist")
+			.contentType(MediaType.APPLICATION_JSON)
+			.body(Map.of("user_data", userData))
+			.retrieve()
+			.body(RagChecklistResponse.class);
 
-		return new TaskRecommendResponse(
+		TaskRecommendResponse taskRecommendResponse = new TaskRecommendResponse(
 			LocalDateTime.now(),
 			ragChecklistResponse.checklist()
 				.stream()
@@ -96,6 +105,22 @@ public class RecommendService {
 				})
 				.collect(Collectors.toList())
 		);
+
+		crop.updateLastRecommendTime();
+		return taskRecommendResponse;
+	}
+
+	public boolean isRecommendRequestAllowed(Crop crop) {
+		LocalDateTime lastRecommendDate = crop.getLastTaskRecommendTime();
+
+		if (lastRecommendDate == null) {
+			return true;
+		}
+
+		LocalDateTime cooldownEndTime = lastRecommendDate.plusHours(RECOMMEND_COOLDOWN_HOURS);
+		LocalDateTime now = LocalDateTime.now();
+
+		return now.isAfter(cooldownEndTime);
 	}
 
 	public Survey cropRecommendRequestToSurvey(CropRecommendRequest request) {

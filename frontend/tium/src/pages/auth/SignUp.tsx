@@ -16,7 +16,7 @@ const SignUp = () => {
   } = useSignUp();
   return (
     <CenterLayout>
-      <div className='mx-auto w-full max-w-sm space-y-8 pt-14'>
+      <div className='mx-auto w-full max-w-sm space-y-8 pt-10'>
         {/* 제목 및 슬로건 */}
         <div className='space-y-2 text-center'>
           <h2 className='text-2xl font-bold text-gray-900'>
