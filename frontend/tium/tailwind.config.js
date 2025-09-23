@@ -7,7 +7,11 @@ export default {
   ],
   darkMode: 'class',
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        'our-green': '#8ECC2C',
+      },
+    },
   },
   plugins: [],
 };
