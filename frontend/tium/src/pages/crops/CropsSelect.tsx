@@ -3,15 +3,15 @@ import { useNavigate, useParams, createSearchParams } from 'react-router-dom';
 import CropItem from '../../components/crop/CropItem';
 import SearchField from '../../components/common/SearchField';
 import CenterLayout from '../../layout/CenterLayout';
-
-// 목업 데이터
-import eggplantImage from '../../assets/crops/Eggplant.png';
+import { useCropRef } from '../../hooks/crops/useCropRefs';
 import potatoImage from '../../assets/crops/Potato.png';
-import tomatoImage from '../../assets/crops/Tomato.png';
 
 const CropsSelect = () => {
   const { farmId } = useParams();
   const navigate = useNavigate();
+
+  // 스토어에서 작물 참조 데이터 가져오기
+  const { cropRefs, isLoading, error } = useCropRef();
 
   // 검색어 상태 관리
   const [searchValue, setSearchValue] = useState<string>('');
@@ -21,17 +21,22 @@ const CropsSelect = () => {
     setSearchValue(e.target.value);
   };
 
-  // 검색 실행 핸들러 (버튼 클릭 또는 엔터)
-  const handleSearch = () => {
-    // 실제 검색 로직을 여기에 구현합니다.
-  };
-
-  const handleCropClick = (cropName: string) => {
+  const handleCropClick = (cropName: string, cropRefId: number) => {
     navigate({
       pathname: `/farms/${farmId}/register-crop`,
-      search: `?${createSearchParams({ cropName: cropName })}`,
+      search: `?${createSearchParams({
+        cropName: cropName,
+        cropRefId: cropRefId.toString(),
+      })}`,
     });
   };
+
+  // 검색 필터링된 작물 목록 (이름순 정렬)
+  const filteredCrops = cropRefs
+    .filter((crop) =>
+      crop.cropName.toLowerCase().includes(searchValue.toLowerCase())
+    )
+    .sort((a, b) => a.cropName.localeCompare(b.cropName));
 
   return (
     <CenterLayout>
@@ -46,27 +51,29 @@ const CropsSelect = () => {
             placeholder='작물 이름을 검색해보세요.'
             value={searchValue}
             onChange={handleSearchChange}
-            onSearch={handleSearch}
           />
         </div>
 
         {/* 작물 목록 그리드 */}
         <div className='grid w-full grid-cols-[repeat(auto-fit,minmax(80px,1fr))] justify-items-center gap-4'>
-          <CropItem
-            imageSrc={eggplantImage}
-            cropName='가지'
-            onClick={() => handleCropClick('가지')}
-          />
-          <CropItem
-            imageSrc={potatoImage}
-            cropName='감자'
-            onClick={() => handleCropClick('가지')}
-          />
-          <CropItem
-            imageSrc={tomatoImage}
-            cropName='토마토'
-            onClick={() => handleCropClick('가지')}
-          />
+          {isLoading ? (
+            <div className='col-span-full text-center'>
+              작물 목록을 불러오는 중...
+            </div>
+          ) : error ? (
+            <div className='col-span-full text-center text-red-500'>
+              작물 목록을 불러오는데 실패했습니다.
+            </div>
+          ) : (
+            filteredCrops.map((crop) => (
+              <CropItem
+                key={crop.id}
+                imageSrc={crop.imageUrl || potatoImage} // 기본 이미지 추후 변경
+                cropName={crop.cropName}
+                onClick={() => handleCropClick(crop.cropName, crop.id)}
+              />
+            ))
+          )}
         </div>
       </div>
     </CenterLayout>

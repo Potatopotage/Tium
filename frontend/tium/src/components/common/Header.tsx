@@ -13,7 +13,6 @@ function Header({
 }: HeaderProps) {
   const navigate = useNavigate();
 
-  // 뒤로 가기 클릭
   const handleBackClick = () => {
     if (onBackClick) {
       onBackClick();
@@ -38,19 +37,14 @@ function Header({
               strokeWidth='2'
               strokeLinecap='round'
               strokeLinejoin='round'
-              className='h-5 w-5 shrink-0 text-gray-800'
+              className='h-5 w-5 text-gray-800'
             >
               <path d='M15 18l-6-6 6-6' />
             </svg>
           </button>
         )}
 
-        <h1 className='flex-1 text-center text-lg font-medium text-gray-800'>
-          {title}
-        </h1>
-
-        {/* 뒤로가기 버튼이 있을 때 공간 맞추기 */}
-        {showBackButton && <div className='w-8' />}
+        <h1 className='text-lg font-medium text-gray-800'>{title}</h1>
       </div>
     </header>
   );

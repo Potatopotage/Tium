@@ -44,3 +44,14 @@ export interface UICropCardData {
   plantedDate: string;
   progress: number;
 }
+
+// 작물 참조 API 응답 타입
+export interface CropRefItem {
+  id: number;
+  categories: string[];
+  cropName: string;
+  sowingTime: string;
+  growthPeriod: number;
+  difficulty: number;
+  visitCycle: number;
+}
