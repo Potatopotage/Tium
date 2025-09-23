@@ -36,17 +36,13 @@ const CropSurveyResultPage = () => {
         <div className='flex h-full flex-col items-center justify-center p-6 text-center'>
           <div className='mb-6 text-6xl'>🌱</div>
 
-          {/* 시선을 끄는 제목 */}
           <h1 className='text-2xl font-bold text-gray-800'>
             아쉽지만, 추천 작물이 없어요.
           </h1>
-
-          {/* 부가 설명으로 사용자에게 다음 행동 유도 */}
           <p className='mt-2 text-gray-500'>
             설문 내용을 다시 확인하고 새로운 작물을 찾아볼까요?
           </p>
 
-          {/* 설문 다시하기 버튼 */}
           <button
             onClick={() => navigate('/crops-survey')}
             className='bg-our-green mt-8 rounded-full px-6 py-3 text-white transition-colors duration-200 hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2'

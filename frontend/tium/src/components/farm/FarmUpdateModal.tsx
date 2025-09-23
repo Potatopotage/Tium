@@ -1,4 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { getFarmAPI } from '../../api/farmService';
+import { useFarmUpdate } from '../../hooks/farm/useFarmUpdate';
+import { useToast } from '../../hooks/common/useToast';
 
 interface FarmData {
   nickname: string;
@@ -10,15 +13,60 @@ interface FarmUpdateModalProps {
   isOpen: boolean;
   onClose: () => void;
   farmData: FarmData;
+  farmId: number;
+  onSuccess?: (updated: {
+    nickname: string;
+    address: string;
+    isMain: boolean;
+  }) => void;
 }
 
-function FarmUpdateModal({ isOpen, onClose, farmData }: FarmUpdateModalProps) {
-  // 폼 입력 상태 관리(현재 데이터 기본값)
+function FarmUpdateModal({
+  isOpen,
+  onClose,
+  farmData,
+  farmId,
+  onSuccess,
+}: FarmUpdateModalProps) {
+  // 폼 입력 상태 관리
   const [formData, setFormData] = useState({
     nickname: farmData.nickname,
     address: farmData.address,
     isMain: farmData.isMain,
   });
+
+  // 기존 좌표 보존용 (UI 비노출)
+  const [originalLatitude, setOriginalLatitude] = useState<number | null>(null);
+  const [originalLongitude, setOriginalLongitude] = useState<number | null>(
+    null
+  );
+
+  // 상세 조회로 좌표 확보
+  useEffect(() => {
+    if (!isOpen) return;
+    const fetchDetail = async () => {
+      try {
+        const res = await getFarmAPI(farmId);
+        if (res.success && res.content) {
+          setOriginalLatitude(res.content.latitude);
+          setOriginalLongitude(res.content.longitude);
+          // 최신 주소 반영(입력 UI는 없지만, 기존 값 전송을 위해 유지)
+          setFormData((prev) => ({ ...prev, address: res.content.address }));
+        }
+      } catch (_) {
+        // 좌표 조회 실패 시 저장을 막기 위해 null 유지
+      }
+    };
+    fetchDetail();
+  }, [farmId, isOpen]);
+
+  const { isLoading, error, updateFarm } = useFarmUpdate({
+    farmId,
+    originalIsMain: farmData.isMain,
+    originalLatitude: originalLatitude ?? 0,
+    originalLongitude: originalLongitude ?? 0,
+  });
+  const { showSuccess, showError } = useToast();
 
   // 입력 핸들러
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -29,11 +77,25 @@ function FarmUpdateModal({ isOpen, onClose, farmData }: FarmUpdateModalProps) {
     }));
   };
 
-  // 업데이트 로직 추후 구현
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('농장 정보 업데이트:', formData);
-    onClose();
+    if (originalLatitude == null || originalLongitude == null) return;
+    const result = await updateFarm({
+      nickname: formData.nickname,
+      address: formData.address,
+      isMain: formData.isMain,
+    });
+    if (result.success) {
+      showSuccess('농장이 수정되었습니다.');
+      onSuccess?.({
+        nickname: formData.nickname,
+        address: formData.address,
+        isMain: formData.isMain,
+      });
+      onClose();
+    } else {
+      showError(result.message || '농장 수정에 실패했습니다.');
+    }
   };
 
   if (!isOpen) return null;
@@ -83,24 +145,6 @@ function FarmUpdateModal({ isOpen, onClose, farmData }: FarmUpdateModalProps) {
             />
           </div>
 
-          <div>
-            <label
-              htmlFor='address'
-              className='mb-1 block text-sm font-medium text-gray-700'
-            >
-              주소
-            </label>
-            <input
-              type='text'
-              id='address'
-              name='address'
-              value={formData.address}
-              onChange={handleInputChange}
-              className='w-full rounded-md border border-gray-300 px-3 py-2 focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500'
-              placeholder='주소를 입력하세요'
-            />
-          </div>
-
           <div className='flex items-center'>
             <input
               type='checkbox'
@@ -128,12 +172,20 @@ function FarmUpdateModal({ isOpen, onClose, farmData }: FarmUpdateModalProps) {
             </button>
             <button
               type='submit'
-              className='flex-1 rounded-md bg-green-600 px-4 py-2 text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500'
+              disabled={
+                isLoading ||
+                originalLatitude == null ||
+                originalLongitude == null
+              }
+              className='flex-1 rounded-md bg-green-600 px-4 py-2 text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 disabled:opacity-50'
             >
-              저장
+              {isLoading ? '저장 중...' : '저장'}
             </button>
           </div>
         </form>
+        {error && (
+          <p className='mt-3 text-center text-sm text-red-600'>{error}</p>
+        )}
       </div>
     </div>
   );
