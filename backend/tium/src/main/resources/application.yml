@@ -72,6 +72,7 @@ springdoc:
 ai:
   api-key: ${AI_API_KEY}
   rag-url: ${RAG_BASE_URL}
+  yolo-url: ${YOLO_BASE_URL}
 
 weather:
   api:

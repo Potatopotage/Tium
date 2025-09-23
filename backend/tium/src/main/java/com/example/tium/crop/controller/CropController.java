@@ -18,8 +18,10 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.tium.common.response.ApiResponse;
 import com.example.tium.common.security.CustomUserPrincipal;
 import com.example.tium.crop.dto.request.CropRequest;
+import com.example.tium.crop.dto.request.CropSicknessRequest;
 import com.example.tium.crop.dto.request.CropUpdateRequest;
 import com.example.tium.crop.dto.response.CropResponse;
+import com.example.tium.crop.dto.response.CropSicknessResponse;
 import com.example.tium.crop.service.CropService;
 
 import jakarta.validation.Valid;
@@ -114,5 +116,17 @@ public class CropController implements CropApi {
 		@Valid @RequestBody CropRequest request) {
 		cropService.createRecommendedCrop(principal.getUserId(), farmId, surveyId, request);
 		return ResponseEntity.ok(ApiResponse.success("추천 작물이 등록되었습니다."));
+	}
+
+	@PostMapping("/{cropId}/sickness")
+	public ResponseEntity<ApiResponse<CropSicknessResponse>> classificateCropSickness(
+		@AuthenticationPrincipal CustomUserPrincipal principal,
+		@PathVariable Long farmId,
+		@PathVariable Long cropId,
+		@Valid @RequestBody CropSicknessRequest request) {
+		return ResponseEntity.ok(
+			ApiResponse.success("병해충 분류가 완료되었습니다.",
+				cropService.classificateCropSickness(principal.getUserId(), farmId, cropId, request))
+		);
 	}
 }

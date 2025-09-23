@@ -19,6 +19,12 @@ public class RestClientConfig {
 	@Value("${ai.api-key}")
 	private String aiApiKey;
 
+	@Value("${ai.rag-url}")
+	private String ragBaseUrl;
+
+	@Value("${ai.yolo-url}")
+	private String yoloBaseUrl;
+
 	@Bean(name = "restClientRag")
 	public RestClient restClientRag() {
 		SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
@@ -29,6 +35,21 @@ public class RestClientConfig {
 		return RestClient.builder()
 			.requestFactory(requestFactory)
 			.defaultHeader("x-api-key", aiApiKey)
+			.baseUrl(ragBaseUrl)
+			.build();
+	}
+
+	@Bean(name = "restClientYolo")
+	public RestClient restClientYolo() {
+		SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+
+		requestFactory.setConnectTimeout(Duration.ofSeconds(30));
+		requestFactory.setReadTimeout(Duration.ofSeconds(60));
+
+		return RestClient.builder()
+			.requestFactory(requestFactory)
+			.defaultHeader("x-api-key", aiApiKey)
+			.baseUrl(yoloBaseUrl)
 			.build();
 	}
 

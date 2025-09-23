@@ -47,6 +47,7 @@ minio:
 
 ai:
   rag-url: http://localhost:8080/mock-ai
+  yolo-url: http://localhost:8080/mock-ai
   api-key: test-ai-api-key
 
 weather:
