@@ -5,8 +5,11 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.example.tium.common.exception.BusinessException;
+import com.example.tium.common.util.JsonConverter;
+import com.example.tium.common.util.MinioImageUtil;
 import com.example.tium.crop.entity.Crop;
 import com.example.tium.crop.service.CropService;
 import com.example.tium.diary.dto.request.DiaryRequest;
@@ -15,27 +18,36 @@ import com.example.tium.diary.dto.response.DiaryResponse;
 import com.example.tium.diary.entity.Diary;
 import com.example.tium.diary.exception.DiaryErrorCode;
 import com.example.tium.diary.repository.DiaryRepository;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DiaryService {
 
+	private static final TypeReference<List<String>> STRING_LIST_TYPE = new TypeReference<>() {
+	};
+
 	private final DiaryRepository diaryRepository;
 	private final CropService cropService;
-	private final ImageConverter converter;
+	private final JsonConverter converter;
+	private final MinioImageUtil minioImageUtil;
 
 	@Transactional
 	public void createDiary(Long cropId, DiaryRequest request, Long userId) {
 		Crop crop = validateCropAccess(cropId, userId);
 
+		List<String> imageUrls = uploadImages(request.images());
+
 		Diary diary = Diary.builder()
 			.crop(crop)
 			.title(request.title())
 			.content(request.content())
-			.imageUrlJson(request.imageUrl() == null ? null : converter.serializeImageUrls(request.imageUrl()))
+			.imageUrlJson(imageUrls.isEmpty() ? null : converter.toJson(imageUrls))
 			.build();
 
 		diaryRepository.save(diary);
@@ -53,7 +65,7 @@ public class DiaryService {
 			.id(diary.getId())
 			.title(diary.getTitle())
 			.content(diary.getContent())
-			.imageUrl(diary.getImageUrl() == null ? null : converter.deserializeImageUrls(diary.getImageUrl()))
+			.imageUrl(diary.getImageUrl() == null ? null : converter.fromJson(diary.getImageUrl(), STRING_LIST_TYPE))
 			.cropId(cropId)
 			.cropAlias(diary.getCrop().getCropAlias())
 			.createdAt(diary.getCreatedAt())
@@ -72,7 +84,8 @@ public class DiaryService {
 				.id(diary.getId())
 				.title(diary.getTitle())
 				.content(diary.getContent())
-				.imageUrl(diary.getImageUrl() == null ? null : converter.deserializeImageUrls(diary.getImageUrl()))
+				.imageUrl(
+					diary.getImageUrl() == null ? null : converter.fromJson(diary.getImageUrl(), STRING_LIST_TYPE))
 				.cropId(cropId)
 				.cropAlias(diary.getCrop().getCropAlias())
 				.createdAt(diary.getCreatedAt())
@@ -91,10 +104,12 @@ public class DiaryService {
 
 		validateDiaryBelongsToCrop(diary, cropId);
 
-		diary.updateDiary(
-			request.title(),
-			request.content(),
-			request.imageUrl() == null ? null : converter.serializeImageUrls(request.imageUrl()));
+		deleteExistingImages(diary);
+
+		List<String> newImageUrls = uploadImages(request.images());
+
+		diary.updateDiary(request.title(), request.content(),
+			newImageUrls.isEmpty() ? null : converter.toJson(newImageUrls));
 	}
 
 	@Transactional
@@ -105,16 +120,39 @@ public class DiaryService {
 			.orElseThrow(() -> new BusinessException(DiaryErrorCode.DIARY_NOT_FOUND));
 
 		validateDiaryBelongsToCrop(diary, cropId);
+
+		deleteExistingImages(diary);
+
 		diary.softDelete();
 	}
 
-	private Crop validateCropAccess(Long cropId, Long userId) {
+	private List<String> uploadImages(List<MultipartFile> images) {
+		List<String> imageUrls = new ArrayList<>();
+		if (images == null || images.isEmpty()) {
+			return imageUrls;
+		}
 
+		for (MultipartFile image : images) {
+			imageUrls.add(minioImageUtil.uploadImage(image));
+		}
+		return imageUrls;
+	}
+
+	private void deleteExistingImages(Diary diary) {
+		if (diary.getImageUrl() == null || diary.getImageUrl().trim().isEmpty()) {
+			return;
+		}
+		List<String> existingImageUrls = converter.fromJson(diary.getImageUrl(), STRING_LIST_TYPE);
+		for (String existingImageUrl : existingImageUrls) {
+			minioImageUtil.deleteImageByUrl(existingImageUrl);
+		}
+	}
+
+	private Crop validateCropAccess(Long cropId, Long userId) {
 		Crop crop = cropService.getCropById(cropId);
 		if (!crop.getUserId().equals(userId)) {
 			throw new BusinessException(DiaryErrorCode.UNAUTHORIZED_ACCESS);
 		}
-
 		return crop;
 	}
 
