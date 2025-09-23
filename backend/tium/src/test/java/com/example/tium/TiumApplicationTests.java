@@ -8,9 +8,9 @@ import org.springframework.test.context.ActiveProfiles;
 
 import com.example.tium.config.EmbeddedRedisConfig;
 
-@SpringBootTest
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @ActiveProfiles("test")
-@Import(EmbeddedRedisConfig.class)
+@Import({EmbeddedRedisConfig.class, com.example.tium.config.TestConfig.class})
 @DisplayName("Tium 애플리케이션 전체 테스트")
 class TiumApplicationTests {
 
