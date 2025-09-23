@@ -24,9 +24,9 @@ const CropsSelect = () => {
   const handleCropClick = (cropName: string, cropRefId: number) => {
     navigate({
       pathname: `/farms/${farmId}/register-crop`,
-      search: `?${createSearchParams({ 
+      search: `?${createSearchParams({
         cropName: cropName,
-        cropRefId: cropRefId.toString()
+        cropRefId: cropRefId.toString(),
       })}`,
     });
   };
@@ -45,7 +45,6 @@ const CropsSelect = () => {
           <h3>어떤 작물을 심으시나요?</h3>
           <p>심을 작물을 선택해주세요.</p>
         </div>
-
         {/* 검색 필드 컴포넌트 */}
         <div className='my-6 w-full'>
           <SearchField

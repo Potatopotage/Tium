@@ -1,8 +1,5 @@
 package com.example.tium.crop.entity;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -45,4 +42,11 @@ public class CropRef {
 
 	@Column(name = "visit_cycle", nullable = false, columnDefinition = "TINYINT")
 	private Integer visitCycle;
+
+	@Column(name = "image_url")
+	private String imageUrl;
+
+	public void updateImageUrl(String imageUrl) {
+		this.imageUrl = imageUrl;
+	}
 }

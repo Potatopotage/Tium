@@ -22,6 +22,8 @@ public record CropRefRequest(
 	Integer difficulty,
 
 	@NotNull(message = "권장 방문 주기는 필수입니다.")
-	Integer visitCycle
+	Integer visitCycle,
+
+	String imageUrl
 ) {
 }

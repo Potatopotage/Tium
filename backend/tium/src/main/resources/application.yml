@@ -33,11 +33,25 @@ spring:
           max-idle: 8
           min-idle: 0
 
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+      enabled: true
+
+# minio 설정
+minio:
+  enabled: ${MINIO_ENABLED:true}
+  endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+  access-key: ${MINIO_ACCESS_KEY:minioadmin}
+  secret-key: ${MINIO_SECRET_KEY:minioadmin}
+  bucket-name: ${MINIO_BUCKET_NAME:images}
+
 # JWT 설정
 jwt:
   secret: ${JWT_SECRET:mySecretKeyForJwtTokenGenerationThatShouldBeAtLeast32Characters}
-  access-token-expire: 1800000  # 30분
-  refresh-token-expire: 1209600000  # 14일
+  access-token-expire: 1800000 # 30분
+  refresh-token-expire: 1209600000 # 14일
 
 # 환경별 설정
 app:
@@ -54,3 +68,46 @@ springdoc:
   api-docs:
     enabled: ${app.swagger-enabled}
     path: /api-docs
+
+ai:
+  api-key: ${AI_API_KEY}
+  rag-url: ${RAG_BASE_URL}
+
+# application.yml에 추가
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+    prometheus:
+      enabled: true
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+    tags:
+      application: ${spring.application.name}
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+
+logging:
+  file:
+    name: /app/logs/application.log
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} %5level %d{PID} --- [%15.15thread] %-40.40logger{39} : %msg%n"
+  logback:
+    rollingpolicy:
+      max-file-size: 100MB
+      max-history: 30
+      total-size-cap: 3GB
+      file-name-pattern: ./monitoring/logs/application.%d{yyyy-MM-dd}.%i.log
+  level:
+    root: INFO
+    com.your.package: DEBUG
+    software.amazon.awssdk: DEBUG

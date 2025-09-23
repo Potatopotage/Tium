@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import com.example.tium.crop.entity.CropRef;
 import com.example.tium.crop.repository.CropRefRepository;
+import com.example.tium.recommend.dto.response.CropRecommendListResponse;
 import com.example.tium.recommend.dto.response.CropRecommendResponse;
 import com.example.tium.recommend.entity.Survey;
 
@@ -48,7 +49,7 @@ public class RuleBasedCropRecommendServiceImpl implements CropRecommendService {
 	private final CropRefRepository cropRefRepository;
 
 	@Override
-	public List<CropRecommendResponse> recommendCrop(Long userId, Long farmId, Survey survey) {
+	public CropRecommendListResponse recommendCrop(Long userId, Long farmId, Survey survey) {
 		List<CropRef> cropRefList = cropRefRepository.findAll();
 		double[] scores = new double[cropRefList.size()];
 
@@ -153,9 +154,12 @@ public class RuleBasedCropRecommendServiceImpl implements CropRecommendService {
 				Math.max(0.0, scores[i] / maxScoreConstant)));
 		}
 
-		return cropRecommendResponse.stream()
-			.sorted((a, b) -> Double.compare(b.score(), a.score()))
-			.limit(5)
-			.collect(Collectors.toList());
+		return new CropRecommendListResponse(
+			survey.getId(),
+			cropRecommendResponse.stream()
+				.sorted((a, b) -> Double.compare(b.score(), a.score()))
+				.limit(5)
+				.collect(Collectors.toList())
+		);
 	}
 }

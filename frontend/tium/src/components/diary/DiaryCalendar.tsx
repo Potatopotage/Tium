@@ -15,7 +15,6 @@ interface DiaryCalendarProps {
 }
 
 const DiaryCalendar = ({ cropId }: DiaryCalendarProps) => {
-  
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [selectedDiaryId, setSelectedDiaryId] = useState<number | null>(null);

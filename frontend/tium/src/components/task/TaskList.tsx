@@ -112,7 +112,7 @@ const TaskList = ({ cropId, plantingDate }: TaskListProps) => {
           const newTaskId = addTask();
           setEditingTaskId(newTaskId);
         }}
-        className='fixed bottom-24 right-6 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#8ECC2C] p-0 leading-none text-white shadow-lg transition-colors hover:bg-[#7CBF2A] focus:outline-none focus:ring-2 focus:ring-[#8ECC2C]/40 focus:ring-offset-2 appearance-none'
+        className='fixed bottom-24 right-6 inline-flex h-14 w-14 appearance-none items-center justify-center rounded-full bg-[#8ECC2C] p-0 leading-none text-white shadow-lg transition-colors hover:bg-[#7CBF2A] focus:outline-none focus:ring-2 focus:ring-[#8ECC2C]/40 focus:ring-offset-2'
       >
         <svg
           xmlns='http://www.w3.org/2000/svg'

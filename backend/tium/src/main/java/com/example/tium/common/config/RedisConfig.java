@@ -8,6 +8,7 @@ import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSeriali
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 @Configuration
+@org.springframework.context.annotation.Profile("!test")
 public class RedisConfig {
 
 	@Bean

@@ -6,11 +6,7 @@ interface SearchFieldProps {
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
 }
 
-const SearchField = ({
-  placeholder,
-  value,
-  onChange,
-}: SearchFieldProps) => {
+const SearchField = ({ placeholder, value, onChange }: SearchFieldProps) => {
   return (
     // md:max-w-md를 추가하여 중간 화면 크기(md) 이상에서 최대 너비를 448px로 제한
     <div className='relative w-full md:max-w-md'>

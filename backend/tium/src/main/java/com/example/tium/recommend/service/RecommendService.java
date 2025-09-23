@@ -1,22 +1,36 @@
 package com.example.tium.recommend.service;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.example.tium.common.exception.BusinessException;
+import com.example.tium.common.util.HttpUtil;
+import com.example.tium.crop.entity.Crop;
 import com.example.tium.crop.exception.CropErrorCode;
 import com.example.tium.crop.repository.CropCategoryRepository;
+import com.example.tium.crop.repository.CropRepository;
+import com.example.tium.crop.service.CropService;
 import com.example.tium.farm.exception.FarmErrorCode;
 import com.example.tium.farm.repository.FarmRepository;
 import com.example.tium.recommend.dto.request.CropRecommendRequest;
-import com.example.tium.recommend.dto.response.CropRecommendResponse;
+import com.example.tium.recommend.dto.request.TaskRecommendRequest;
+import com.example.tium.recommend.dto.response.CropRecommendListResponse;
+import com.example.tium.recommend.dto.response.RagChecklistResponse;
+import com.example.tium.recommend.dto.response.TaskRecommendResponse;
 import com.example.tium.recommend.entity.Survey;
 import com.example.tium.recommend.exception.RecommendErrorCode;
 import com.example.tium.recommend.repository.SurveyRepository;
+import com.example.tium.task.entity.Task;
+import com.example.tium.task.repository.TaskRepository;
 
-import jakarta.annotation.Resource;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
@@ -26,13 +40,21 @@ public class RecommendService {
 
 	private final SurveyRepository surveyRepository;
 	private final CropCategoryRepository cropCategoryRepository;
+	private final FarmRepository farmRepository;
+	private final CropRepository cropRepository;
+	private final TaskRepository taskRepository;
 
 	@Qualifier("RuleBased")
 	private final CropRecommendService cropRecommendService;
-	private final FarmRepository farmRepository;
+	private final CropService cropService;
+
+	private final HttpUtil httpUtil;
+
+	@Value("${ai.rag-url}")
+	private String ragBaseUrl;
 
 	@Transactional
-	public List<CropRecommendResponse> recommendCrop(Long userId, Long farmId, CropRecommendRequest request) {
+	public CropRecommendListResponse recommendCrop(Long userId, Long farmId, CropRecommendRequest request) {
 		validateFarmOwnership(userId, farmId);
 
 		Survey survey = cropRecommendRequestToSurvey(request);
@@ -40,6 +62,40 @@ public class RecommendService {
 		surveyRepository.save(survey);
 
 		return cropRecommendService.recommendCrop(userId, farmId, survey);
+	}
+
+	@Transactional
+	public TaskRecommendResponse recommendTask(Long userId, Long cropId, TaskRecommendRequest request) {
+		cropService.validateCropOwnership(cropId, userId);
+
+		Crop crop = cropRepository.findById(cropId)
+			.orElseThrow(() -> new BusinessException(CropErrorCode.CROP_NOT_FOUND));
+		LocalDate startDate = crop.getPlantingDate();
+		int days = (int)ChronoUnit.DAYS.between(startDate, LocalDate.now());
+		int week = days / 7 + 1;
+
+		Map<String, Object> userData = request.userData();
+		userData.put("재배 기간", week + "주차");
+
+		RagChecklistResponse ragChecklistResponse = httpUtil.post(ragBaseUrl + "/rag/checklist",
+			Map.of("user_data", userData), RagChecklistResponse.class);
+
+		return new TaskRecommendResponse(
+			LocalDateTime.now(),
+			ragChecklistResponse.checklist()
+				.stream()
+				.map(c -> {
+					String res = "{'checked': false, 'text': '" + c.get("text") + "'}";
+					taskRepository.save(Task.builder()
+						.week(week)
+						.content(res)
+						.crop(crop)
+						.build()
+					);
+					return res;
+				})
+				.collect(Collectors.toList())
+		);
 	}
 
 	public Survey cropRecommendRequestToSurvey(CropRecommendRequest request) {

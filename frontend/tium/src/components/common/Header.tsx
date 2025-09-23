@@ -20,14 +20,13 @@ function Header({
       navigate(-1);
     }
   };
-
   return (
-    <header className='border-b border-gray-200 bg-white'>
-      <div className='relative flex h-[63px] items-center justify-center px-4'>
+    <header className='relative z-50 border-b border-gray-200 bg-white'>
+      <div className='flex items-center justify-between px-4 py-3'>
         {showBackButton && (
           <button
             onClick={handleBackClick}
-            className='absolute left-4 top-1/2 -translate-y-1/2 transform rounded-lg bg-white p-1.5 hover:bg-gray-100'
+            className='flex h-8 w-8 items-center justify-center rounded-lg bg-gray-100 bg-white hover:bg-gray-200'
             aria-label='뒤로가기'
           >
             <svg
