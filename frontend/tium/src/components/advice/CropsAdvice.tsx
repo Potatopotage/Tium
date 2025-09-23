@@ -1,62 +1,91 @@
-// 아이콘과 텍스트를 묶는 작은 컴포넌트
-const Feature = ({ icon, text }: { icon: string; text: string }) => (
-  <div className='flex items-center space-x-3'>
-    <div className='flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-lg text-white'>
-      {icon}
-    </div>
-    <span className='font-medium text-gray-700'>{text}</span>
-  </div>
-);
-
 interface CropAdviceCardProps {
-  // 클릭 핸들러가 필요하다면 여기에 추가합니다.
   onRecommendClick: () => void;
 }
 
-/**
- * 작물 추천 기능을 소개하고 실행하는 카드 컴포넌트입니다.
- * 이미지의 디자인과 유사하게 구성됩니다.
- */
 const CropAdviceCard = ({ onRecommendClick }: CropAdviceCardProps) => {
   return (
-    <div className='w-full max-w-lg space-y-5 rounded-2xl bg-green-50 p-6 shadow-sm'>
+    <div className='flex w-full max-w-lg flex-col items-center space-y-6 rounded-2xl bg-green-50 bg-gradient-to-br p-6 shadow-sm'>
       {/* 제목 부분 */}
-      <div className='flex items-center space-x-3'>
-        <div className='flex h-10 w-10 items-center justify-center rounded-full bg-green-500 text-white'>
-          {/* 잎사귀 아이콘 */}
-          <svg
-            xmlns='http://www.w3.org/2000/svg'
-            width='24'
-            height='24'
-            viewBox='0 0 24 24'
-            fill='none'
-            stroke='currentColor'
-            strokeWidth='2'
-            strokeLinecap='round'
-            strokeLinejoin='round'
-          >
-            <path d='M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.4 17 2c0 2.2-2.3 2.8-6.2 6.2C6.5 9.3 1 14.5 2 20c2.2 0 2.8-2.3 6.2-6.2C10.6 9.8 11 20 11 20Z' />
-          </svg>
-        </div>
-        <div>
-          <h2 className='text-xl font-bold text-gray-900'>작물 추천</h2>
+      <div className='flex w-full flex-col items-center space-y-2'>
+        <div className='text-center'>
+          <h2 className='text-xl font-bold text-gray-900'>
+            나에게 맞는 작물은?
+          </h2>
           <p className='text-sm text-gray-600'>
-            나에게 꼭 맞는 작물을 찾아보세요!
+            간단한 설문으로 딱 맞는 작물을 찾아보세요!
           </p>
         </div>
       </div>
 
-      {/* 특징 소개 부분 */}
-      <div className='space-y-3 pl-5'>
-        <Feature icon='🤔' text='간단한 설문으로 맞춤 추천' />
-        <Feature icon='🌱' text='초보자도 쉽게 키우는 작물' />
-        <Feature icon='🤖' text='AI가 알려주는 재배 꿀팁' />
+      <div className='w-full space-y-4'>
+        <div className='flex items-center space-x-3'>
+          <div className='flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-lg text-green-600'>
+            <svg
+              xmlns='http://www.w3.org/2000/svg'
+              className='h-5 w-5'
+              viewBox='0 0 24 24'
+              fill='none'
+              stroke='currentColor'
+              strokeWidth='2'
+              strokeLinecap='round'
+              strokeLinejoin='round'
+            >
+              <path d='M22 12h-4l-3 9L9 3l-3 9H2' />
+            </svg>
+          </div>
+          <span className='text-sm font-medium text-gray-700'>
+            최소한의 노력으로 최대의 즐거움
+          </span>
+        </div>
+        <div className='flex items-center space-x-3'>
+          <div className='flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-lg text-green-600'>
+            <svg
+              xmlns='http://www.w3.org/2000/svg'
+              className='h-5 w-5'
+              viewBox='0 0 24 24'
+              fill='none'
+              stroke='currentColor'
+              strokeWidth='2'
+              strokeLinecap='round'
+              strokeLinejoin='round'
+            >
+              <circle cx='12' cy='12' r='10' />
+              <path d='M8 12h8' />
+              <path d='M12 8v8' />
+            </svg>
+          </div>
+          <span className='text-sm font-medium text-gray-700'>
+            나에게 맞는 맞춤형 추천
+          </span>
+        </div>
+
+        <div className='flex items-center space-x-3'>
+          <div className='flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-lg text-green-600'>
+            <svg
+              xmlns='http://www.w3.org/2000/svg'
+              className='h-5 w-5'
+              viewBox='0 0 24 24'
+              fill='none'
+              stroke='currentColor'
+              strokeWidth='2'
+              strokeLinecap='round'
+              strokeLinejoin='round'
+            >
+              <path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z' />
+              <path d='M9 10h.01' />
+              <path d='M15 10h.01' />
+              <path d='M8 15s1.5 2 4 2 4-2 4-2' />
+            </svg>
+          </div>
+          <span className='text-sm font-medium text-gray-700'>
+            간단한 설문으로 바로 확인
+          </span>
+        </div>
       </div>
 
-      {/* 버튼 */}
       <button
         onClick={onRecommendClick}
-        className='w-full rounded-lg bg-green-600 py-3 font-bold text-white transition hover:bg-green-700'
+        className='w-full rounded-full bg-[#8ECC2C] py-3 font-bold text-white shadow-md transition-all duration-200 hover:bg-[#7CB342]'
       >
         나만의 작물 추천받기
       </button>

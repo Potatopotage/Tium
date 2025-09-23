@@ -64,18 +64,37 @@ const FarmHome = ({ farmId }: FarmHomeProps) => {
       {/* 작물 목록 */}
       <div>
         <div className='mb-4 flex items-center justify-between'>
-          <p className='text-xl font-bold text-gray-800'>심은 작물</p>
-          <button 
-            onClick={handleAddCropClick} 
-            className='flex h-8 w-8 items-center justify-center rounded-full bg-green-500 text-white hover:bg-green-600'
+          <p className='flex-1 pl-2 text-xl font-bold text-gray-800'>
+            심은 작물
+          </p>
+          <button
+            onClick={handleAddCropClick}
+            className='flex h-10 w-10 items-center justify-center rounded-xl bg-white text-green-500 transition-colors duration-200 hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2'
           >
-            +
+            <svg
+              xmlns='http://www.w3.org/2000/svg'
+              viewBox='0 0 24 24'
+              fill='none'
+              stroke='currentColor'
+              strokeWidth='2'
+              strokeLinecap='round'
+              strokeLinejoin='round'
+              className='h-8 w-8 shrink-0'
+            >
+              <path d='M12 5v14' />
+              <path d='M5 12h14' />
+            </svg>
           </button>
         </div>
+
+        {/* 심은 작물 제목 아래에 구분선 추가 */}
+        {/* <div className='-mt-2 mb-4 h-0.5 bg-gray-200'></div> */}
+
         {isCropsLoading && <p>작물을 불러오는 중...</p>}
         {cropsError && <p className='text-red-500'>{cropsError}</p>}
         {crops.length === 0 && <p>심은 작물이 없습니다. 추가해보세요!</p>}
-        <div className='space-y-4'>
+
+        <div className='w-full space-y-4'>
           {crops.map((crop) => (
             <CropCard
               key={crop.id}

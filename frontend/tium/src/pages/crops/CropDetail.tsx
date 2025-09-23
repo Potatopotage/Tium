@@ -11,6 +11,16 @@ import { calculateCropMetrics } from '../../utils/dateUtils';
 import { formatCropName } from '../../utils/cropUtils';
 import garlicImage from '../../assets/crops/garlic.jpg';
 
+// 진단 가능한 작물 목록
+const DIAGNOSIS_SUPPORTED_CROPS = [
+  '고추(보통재배)',
+  '오이',
+  '토마토, 방울토마토',
+  '파프리카',
+  '딸기(사계성여름재배)',
+  '포도(무가온)',
+];
+
 const CropDetail = () => {
   const [activeTab, setActiveTab] = useState<'tasks' | 'diary'>('tasks');
   const [isHarvestModalOpen, setIsHarvestModalOpen] = useState(false);
@@ -55,6 +65,10 @@ const CropDetail = () => {
       </div>
     );
 
+  const isDiagnosisSupported = DIAGNOSIS_SUPPORTED_CROPS.includes(
+    cropData.cropName
+  );
+
   // 훅에서 가져온 데이터를 바탕으로 UI에 필요한 값 계산
   const { growthDays, progress } = calculateCropMetrics(
     cropData.plantingDate,
@@ -98,30 +112,32 @@ const CropDetail = () => {
           </div>
           <div className='mt-5 flex justify-center'>
             {/* 작물 상태 보기 버튼 */}
-            <button
-              onClick={handleDiagnosisClick}
-              className='inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#8ECC2C] py-3 font-bold text-white transition hover:bg-[#7CBF2A]'
-            >
-              {/* Camera icon */}
-              <svg
-                xmlns='http://www.w3.org/2000/svg'
-                width='24'
-                height='24'
-                viewBox='0 0 24 24'
-                fill='none'
-                stroke='currentColor'
-                strokeWidth='2'
-                strokeLinecap='round'
-                strokeLinejoin='round'
-                className='h-5 w-5 shrink-0'
-                aria-hidden='true'
-                focusable='false'
+            {isDiagnosisSupported && (
+              <button
+                onClick={handleDiagnosisClick}
+                className='inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#8ECC2C] py-3 font-bold text-white transition hover:bg-[#7CBF2A]'
               >
-                <path d='M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z' />
-                <circle cx='12' cy='13' r='3' />
-              </svg>
-              <span className='pt-1.5'>작물 상태 보기</span>
-            </button>
+                {/* Camera icon */}
+                <svg
+                  xmlns='http://www.w3.org/2000/svg'
+                  width='24'
+                  height='24'
+                  viewBox='0 0 24 24'
+                  fill='none'
+                  stroke='currentColor'
+                  strokeWidth='2'
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
+                  className='h-5 w-5 shrink-0'
+                  aria-hidden='true'
+                  focusable='false'
+                >
+                  <path d='M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z' />
+                  <circle cx='12' cy='13' r='3' />
+                </svg>
+                <span className='pt-1.5'>작물 상태 보기</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

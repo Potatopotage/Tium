@@ -13,7 +13,6 @@ function Header({
 }: HeaderProps) {
   const navigate = useNavigate();
 
-  // 뒤로 가기 클릭
   const handleBackClick = () => {
     if (onBackClick) {
       onBackClick();
@@ -21,13 +20,14 @@ function Header({
       navigate(-1);
     }
   };
+
   return (
-    <header className='relative z-50 border-b border-gray-200 bg-white'>
-      <div className='flex h-[63px] items-center justify-between px-4 py-3'>
+    <header className='border-b border-gray-200 bg-white'>
+      <div className='relative flex h-[63px] items-center justify-center px-4'>
         {showBackButton && (
           <button
             onClick={handleBackClick}
-            className='flex h-8 w-8 items-center justify-center rounded-lg bg-gray-100 bg-white hover:bg-gray-200'
+            className='absolute left-4 top-1/2 -translate-y-1/2 transform rounded-lg bg-white p-1.5 hover:bg-gray-100'
             aria-label='뒤로가기'
           >
             <svg
@@ -38,19 +38,14 @@ function Header({
               strokeWidth='2'
               strokeLinecap='round'
               strokeLinejoin='round'
-              className='h-5 w-5 shrink-0 text-gray-800'
+              className='h-5 w-5 text-gray-800'
             >
               <path d='M15 18l-6-6 6-6' />
             </svg>
           </button>
         )}
 
-        <h1 className='flex-1 text-center text-lg font-medium text-gray-800'>
-          {title}
-        </h1>
-
-        {/* 뒤로가기 버튼이 있을 때 공간 맞추기 */}
-        {showBackButton && <div className='w-8' />}
+        <h1 className='text-lg font-medium text-gray-800'>{title}</h1>
       </div>
     </header>
   );

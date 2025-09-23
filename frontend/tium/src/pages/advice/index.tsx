@@ -17,7 +17,7 @@ const IndexPage = () => {
 
   // 작물 추천 카드 클릭 핸들러
   const handleRecommendClick = () => {
-    navigate('/crop-survey');
+    navigate('/crops-survey');
   };
 
   return (

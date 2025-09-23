@@ -15,8 +15,8 @@ const CropSurveyResultPage = () => {
 
   const handlePlantClick = (crop: RecommendedCrop) => {
     if (!selectedFarmId) {
-      alert('농장을 먼저 선택해주세요.'); // 혹은 토스트 메시지
-      navigate('/'); // 홈으로 보내기
+      alert('농장을 먼저 선택해주세요.');
+      navigate('/');
       return;
     }
 
@@ -25,6 +25,7 @@ const CropSurveyResultPage = () => {
       pathname: `/farms/${selectedFarmId}/register-crop`,
       search: `?${createSearchParams({
         cropName: formatCropName(crop.nickname),
+        cropRefId: String(crop.cropRefId),
       })}`,
     });
   };
@@ -32,11 +33,23 @@ const CropSurveyResultPage = () => {
   if (!results || results.length === 0) {
     return (
       <CenterLayout>
-        <div className='p-4 text-center'>
-          <p>추천 작물 정보가 없습니다.</p>
+        <div className='flex h-full flex-col items-center justify-center p-6 text-center'>
+          <div className='mb-6 text-6xl'>🌱</div>
+
+          {/* 시선을 끄는 제목 */}
+          <h1 className='text-2xl font-bold text-gray-800'>
+            아쉽지만, 추천 작물이 없어요.
+          </h1>
+
+          {/* 부가 설명으로 사용자에게 다음 행동 유도 */}
+          <p className='mt-2 text-gray-500'>
+            설문 내용을 다시 확인하고 새로운 작물을 찾아볼까요?
+          </p>
+
+          {/* 설문 다시하기 버튼 */}
           <button
             onClick={() => navigate('/crops-survey')}
-            className='mt-4 rounded bg-green-500 px-4 py-2 text-white'
+            className='bg-our-green mt-8 rounded-full px-6 py-3 text-white transition-colors duration-200 hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2'
           >
             설문 다시하기
           </button>
@@ -47,45 +60,62 @@ const CropSurveyResultPage = () => {
 
   return (
     <CenterLayout>
-      <div className='py-6'>
+      <div className='py-8'>
         <div className='text-center'>
-          <h1 className='text-balance text-2xl font-bold'>
-            당신을 위한 작물입니다!
+          <h1 className='text-balance text-2xl font-bold text-gray-800'>
+            🌱 당신만을 위한 추천 작물
           </h1>
-          <p className='mt-2 text-balance text-gray-500'>
-            설문 내용을 바탕으로 가장 잘 맞는 작물을 골라보았어요.
+          <p className='text-md mt-3 text-balance text-gray-500'>
+            설문 결과를 바탕으로 최고의 궁합을 자랑하는 작물들을 골라봤어요.
           </p>
         </div>
 
-        <div className='mt-8 space-y-3'>
+        <div className='mt-10 space-y-4'>
           {results.map((crop, index) => (
             <div
               key={crop.cropRefId}
-              className='flex items-center space-x-4 rounded-xl bg-white p-4 shadow-md'
+              className='flex transform items-center justify-between space-x-4 rounded-2xl bg-slate-100 p-6 shadow-sm transition-transform duration-300 hover:scale-[1.01] hover:shadow-lg'
             >
-              {/* 순위 */}
-              <div className='text-2xl font-bold text-green-500'>
-                {index + 1}
+              {/* 순위와 작물 정보 컨테이너 */}
+              <div className='flex items-center space-x-6'>
+                {/* 순위 */}
+                <div className='flex h-10 w-10 items-center justify-center rounded-full bg-white text-xl font-bold text-gray-600 shadow-sm'>
+                  {index + 1}
+                </div>
+
+                {/* 작물 정보 */}
+                <div className='flex-grow'>
+                  <p className='mt-1 text-xl font-bold text-gray-800'>
+                    {formatCropName(crop.nickname)}
+                  </p>
+                  <p className='text-sm font-medium text-gray-500'>
+                    나와의 궁합{' '}
+                    <span className='font-semibold text-green-600'>
+                      {Math.round(crop.score * 100)}점
+                    </span>
+                  </p>
+                </div>
               </div>
-              {/* 임시 이미지 */}
-              <div className='flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-2xl'>
-                🌱
-              </div>
-              {/* 작물 정보 */}
-              <div className='flex-grow'>
-                <p className='text-lg font-bold'>
-                  {formatCropName(crop.nickname)}
-                </p>
-                <p className='text-sm text-gray-500'>
-                  나와의 궁합 {Math.round(crop.score * 100)}점
-                </p>
-              </div>
+
               {/* 작물 심기 버튼 */}
               <button
                 onClick={() => handlePlantClick(crop)}
-                className='rounded-lg bg-green-100 px-3 py-2 font-semibold text-green-700 hover:bg-green-200'
+                className='bg-our-green flex items-center space-x-2 rounded-full px-5 py-2 font-semibold text-white transition-colors duration-200 hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2'
               >
-                심으러 가기
+                <svg
+                  xmlns='http://www.w3.org/2000/svg'
+                  viewBox='0 0 24 24'
+                  fill='none'
+                  stroke='currentColor'
+                  strokeWidth='2'
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
+                  className='h-4 w-4 shrink-0'
+                >
+                  <path d='M12 5v14' />
+                  <path d='M5 12h14' />
+                </svg>
+                <span className='mt-1'>심기</span>
               </button>
             </div>
           ))}

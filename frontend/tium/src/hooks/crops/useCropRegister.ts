@@ -50,7 +50,7 @@ export const useCropRegisterFrom = ({ farmId }: UseCropRegisterFromProps) => {
       const requestData: RegisterCropRequest = {
         plantingDate: cropDetails.plantingDate,
         harvestDate: cropDetails.endDate,
-        cropStatus: 'PROGRESS', // 기본값으로 설정
+        cropStatus: 'PROGRESS',
         cropAlias: cropDetails.nickname,
         cropRefId: cropRefId,
       };

@@ -2,7 +2,8 @@
 # Edit at https://www.toptal.com/developers/gitignore?templates=react,reactnative,eclipse,visualstudiocode,windows,linux,macos,dotenv,intellij
 
 ### dotenv ###
-.env
+.env*
+
 
 ### Eclipse ###
 .metadata

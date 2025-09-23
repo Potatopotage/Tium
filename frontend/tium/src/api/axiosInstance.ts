@@ -3,8 +3,8 @@ import { useAuthStore } from '../store/useAuthStore';
 
 // axios 인스턴스 생성 (baseURL 자동 추가)
 const apiClient = axios.create({
-  baseURL: '/api', // 모든 요청 앞에 '/api' 자동 추가
-  withCredentials: true, // HttpOnly 쿠키 전송
+  baseURL: import.meta.env.VITE_API_BASE,
+  withCredentials: true,
 });
 
 // 토큰 재발급 함수

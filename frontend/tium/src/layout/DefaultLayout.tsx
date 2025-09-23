@@ -19,6 +19,8 @@ function DefaultLayout({ children, centered = false }: DefaultLayoutProps) {
     switch (pathname) {
       case '/login':
         return '로그인';
+      case '/crop-survey/results':
+        return '작물 추천 결과';
       default:
         return '페이지';
     }
