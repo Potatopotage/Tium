@@ -5,7 +5,7 @@ import type {
   CropDetailData,
   CropRefItem,
 } from '../types/crops';
-import type { SurveyAnswers, RecommendedCrop } from '../types/survey';
+import type { SurveyAnswers, SurveyResultContent } from '../types/survey';
 
 // 작물 등록 API 함수
 export const registerCrop = async (
@@ -44,8 +44,8 @@ export const getCropDetail = async (
 export const recommendCrop = async (
   farmId: number,
   data: SurveyAnswers
-): Promise<ApiResponse<RecommendedCrop[]>> => {
-  const response = await apiClient.post<ApiResponse<RecommendedCrop[]>>(
+): Promise<ApiResponse<SurveyResultContent>> => {
+  const response = await apiClient.post<ApiResponse<SurveyResultContent>>(
     `/farms/${farmId}/crop-recom`,
     data
   );
@@ -55,7 +55,7 @@ export const recommendCrop = async (
 // 작물 참조 목록 조회 API 함수
 export const getCropRefs = async (): Promise<ApiResponse<CropRefItem[]>> => {
   const response =
-    await apiClient.get<ApiResponse<CropRefItem[]>>('/api/crop-refs');
+    await apiClient.get<ApiResponse<CropRefItem[]>>('/crop-refs');
   return response.data;
 };
 

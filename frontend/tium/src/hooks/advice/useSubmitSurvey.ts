@@ -24,7 +24,7 @@ export const useSubmitSurvey = () => {
 
       if (response.success) {
         navigate('/crop-survey/results', {
-          state: { results: response.content },
+          state: { results: response.content.cropRecommends },
         });
       } else {
         showError(response.message || '추천에 실패했습니다.');
