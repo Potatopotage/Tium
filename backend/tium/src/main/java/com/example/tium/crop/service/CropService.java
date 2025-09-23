@@ -1,16 +1,23 @@
 package com.example.tium.crop.service;
 
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
-import java.util.stream.Collectors;
 
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.RestClient;
 
 import com.example.tium.common.exception.BusinessException;
 import com.example.tium.crop.dto.request.CropRequest;
+import com.example.tium.crop.dto.request.CropSicknessRequest;
 import com.example.tium.crop.dto.request.CropUpdateRequest;
 import com.example.tium.crop.dto.response.CropResponse;
+import com.example.tium.crop.dto.response.CropSicknessResponse;
 import com.example.tium.crop.entity.Crop;
 import com.example.tium.crop.entity.CropRef;
 import com.example.tium.crop.exception.CropErrorCode;
@@ -37,6 +44,8 @@ public class CropService {
 	private final SurveyRepository surveyRepository;
 
 	private final CropCategoryService cropCategoryService;
+
+	private final RestClient restClientYolo;
 
 	@Transactional
 	public void createCrop(Long userId, Long farmId, CropRequest request) {
@@ -191,6 +200,21 @@ public class CropService {
 		survey.updateCropRef(cropRef);
 	}
 
+	public CropSicknessResponse classificateCropSickness(Long userId, Long farmId, Long cropId,
+		CropSicknessRequest request) {
+		validateCropOwnership(cropId, userId);
+
+		MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+		body.add("file", convertBase64ToMultipartFile(request.image()));
+
+		return restClientYolo.post()
+			.uri("/detect")
+			.contentType(MediaType.MULTIPART_FORM_DATA)
+			.body(body)
+			.retrieve()
+			.body(CropSicknessResponse.class);
+	}
+
 	private void validateCropOwnership(Crop crop, Long userId) {
 		if (!crop.getUserId().equals(userId)) {
 			throw new BusinessException(CropErrorCode.CROP_ACCESS_DENIED);
@@ -202,5 +226,25 @@ public class CropService {
 		if (!validStatuses.contains(status)) {
 			throw new BusinessException(CropErrorCode.INVALID_CROP_STATUS);
 		}
+	}
+
+	public ByteArrayResource convertBase64ToMultipartFile(String base64Image) {
+		// 1. Base64 string 파싱
+		String[] parts = base64Image.split(",");
+		if (parts.length != 2) {
+			throw new BusinessException(CropErrorCode.INVALID_CROP_IMAGE_TYPE);
+		}
+
+		// 2. Base64 디코딩
+		String base64Data = parts[1];
+		byte[] imageBytes = Base64.getDecoder().decode(base64Data);
+
+		// 3. ByteArrayResource로 변환
+		return new ByteArrayResource(imageBytes) {
+			@Override
+			public String getFilename() {
+				return "crop-image.jpg";
+			}
+		};
 	}
 }

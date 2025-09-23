@@ -11,8 +11,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import com.example.tium.common.response.ApiResponse;
 import com.example.tium.common.security.CustomUserPrincipal;
 import com.example.tium.crop.dto.request.CropRequest;
+import com.example.tium.crop.dto.request.CropSicknessRequest;
 import com.example.tium.crop.dto.request.CropUpdateRequest;
 import com.example.tium.crop.dto.response.CropResponse;
+import com.example.tium.crop.dto.response.CropSicknessResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -79,4 +81,11 @@ public interface CropApi {
 		@Parameter(description = "농장 ID") @PathVariable Long farmId,
 		@Parameter(description = "설문 ID") @PathVariable Long surveyId,
 		@Parameter(description = "작물 등록 정보") @RequestBody CropRequest request);
+
+	@Operation(summary = "병해충 분류", description = "작물의 병해충 분류를 수행합니다.")
+	ResponseEntity<ApiResponse<CropSicknessResponse>> classificateCropSickness(
+		@Parameter(hidden = true) @AuthenticationPrincipal CustomUserPrincipal principal,
+		@Parameter(description = "농장 ID") @PathVariable Long farmId,
+		@Parameter(description = "작물 ID") @PathVariable Long cropId,
+		@Parameter(description = "이미지 정보") @RequestBody CropSicknessRequest request);
 }
