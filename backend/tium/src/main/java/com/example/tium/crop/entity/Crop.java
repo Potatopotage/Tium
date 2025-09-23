@@ -48,6 +48,9 @@ public class Crop {
 	@Column(name = "crop_alias", length = 50)
 	private String cropAlias;
 
+	@Column(name = "last_task_recommend_time")
+	private LocalDateTime lastTaskRecommendTime;
+
 	// 중복 ID 필드들 제거하고 연관관계만 유지
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "farm_id", nullable = false)
@@ -122,5 +125,9 @@ public class Crop {
 
 	public boolean isDeleted() {
 		return deletedAt != null;
+	}
+
+	public void updateLastRecommendTime() {
+		this.lastTaskRecommendTime = LocalDateTime.now();
 	}
 }

@@ -33,23 +33,23 @@ import com.example.tium.task.repository.TaskRepository;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class RecommendService {
 
+	private static final int RECOMMEND_COOLDOWN_HOURS = 1;
 	private final SurveyRepository surveyRepository;
 	private final CropCategoryRepository cropCategoryRepository;
 	private final FarmRepository farmRepository;
 	private final CropRepository cropRepository;
 	private final TaskRepository taskRepository;
-
 	@Qualifier("RuleBased")
 	private final CropRecommendService cropRecommendService;
 	private final CropService cropService;
-
 	private final HttpUtil httpUtil;
-
 	@Value("${ai.rag-url}")
 	private String ragBaseUrl;
 
@@ -70,6 +70,12 @@ public class RecommendService {
 
 		Crop crop = cropRepository.findById(cropId)
 			.orElseThrow(() -> new BusinessException(CropErrorCode.CROP_NOT_FOUND));
+
+		if (!isRecommendRequestAllowed(crop)) {
+			log.info("Recommendation request rejected for crop: {}. userId: {}", crop.getId(), userId);
+			throw new BusinessException(RecommendErrorCode.TOO_FREQUENT_REQUEST);
+		}
+
 		LocalDate startDate = crop.getPlantingDate();
 		int days = (int)ChronoUnit.DAYS.between(startDate, LocalDate.now());
 		int week = days / 7 + 1;
@@ -79,8 +85,7 @@ public class RecommendService {
 
 		RagChecklistResponse ragChecklistResponse = httpUtil.post(ragBaseUrl + "/rag/checklist",
 			Map.of("user_data", userData), RagChecklistResponse.class);
-
-		return new TaskRecommendResponse(
+		TaskRecommendResponse taskRecommendResponse = new TaskRecommendResponse(
 			LocalDateTime.now(),
 			ragChecklistResponse.checklist()
 				.stream()
@@ -96,6 +101,22 @@ public class RecommendService {
 				})
 				.collect(Collectors.toList())
 		);
+
+		crop.updateLastRecommendTime();
+		return taskRecommendResponse;
+	}
+
+	public boolean isRecommendRequestAllowed(Crop crop) {
+		LocalDateTime lastRecommendDate = crop.getLastTaskRecommendTime();
+
+		if (lastRecommendDate == null) {
+			return true;
+		}
+
+		LocalDateTime cooldownEndTime = lastRecommendDate.plusHours(RECOMMEND_COOLDOWN_HOURS);
+		LocalDateTime now = LocalDateTime.now();
+
+		return now.isAfter(cooldownEndTime);
 	}
 
 	public Survey cropRecommendRequestToSurvey(CropRecommendRequest request) {
