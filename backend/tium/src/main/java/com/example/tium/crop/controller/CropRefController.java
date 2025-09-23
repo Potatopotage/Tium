@@ -18,7 +18,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/crop-refs")
+@RequestMapping("/crop-refs")
 @RequiredArgsConstructor
 public class CropRefController implements CropRefApi {
 

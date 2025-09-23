@@ -6,9 +6,11 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.tium.common.exception.BusinessException;
 import com.example.tium.crop.dto.request.CropRefRequest;
 import com.example.tium.crop.dto.response.CropRefResponse;
 import com.example.tium.crop.entity.CropRef;
+import com.example.tium.crop.exception.CropErrorCode;
 import com.example.tium.crop.repository.CropRefRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -42,5 +44,13 @@ public class CropRefService {
 			.build();
 
 		cropRefRepository.save(cropRef);
+	}
+
+	@Transactional
+	public void updateCropRefImage(Long cropRefId, String imageUrl) {
+		CropRef cropRef = cropRefRepository.findById(cropRefId)
+			.orElseThrow(() -> new BusinessException(CropErrorCode.CROP_NOT_FOUND));
+
+		cropRef.updateImageUrl(imageUrl);
 	}
 }

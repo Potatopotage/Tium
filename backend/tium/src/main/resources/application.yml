@@ -33,6 +33,20 @@ spring:
           max-idle: 8
           min-idle: 0
 
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+      enabled: true
+
+# minio 설정
+minio:
+  enabled: ${MINIO_ENABLED:true}
+  endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+  access-key: ${MINIO_ACCESS_KEY:minioadmin}
+  secret-key: ${MINIO_SECRET_KEY:minioadmin}
+  bucket-name: ${MINIO_BUCKET_NAME:images}
+
 # JWT 설정
 jwt:
   secret: ${JWT_SECRET:mySecretKeyForJwtTokenGenerationThatShouldBeAtLeast32Characters}
@@ -96,3 +110,4 @@ logging:
   level:
     root: INFO
     com.your.package: DEBUG
+    software.amazon.awssdk: DEBUG

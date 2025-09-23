@@ -2,6 +2,8 @@ package com.example.tium.diary.dto.request;
 
 import java.util.List;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -16,6 +18,6 @@ public record DiaryRequest(
 	String content,
 
 	@Size(max = 10, message = "사진은 최대 10장만 업로드 할 수 있습니다.")
-	List<String> imageUrl
+	List<MultipartFile> images
 ) {
 }
