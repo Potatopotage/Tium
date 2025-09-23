@@ -1,15 +1,18 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import FarmUpdateModal from './FarmUpdateModal';
 import FarmDeleteModal from './FarmDeleteModal';
 
 interface FarmCardProps {
+  readonly id: number;
   readonly nickname: string;
   readonly address: string;
   readonly isMain: boolean;
 }
 
 function FarmCard({
+  id,
   nickname = '농장 이름',
   isMain = false,
   address = '주소',
@@ -17,6 +20,7 @@ function FarmCard({
   // 모달 상태 관리
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const navigate = useNavigate();
 
   // 업데이트 모달 열기
   const handleEditClick = () => {
@@ -43,9 +47,19 @@ function FarmCard({
     // 실제 삭제 API 호출 로직 구현 예정
   };
 
+  const handleSelectFarm = () => {
+    // 해당 농장 ID 쿼리 Url 생성 후 이동
+    navigate(`/?farmId=${id}`);
+  };
+
   return (
     <>
-      <div className='flex items-center justify-between rounded-lg border border-gray-300 bg-white p-4'>
+      <div
+        className='flex items-center justify-between rounded-lg border border-gray-300 bg-white p-4'
+        onClick={handleSelectFarm}
+        role='button'
+        tabIndex={0}
+      >
         <div className='flex-1'>
           <div className='mb-1 flex items-center gap-2'>
             <h3 className='text-lg font-bold text-gray-800'>{nickname}</h3>
@@ -62,7 +76,10 @@ function FarmCard({
           {/* 편집 아이콘 */}
           <button
             className='bg-white p-2 text-gray-500 hover:text-gray-700'
-            onClick={handleEditClick}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleEditClick();
+            }}
           >
             <svg
               xmlns='http://www.w3.org/2000/svg'
@@ -85,7 +102,10 @@ function FarmCard({
           {/* 삭제 아이콘 */}
           <button
             className='bg-white p-2 text-gray-500 hover:text-gray-700'
-            onClick={handleDeleteClick}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDeleteClick();
+            }}
           >
             <svg
               xmlns='http://www.w3.org/2000/svg'

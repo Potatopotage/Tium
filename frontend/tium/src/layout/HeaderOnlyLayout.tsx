@@ -12,21 +12,24 @@ function HeaderOnlyLayout({
   centered = false,
 }: HeaderOnlyLayoutProps) {
   const location = useLocation();
-
-  // -- 동적 경로 처리 --
-  // useMatch: '/farms/123/...'와 같이 URL에 변수(:farmId)가 포함된 경로의 제목을 설정할 때 사용
-  // 현재 URL이 주어진 경로 패턴과 일치하면 match 객체, 아니면 null 반환
   const selectCropsMatch = useMatch('/farms/:farmId/select-crops');
   const registerCropMatch = useMatch('/farms/:farmId/register-crop');
+  const diagnosisMatch = useMatch('/farms/:farmId/crops/:cropId/diagnosis');
+  const diagnosisResultMatch = useMatch(
+    '/farms/:farmId/crops/:cropId/diagnosis/result'
+  );
 
   const getPageTitle = (pathname: string) => {
     if (selectCropsMatch || registerCropMatch) {
       return '작물 등록';
     }
+    if (diagnosisMatch) {
+      return '작물 상태 촬영';
+    }
+    if (diagnosisResultMatch) {
+      return '작물 상태 진단 결과';
+    }
 
-    // -- 정적 경로 처리 --
-    // switch: '/login'과 같이 URL이 고정된 경로의 제목을 설정할 때 사용
-    // pathname과 case가 정확히 일치해야 함
     switch (pathname) {
       case '/login':
         return '로그인';
@@ -36,30 +39,35 @@ function HeaderOnlyLayout({
         return '회원가입';
       case '/farmlist':
         return '내 농장';
-      case '/farmregister':
+      case '/register-farm':
         return '농장 등록';
       default:
         return '페이지';
     }
   };
 
-  // Header 고정 높이 (Tailwind h-16 = 64px)
-  const BAR_H = 64;
+  // 로그인, 회원가입 페이지에서는 뒤로가기 버튼 숨기기
+  const shouldShowBackButton =
+    location.pathname !== '/login' && location.pathname !== '/signup';
 
   return (
-    <div className='h-[100dvh] bg-white'>
-      {/* 상단 고정 헤더 */}
-      <div className='fixed left-0 right-0 top-0 z-50 h-16 bg-white'>
-        <Header title={getPageTitle(location.pathname)} showBackButton={true} />
-      </div>
+    // 1. 최상위 div를 flex 컨테이너로 변경
+    <div className='flex h-[100dvh] flex-col bg-white'>
+      {/* Header: 높이만 지정 */}
+      <header className='h-16'>
+        <Header
+          title={getPageTitle(location.pathname)}
+          showBackButton={shouldShowBackButton}
+        />
+      </header>
 
-      {/* 스크롤 되는 메인 영역 */}
+      {/* 2. Main: 남은 공간을 모두 차지하고(flex-1) 스스로 스크롤 */}
       <main
-        // centered 설정한 경우 중앙정렬
-        className={`flex min-h-full ${centered ? 'items-center justify-center' : 'items-start'}`}
-        style={{ paddingTop: BAR_H }}
+        className={`flex-1 overflow-y-auto ${
+          centered ? 'flex items-center justify-center' : ''
+        }`}
       >
-        {children}
+        <div className='h-full w-full'>{children}</div>
       </main>
     </div>
   );

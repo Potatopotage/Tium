@@ -19,7 +19,6 @@ const TaskCard = ({ title, description, onAddClick }: TaskCardProps) => {
       </div>
       <button
         onClick={onAddClick}
-        // 버튼에 self-center 추가
         className='ml-4 flex h-10 w-10 transform items-center justify-center self-center rounded-full bg-blue-500 text-white shadow-lg transition-all duration-200 ease-in-out hover:scale-110 hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 active:scale-105 active:bg-blue-700 active:shadow-inner'
         aria-label='할 일 추가'
       >

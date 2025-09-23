@@ -1,0 +1,22 @@
+{
+  "name": "틔움 - 내 손안의 작은 밭",
+  "short_name": "틔움",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#8ECC2C",
+  "description": "스마트한 추천과 작물 관리를 받아보세요.",
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
