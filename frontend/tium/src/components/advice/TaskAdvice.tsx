@@ -24,7 +24,7 @@ const TaskAdvice = ({ onAddClick }: TaskAdviceProps) => {
   } = useTaskAdvice();
 
   return (
-    <div className='mx-auto w-full max-w-lg items-center space-y-3 rounded-2xl bg-gradient-to-br from-blue-50 to-blue-100 px-4 py-6 text-center shadow-sm'>
+    <div className='mx-auto w-full max-w-lg items-center space-y-3 rounded-2xl bg-gradient-to-br from-blue-50 to-blue-100 px-4 py-6 shadow-sm'>
       {/* --- 제목 --- */}
       <div className='flex w-full flex-col items-center space-y-2'>
         <div className='text-center'>

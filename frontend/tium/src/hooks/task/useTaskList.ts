@@ -37,7 +37,7 @@ export const useTaskList = (
 
           const transformedTasks = taskGroup.content.map((item, index) => ({
             id: `${taskGroup.id}-${index}`,
-            text: item.text || `할 일 ${taskGroup.id}-${index + 1}`,
+            text: item.task || `할 일 ${taskGroup.id}-${index + 1}`,
             checked: item.checked,
           }));
           setTasks(transformedTasks);
@@ -66,10 +66,15 @@ export const useTaskList = (
 
       const requestData: TaskRequest = {
         week: getWeekSincePlanted(plantingDate, date),
-        contents: newTasks.map((task) => ({
-          checked: task.checked,
-          text: task.text,
-        })),
+        contents: newTasks.map((task) => {
+          const textValue =
+            task.text && task.text.trim().length > 0 ? task.text : '-';
+          return {
+            checked: task.checked,
+            task: textValue,
+            comment: textValue,
+          };
+        }),
       };
 
       try {
@@ -151,7 +156,11 @@ export const useTaskListManager = () => {
       const date = new Date();
 
       try {
-        let existingContents: { checked: boolean; text: string }[] = [];
+        let existingContents: {
+          checked: boolean;
+          task: string;
+          comment: string;
+        }[] = [];
 
         try {
           const response = await getTaskList(cropId, date, plantingDate);
@@ -167,7 +176,11 @@ export const useTaskListManager = () => {
         }
 
         // 새로운 할 일 추가
-        const newContent = { checked: false, text: newTaskText };
+        const newContent = {
+          checked: false,
+          task: newTaskText,
+          comment: newTaskText,
+        };
         const updatedContents = [...existingContents, newContent];
 
         const requestData: TaskRequest = {
