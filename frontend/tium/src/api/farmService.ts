@@ -6,6 +6,7 @@ import type {
 } from '../types/farm';
 import type { ApiResponse } from '../types/api';
 import apiClient from './axiosInstance';
+import type { WeatherData } from '../types/farm';
 
 // 농장 생성
 export const createFarmAPI = async (
@@ -62,6 +63,18 @@ export const deleteFarmAPI = async (
 ): Promise<ApiResponse<null>> => {
   const response = await apiClient.delete<ApiResponse<null>>(
     `/farms/${farmId}`
+  );
+  return response.data;
+};
+
+// 날씨 예보 조회
+export const fetchWeatherForecast = async (
+  latitude: number,
+  longitude: number
+): Promise<ApiResponse<WeatherData>> => {
+  const response = await apiClient.get<ApiResponse<WeatherData>>(
+    '/weather/forecast',
+    { params: { latitude, longitude } }
   );
   return response.data;
 };
