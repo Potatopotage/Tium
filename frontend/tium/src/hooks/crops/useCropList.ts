@@ -1,13 +1,41 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { getCropList } from '../../api/cropsService';
-import type { UICropCardData } from '../../types/crops';
-import type { CropDetailData } from '../../types/crops';
+import type { UICropCardData, CropDetailData } from '../../types/crops';
 import { calculateCropMetrics } from '../../utils/dateUtils';
+import { useCropRefStore } from '../../store/useCropRefStore';
 
 export const useCropList = (farmId: number | null) => {
   const [crops, setCrops] = useState<UICropCardData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // 작물 참조 이미지 매핑
+  const {
+    cropRefs,
+    isLoaded: isRefLoaded,
+    isLoading: isRefLoading,
+    loadCropRefs,
+  } = useCropRefStore();
+
+  useEffect(() => {
+    if (!isRefLoaded && !isRefLoading) {
+      void loadCropRefs();
+    }
+  }, [isRefLoaded, isRefLoading, loadCropRefs]);
+
+  const refIdToImageUrl = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const ref of cropRefs) {
+      if (
+        ref &&
+        typeof ref.id === 'number' &&
+        typeof (ref as any).imageUrl === 'string'
+      ) {
+        map.set(ref.id, (ref as any).imageUrl as string);
+      }
+    }
+    return map;
+  }, [cropRefs]);
 
   useEffect(() => {
     // farmId가 없으면 API를 호출하지 않음
@@ -35,12 +63,13 @@ export const useCropList = (farmId: number | null) => {
                 apiCrop.plantingDate,
                 apiCrop.harvestDate
               );
+              const matchedImage = refIdToImageUrl.get(apiCrop.cropRefId);
               return {
                 id: apiCrop.id,
                 name: apiCrop.cropAlias,
                 cropName: apiCrop.cropName,
-                // 나중에 작물 이미지로 바꾸기!!!
-                imageSrc: `https://i.ibb.co/L5g11Sg/potato-icon.png`,
+                imageSrc:
+                  matchedImage || `https://i.ibb.co/L5g11Sg/potato-icon.png`,
                 plantedDate: apiCrop.plantingDate,
                 progress: progress,
               };

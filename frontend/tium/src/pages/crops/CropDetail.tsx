@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import CenterLayout from '../../layout/CenterLayout';
 import TaskList from '../../components/task/TaskList';
@@ -10,6 +10,7 @@ import { getParticleIga } from '../../utils/koreanUtils';
 import { calculateCropMetrics } from '../../utils/dateUtils';
 import { formatCropName } from '../../utils/cropUtils';
 import garlicImage from '../../assets/crops/garlic.jpg';
+import { useCropRefStore } from '../../store/useCropRefStore';
 
 // 진단 가능한 작물 목록
 const DIAGNOSIS_SUPPORTED_CROPS = [
@@ -27,9 +28,25 @@ const CropDetail = () => {
   const { farmId, cropId } = useParams();
   const { cropData, isLoading, error } = useCropDetail(farmId, cropId);
   const { harvestCrop } = useCropHarvest();
+  const { cropRefs, isLoaded: isRefLoaded, isLoading: isRefLoading, loadCropRefs } = useCropRefStore();
 
-  type CropWithOptionalImage = typeof cropData & { imageUrl?: string };
-  const imageUrl = (cropData as CropWithOptionalImage)?.imageUrl || garlicImage;
+  useEffect(() => {
+    if (!isRefLoaded && !isRefLoading) {
+      void loadCropRefs();
+    }
+  }, [isRefLoaded, isRefLoading, loadCropRefs]);
+
+  const refIdToImageUrl = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const ref of cropRefs) {
+      if (ref && typeof ref.id === 'number' && typeof (ref as any).imageUrl === 'string') {
+        map.set(ref.id, (ref as any).imageUrl as string);
+      }
+    }
+    return map;
+  }, [cropRefs]);
+
+  const imageUrl = cropData ? refIdToImageUrl.get(cropData.cropRefId) || garlicImage : garlicImage;
 
   // 작물 상태 진단 버튼 클릭 핸들러
   const handleDiagnosisClick = () => {
