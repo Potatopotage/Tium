@@ -120,10 +120,10 @@ public class LoggingAspect {
 			.filter(stackTraceElement -> stackTraceElement.getClassName().startsWith(APPLICATION_PACKAGE))
 			.limit(MAX_STACKTRACE_LINES)
 			.map(stackTraceElement -> "at"
-									  + stackTraceElement.getClassName() + "."
-									  + stackTraceElement.getMethodName() + "("
-									  + stackTraceElement.getFileName() + ":"
-									  + stackTraceElement.getLineNumber() + ")")
+				+ stackTraceElement.getClassName() + "."
+				+ stackTraceElement.getMethodName() + "("
+				+ stackTraceElement.getFileName() + ":"
+				+ stackTraceElement.getLineNumber() + ")")
 			.collect(Collectors.joining("\n"));
 	}
 
