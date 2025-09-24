@@ -78,9 +78,9 @@ const TaskItem = ({
       ) : (
         <span
           onClick={() => onTextClick(task.id)}
-          className={`flex-grow cursor-pointer ${task.checked ? 'text-gray-400 line-through' : 'text-gray-800'}`}
+          className={`mt-1 flex-grow cursor-pointer ${task.checked ? 'text-gray-400 line-through' : 'text-gray-800'}`}
         >
-          {task.text || '클릭하여 할 일 입력'}
+          {task.text || '할 일 입력'}
         </span>
       )}
 

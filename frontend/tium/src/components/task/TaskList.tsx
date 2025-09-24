@@ -59,16 +59,16 @@ const TaskList = ({ cropId, plantingDate }: TaskListProps) => {
           <button
             onClick={handlePrevWeek}
             disabled={isPrevDisabled}
-            className='bg-white text-xl font-bold text-green-500 disabled:cursor-not-allowed disabled:text-gray-300'
+            className='bg-white text-2xl font-bold text-green-500 disabled:cursor-not-allowed disabled:text-gray-300'
           >
             &lt;
           </button>
-          <span className='font-semibold text-gray-700'>
+          <span className='mt-1 font-semibold text-gray-700'>
             {getWeekOfMonthString(plantingDate, currentDate)}
           </span>
           <button
             onClick={handleNextWeek}
-            className='bg-white text-xl font-bold text-green-500'
+            className='bg-white text-2xl font-bold text-green-500'
           >
             &gt;
           </button>
@@ -78,9 +78,7 @@ const TaskList = ({ cropId, plantingDate }: TaskListProps) => {
         <div className='space-y-2'>
           {isTasksLoading ? (
             // 로딩 중일 때 스켈레톤 UI 표시
-            <>
-              <TaskItemSkeleton />
-            </>
+            <>{/* <TaskItemSkeleton /> */}</>
           ) : tasksError ? (
             // 에러 발생 시
             <div className='text-center text-red-500'>{tasksError}</div>
@@ -99,8 +97,33 @@ const TaskList = ({ cropId, plantingDate }: TaskListProps) => {
             ))
           ) : (
             // 데이터가 없을 때
-            <div className='flex h-48 items-center justify-center text-center text-gray-500'>
-              등록된 할 일이 없습니다.
+            <div className='flex flex-col items-center justify-center rounded-lg bg-white p-8 text-center'>
+              <div className='flex h-16 w-16 items-center justify-center rounded-full bg-yellow-100 text-yellow-400'>
+                <svg
+                  className='h-8 w-8'
+                  xmlns='http://www.w3.org/2000/svg'
+                  width='24'
+                  height='24'
+                  viewBox='0 0 24 24'
+                  fill='none'
+                  stroke='currentColor'
+                  strokeWidth='2'
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
+                >
+                  <path d='M15.09 16.05a1 1 0 0 1-1.41 1.41l-2.12-2.12a1 1 0 0 1 1.41-1.41z' />
+                  <path d='M12 9a3.02 3.02 0 0 1 2.12 5.12l-2.12 2.12a1 1 0 0 1-1.41-1.41l2.12-2.12A3.02 3.02 0 0 1 12 9z' />
+                  <path d='M12 2a7 7 0 0 0-7 7c0 2.22 1.21 4.16 3 5.2V17a3 3 0 0 0 3 3h2a3 3 0 0 0 3-3v-2.8c1.79-1.04 3-2.98 3-5.2a7 7 0 0 0-7-7z' />
+                  <path d='M9 21h6' />
+                </svg>
+              </div>
+
+              <h3 className='mt-4 text-lg font-semibold text-gray-800'>
+                작물을 위해 무엇을 해볼까요?
+              </h3>
+              <p className='mt-1 text-sm text-gray-500'>
+                AI 추천을 받거나 직접 할 일을 추가해보세요.
+              </p>
             </div>
           )}
         </div>

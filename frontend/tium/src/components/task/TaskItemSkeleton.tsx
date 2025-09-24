@@ -1,8 +1,12 @@
 const TaskItemSkeleton = () => {
   return (
-    <div className='flex h-48 items-center justify-center text-center text-gray-500'>
-      <div className='h-6 w-6 flex-shrink-0 rounded-full bg-gray-200'></div>
-      <div className='h-4 w-3/4 rounded bg-gray-200'></div>
+    <div className='flex h-48 items-center justify-center space-x-2 text-center text-gray-500'>
+      <div
+        className='h-6 w-6 animate-spin rounded-full border-4 border-solid border-green-500 border-t-transparent'
+        role='status'
+        aria-label='loading'
+      ></div>
+      <span>로딩 중...</span>
     </div>
   );
 };

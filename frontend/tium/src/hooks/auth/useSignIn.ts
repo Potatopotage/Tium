@@ -4,17 +4,14 @@ import { signIn as signInAPI } from '../../api/authService';
 import { useAuthStore } from '../../store/useAuthStore';
 import { validateEmail, validatePassword } from './useAuthValidation';
 import { useToast } from '../common/useToast';
-import type { 
-  SignInFormData, 
-  SignInErrors 
-} from '../../types/auth';
-
+import type { SignInFormData, SignInErrors } from '../../types/auth';
 
 // 훅 반환 타입
 interface UseSignInReturn {
   formData: SignInFormData;
   errors: SignInErrors;
   isLoading: boolean;
+  apiError: string;
   handleInputChange: (field: string, value: string) => void;
   handleSignIn: () => Promise<void>;
   isFormValid: () => boolean;
@@ -25,6 +22,7 @@ export const useSignIn = (): UseSignInReturn => {
   const navigate = useNavigate();
   const { signIn } = useAuthStore();
   const { showSuccess, showError } = useToast();
+  const [apiError, setApiError] = useState('');
 
   const [formData, setFormData] = useState<SignInFormData>({
     email: '',
@@ -70,6 +68,7 @@ export const useSignIn = (): UseSignInReturn => {
     if (!isFormValid() || isLoading) return;
 
     setIsLoading(true);
+    setApiError('');
 
     try {
       const signInData = {
@@ -80,15 +79,28 @@ export const useSignIn = (): UseSignInReturn => {
       const response = await callSignInAPI(signInData);
 
       if (response.success) {
-        // 로그인 성공 시 useAuthStore에 토큰 저장
-        signIn(response.content.refreshToken);
+        signIn();
         showSuccess('로그인에 성공했습니다!');
 
-        // 홈 페이지로 이동
         navigate('/');
       } else {
-        // 에러 메시지 표시
-        showError(response.message || '로그인에 실패했습니다.');
+        let message = '로그인에 실패했습니다.';
+        switch (response.errorCode) {
+          case 'A001': // INVALID_PASSWORD
+            message = '이메일 또는 비밀번호가 올바르지 않습니다.';
+            break;
+          case 'A003': // USER_NOT_FOUND_FOR_AUTH
+            message = '등록되지 않은 이메일입니다.';
+            break;
+          case 'A004': // LOGIN_FAILED
+            message = '로그인에 실패했습니다. 잠시 후 다시 시도해주세요.';
+            break;
+          default:
+            message = response.message || message;
+            break;
+        }
+        setApiError(message);
+        showError(message);
       }
     } catch (error) {
       console.error('로그인 오류:', error);
@@ -114,6 +126,7 @@ export const useSignIn = (): UseSignInReturn => {
     formData,
     errors,
     isLoading,
+    apiError,
     handleInputChange,
     handleSignIn,
     isFormValid,

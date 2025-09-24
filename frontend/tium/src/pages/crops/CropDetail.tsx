@@ -148,7 +148,7 @@ const CropDetail = () => {
             role='tab'
             aria-selected={activeTab === 'tasks'}
             onClick={() => setActiveTab('tasks')}
-            className={`w-1/2 bg-white py-3 text-center text-sm font-semibold transition-colors ${
+            className={`text-md w-1/2 bg-white py-3 text-center font-semibold transition-colors ${
               activeTab === 'tasks'
                 ? 'text-gray-900'
                 : 'text-gray-500 hover:text-gray-700'
@@ -160,7 +160,7 @@ const CropDetail = () => {
             role='tab'
             aria-selected={activeTab === 'diary'}
             onClick={() => setActiveTab('diary')}
-            className={`w-1/2 bg-white py-3 text-center text-sm font-semibold transition-colors ${
+            className={`text-md w-1/2 bg-white py-3 text-center font-semibold transition-colors ${
               activeTab === 'diary'
                 ? 'text-gray-900'
                 : 'text-gray-500 hover:text-gray-700'

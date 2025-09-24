@@ -50,9 +50,9 @@ const DiaryCalendar = ({ cropId }: DiaryCalendarProps) => {
     if (existingDiary) {
       await handleDeleteAndContinue(cropId, existingDiary.id, () => {
         fetchDiaries();
-        setIsDuplicateModalOpen(false); // 중복 확인 모달 닫기
+        setIsDuplicateModalOpen(false);
         setExistingDiary(null);
-        setIsModalOpen(true); // 일지 작성 모달 열기
+        setIsModalOpen(true);
       });
     }
   };
@@ -74,8 +74,6 @@ const DiaryCalendar = ({ cropId }: DiaryCalendarProps) => {
       setIsViewModalOpen(true);
     }
   };
-
-  // 날짜 클릭 시 효과를 비활성화하기 위해 onClickDay를 제거했습니다.
 
   // 일지 목록 조회
   const fetchDiaries = async () => {
@@ -105,14 +103,13 @@ const DiaryCalendar = ({ cropId }: DiaryCalendarProps) => {
 
   // 일지가 있는 날짜인지 확인하는 함수
   const hasDiaryOnDate = (date: Date) => {
-    // 로컬 시간대로 날짜 문자열 생성 (YYYY-MM-DD)
+    // 로컬 시간대로 날짜 문자열 생성
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     const dateString = `${year}-${month}-${day}`;
 
     const hasDiary = diaries.some((diary) => {
-      // createdAt에서 날짜 부분만 직접 추출 (YYYY-MM-DD)
       const diaryDateString = diary.createdAt.split('T')[0];
       return diaryDateString === dateString;
     });
