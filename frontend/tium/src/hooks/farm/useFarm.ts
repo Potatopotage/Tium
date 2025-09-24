@@ -13,29 +13,47 @@ export const useFarm = (args?: UseFarmArgs) => {
 
   useEffect(() => {
     const initializeFarm = async () => {
-      // URL에 farmId가 있으면, 그것을 최우선으로 전역 ID로 설정
-      if (args?.urlFarmId) {
-        setSelectedFarmId(args.urlFarmId);
-        setHasFarms(true);
-        setIsLoading(false);
-        return;
-      }
-
-      // 전역 스토어에 이미 farmId가 설정되어 있다면, 농장이 있다고 간주하고 종료
-      if (selectedFarmId) {
-        setHasFarms(true);
-        setIsLoading(false);
-        return;
-      }
-
-      // 위의 두 조건에 해당하지 않을 때만 API를 호출하여 대표 농장을 찾음
+      setIsLoading(true);
       try {
         const response = await getFarmListAPI();
-        if (response.success && response.content.length > 0) {
-          setHasFarms(true);
-          const mainFarm =
-            response.content.find((f: any) => f.isMain) || response.content[0];
-          setSelectedFarmId(mainFarm.id); // 대표 농장을 전역 스토어에 설정
+        if (response.success) {
+          const farms: any[] = response.content ?? [];
+          if (farms.length === 0) {
+            setHasFarms(false);
+            if (selectedFarmId !== null) {
+              setSelectedFarmId(null);
+            }
+            return;
+          }
+
+          let nextSelectedId: number | null = null;
+
+          // 1) URL의 farmId가 있으면 목록에서 존재 검증 후 채택
+          if (args?.urlFarmId != null) {
+            const match = farms.find((f: any) => f.id === args.urlFarmId);
+            if (match) {
+              nextSelectedId = match.id;
+            }
+          }
+
+          // 2) 스토어의 selectedFarmId가 유효하면 유지
+          if (nextSelectedId == null && selectedFarmId != null) {
+            const match = farms.find((f: any) => f.id === selectedFarmId);
+            if (match) {
+              nextSelectedId = match.id;
+            }
+          }
+
+          // 3) 위 조건 불충분 시 대표 농장 또는 첫 농장 선택
+          if (nextSelectedId == null) {
+            const mainFarm = farms.find((f: any) => f.isMain) || farms[0];
+            nextSelectedId = mainFarm ? mainFarm.id : null;
+          }
+
+          setHasFarms(nextSelectedId != null);
+          if (nextSelectedId !== selectedFarmId) {
+            setSelectedFarmId(nextSelectedId);
+          }
         } else {
           setHasFarms(false);
         }
