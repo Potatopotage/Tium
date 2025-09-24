@@ -4,6 +4,7 @@ import CropItem from '../../components/crop/CropItem';
 import SearchField from '../../components/common/SearchField';
 import CenterLayout from '../../layout/CenterLayout';
 import { useCropRef } from '../../hooks/crops/useCropRefs';
+import { formatCropName } from '../../utils/cropUtils';
 import potatoImage from '../../assets/crops/Potato.png';
 
 const CropsSelect = () => {
@@ -68,8 +69,8 @@ const CropsSelect = () => {
             filteredCrops.map((crop) => (
               <CropItem
                 key={crop.id}
-                imageSrc={crop.imageUrl || potatoImage} // 기본 이미지 추후 변경
-                cropName={crop.cropName}
+                imageSrc={crop.imageUrl || potatoImage}
+                cropName={formatCropName(crop.cropName)}
                 onClick={() => handleCropClick(crop.cropName, crop.id)}
               />
             ))

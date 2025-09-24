@@ -13,6 +13,9 @@ public class Content {
 	@NotNull(message = "체크 상태를 입력해주세요.")
 	private Boolean checked;
 
-	@NotBlank(message = "할일 내용을 입력해주세요.")
-	private String text;
+	@NotBlank(message = "할 일을 입력해주세요.")
+	private String task;
+
+	@NotBlank(message = "설명을 입력해주세요.")
+	private String comment;
 }

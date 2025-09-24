@@ -49,23 +49,25 @@ const CropDiagnosis = () => {
           capturedImage
         );
 
-        if (response.success) {
+        if (response.success && response.content?.detections) {
           showSuccess(response.message);
-          // 분석 결과와 이미지를 함께 결과 페이지로 전달
+
+          // ✅ 2. 내용물이 확실히 있을 때만 결과 페이지로 이동합니다.
           navigate(`/farms/${farmId}/crops/${cropId}/diagnosis/result`, {
             state: {
-              result: response.content.result,
+              result: response.content.detections,
               image: capturedImage,
             },
           });
         } else {
-          showError(response.message);
+          // 성공 응답이지만 내용물이 없는 경우 등 실패 처리
+          showError(response.message || '분석 결과를 받아오지 못했습니다.');
         }
       } catch (error) {
         showError('분석 중 오류가 발생했습니다.');
         console.error(error);
       } finally {
-        setIsAnalyzing(false); // 로딩 종료
+        setIsAnalyzing(false);
       }
     }
   };
@@ -167,7 +169,7 @@ const CropDiagnosis = () => {
             </p>
           </div>
 
-          <div className='absolute bottom-10 left-1/2 -translate-x-1/2'>
+          <div className='absolute bottom-10 left-1/2 z-20 -translate-x-1/2'>
             <button
               onClick={handleCapture}
               className='h-20 w-20 rounded-full border-4 border-white bg-white/30'

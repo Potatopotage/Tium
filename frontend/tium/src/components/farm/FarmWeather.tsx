@@ -20,36 +20,6 @@ const FarmWeather = ({ latitude, longitude }: FarmWeatherProps) => {
     fetchWeather(latitude, longitude);
   }, [latitude, longitude]);
 
-  if (isLoading) {
-    return (
-      <div className='rounded-lg bg-blue-50 p-4 text-center'>
-        <div className='flex items-center justify-center space-x-2'>
-          <div className='h-4 w-4 animate-spin rounded-full border-2 border-blue-500 border-t-transparent'></div>
-          <span className='text-blue-600'>날씨 정보를 불러오는 중...</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className='rounded-lg bg-red-50 p-4 text-center'>
-        <div className='flex items-center justify-center space-x-2'>
-          <span className='text-red-600'>❌</span>
-          <span className='text-red-600'>날씨 정보를 불러올 수 없습니다</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (!weatherData) {
-    return (
-      <div className='rounded-lg bg-gray-50 p-4 text-center'>
-        <span className='text-gray-600'>날씨 정보가 없습니다</span>
-      </div>
-    );
-  }
-
   // 날씨 이미지 가져오기
   const getWeatherImage = (sky: string | null, pty: string | null) => {
     // 강수형태가 있으면 비 이미지 사용
@@ -71,62 +41,86 @@ const FarmWeather = ({ latitude, longitude }: FarmWeatherProps) => {
   };
 
   return (
-    <div className='rounded-lg bg-gradient-to-br from-blue-50 to-blue-100 p-4 shadow-sm'>
-      <div className='mb-3 flex items-center justify-between'>
-        <h3 className='text-lg font-semibold text-gray-800'>현재 날씨</h3>
-        <div className='text-sm text-gray-600'>
-          {weatherData.forecastDate.slice(0, 4)}.
-          {weatherData.forecastDate.slice(4, 6)}.
-          {weatherData.forecastDate.slice(6, 8)}
-        </div>
-      </div>
-
-      {/* 날씨 이미지와 기온 */}
-      <div className='mb-4 flex items-center justify-center space-x-4'>
-        <div className='flex flex-col items-center'>
-          <img
-            src={getWeatherImage(
-              weatherData.skyCondition,
-              weatherData.precipitationType
-            )}
-            alt='날씨'
-            className='h-16 w-16 object-contain'
-          />
-        </div>
-        <div className='text-center'>
-          <div className='text-4xl font-bold text-blue-600'>
-            {weatherData.temperature ? `${weatherData.temperature}°C` : '-'}
+    <div className='rounded-lg bg-gradient-to-br from-blue-50 to-blue-100 p-4 shadow-sm min-h-60'>
+      {isLoading && (
+        <div className='flex h-full min-h-52 items-center justify-center text-center'>
+          <div className='flex items-center justify-center space-x-2'>
+            <div className='h-4 w-4 animate-spin rounded-full border-2 border-blue-500 border-t-transparent'></div>
+            <span className='text-blue-600'>날씨 정보를 불러오는 중...</span>
           </div>
         </div>
-      </div>
+      )}
 
-      <div className='grid grid-cols-3 gap-3'>
-        {/* 강수확률 */}
-        <div className='rounded-md bg-white p-3 text-center'>
-          <div className='text-2xl font-bold text-green-600'>
-            {weatherData.precipitationProbability
-              ? `${weatherData.precipitationProbability}%`
-              : '-'}
+      {!isLoading && error && (
+        <div className='flex h-full min-h-52 items-center justify-center text-center'>
+          <div className='flex items-center justify-center space-x-2'>
+            <span className='text-red-600'>❌</span>
+            <span className='text-red-600'>날씨 정보를 불러올 수 없습니다</span>
           </div>
-          <div className='text-xs text-gray-500'>강수확률</div>
         </div>
+      )}
 
-        {/* 습도 */}
-        <div className='rounded-md bg-white p-3 text-center'>
-          <div className='text-2xl font-bold text-purple-600'>
-            {weatherData.humidity ? `${weatherData.humidity}%` : '-'}
-          </div>
-          <div className='text-xs text-gray-500'>습도</div>
+      {!isLoading && !error && !weatherData && (
+        <div className='flex h-full min-h-52 items-center justify-center text-center'>
+          <span className='text-gray-600'>날씨 정보가 없습니다</span>
         </div>
+      )}
 
-        {/* 풍속 */}
-        <div className='rounded-md bg-white p-3 text-center'>
-          <div className='text-2xl font-bold text-orange-600'>
-            {weatherData.windSpeed ? `${weatherData.windSpeed}m/s` : '-'}
+      {!isLoading && !error && weatherData && (
+        <>
+          <div className='mb-3 flex items-center justify-between'>
+            <h3 className='text-lg font-semibold text-gray-800'>현재 날씨</h3>
+            <div className='text-sm text-gray-600'>
+              {weatherData.forecastDate.slice(0, 4)}.
+              {weatherData.forecastDate.slice(4, 6)}.
+              {weatherData.forecastDate.slice(6, 8)}
+            </div>
           </div>
-          <div className='text-xs text-gray-500'>풍속</div>
-        </div>
-      </div>
+
+          <div className='mb-4 flex items-center justify-center space-x-4'>
+            <div className='flex flex-col items-center'>
+              <img
+                src={getWeatherImage(
+                  weatherData.skyCondition,
+                  weatherData.precipitationType
+                )}
+                alt='날씨'
+                className='h-16 w-16 object-contain'
+              />
+            </div>
+            <div className='text-center'>
+              <div className='text-4xl font-bold text-blue-600'>
+                {weatherData.temperature ? `${weatherData.temperature}°C` : '-'}
+              </div>
+            </div>
+          </div>
+
+          <div className='grid grid-cols-3 gap-3'>
+            <div className='rounded-md bg-white p-3 text-center'>
+              <div className='text-2xl font-bold text-green-600'>
+                {weatherData.precipitationProbability
+                  ? `${weatherData.precipitationProbability}%`
+                  : '-'}
+              </div>
+              <div className='text-xs text-gray-500'>강수확률</div>
+            </div>
+
+            <div className='rounded-md bg-white p-3 text-center'>
+              <div className='text-2xl font-bold text-purple-600'>
+                {weatherData.humidity ? `${weatherData.humidity}%` : '-'}
+              </div>
+              <div className='text-xs text-gray-500'>습도</div>
+            </div>
+
+            <div className='rounded-md bg-white p-3 text-center'>
+              <div className='text-2xl font-bold text-orange-600'>
+                {weatherData.windSpeed ? `${weatherData.windSpeed}m/s` : '-'}
+              </div>
+              <div className='text-xs text-gray-500'>풍속</div>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 };

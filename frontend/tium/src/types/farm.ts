@@ -74,3 +74,19 @@ export interface GetFarmItem {
   isMain: boolean;
   userID: number;
 }
+
+// 날씨 정보 응답 타입
+export interface WeatherData {
+  temperature: number | null;
+  precipitation: number | null; // 강수량 (PCP)
+  humidity: number | null; // 습도 (REH)
+  windSpeed: number | null; // 풍속 (WSD)
+  windDirection: number | null; // 풍향 (VEC)
+  precipitationProbability: number | null; // 강수확률 (POP)
+  skyCondition: string | null; // 하늘상태 (SKY)
+  precipitationType: string | null; // 강수형태 (PTY)
+  baseDate: string;
+  baseTime: string;
+  forecastDate: string; // 예보일자
+  forecastTime: string; // 예보시각
+}

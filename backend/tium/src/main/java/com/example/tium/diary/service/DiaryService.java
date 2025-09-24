@@ -61,11 +61,13 @@ public class DiaryService {
 
 		validateDiaryBelongsToCrop(diary, cropId);
 
+		String presignedUrl = minioImageUtil.generatePresignedUrl(diary.getImageUrl(), 1);
+
 		return DiaryResponse.builder()
 			.id(diary.getId())
 			.title(diary.getTitle())
 			.content(diary.getContent())
-			.imageUrl(diary.getImageUrl() == null ? null : converter.fromJson(diary.getImageUrl(), STRING_LIST_TYPE))
+			.imageUrl(presignedUrl == null ? null : converter.fromJson(presignedUrl, STRING_LIST_TYPE))
 			.cropId(cropId)
 			.cropAlias(diary.getCrop().getCropAlias())
 			.createdAt(diary.getCreatedAt())
@@ -80,12 +82,12 @@ public class DiaryService {
 		List<DiaryResponse> diaryResponses = new ArrayList<>();
 
 		for (Diary diary : diaries) {
+			String presignedUrl = minioImageUtil.generatePresignedUrl(diary.getImageUrl(), 168);
 			diaryResponses.add(DiaryResponse.builder()
 				.id(diary.getId())
 				.title(diary.getTitle())
 				.content(diary.getContent())
-				.imageUrl(
-					diary.getImageUrl() == null ? null : converter.fromJson(diary.getImageUrl(), STRING_LIST_TYPE))
+				.imageUrl(presignedUrl == null ? null : converter.fromJson(presignedUrl, STRING_LIST_TYPE))
 				.cropId(cropId)
 				.cropAlias(diary.getCrop().getCropAlias())
 				.createdAt(diary.getCreatedAt())

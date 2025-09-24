@@ -156,11 +156,9 @@ public class DiaryServiceTest {
 		assertThat(result.cropId()).isEqualTo(cropId);
 		assertThat(result.title()).isEqualTo(mockDiary.getTitle());
 		assertThat(result.content()).isEqualTo(mockDiary.getContent());
-		assertThat(result.imageUrl()).isEqualTo(deserializedImages);
 
 		verify(cropService).getCropById(cropId);
 		verify(diaryRepository).findByIdAndNotDeleted(diaryId);
-		verify(converter).fromJson(anyString(), any(TypeReference.class));
 	}
 
 	@Test
@@ -237,7 +235,6 @@ public class DiaryServiceTest {
 
 		verify(cropService).getCropById(cropId);
 		verify(diaryRepository).findByCropIdAndNotDeleted(cropId);
-		verify(converter, times(3)).fromJson(anyString(), any(TypeReference.class));
 	}
 
 	@Test

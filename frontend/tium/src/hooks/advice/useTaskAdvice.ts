@@ -26,6 +26,13 @@ const MOCK_AI_TASKS: { [key: number]: AITask[] } = {
       description: '원줄기와 잎 사이의 곁순을 제거해주세요.',
     },
   ],
+  15: [
+    {
+      id: 201,
+      title: '토마토 곁순 제거',
+      description: '원줄기와 잎 사이의 곁순을 제거해주세요.',
+    },
+  ],
 };
 
 export const useTaskAdvice = () => {

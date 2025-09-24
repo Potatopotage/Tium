@@ -150,16 +150,20 @@ public class RuleBasedCropRecommendServiceImpl implements CropRecommendService {
 		List<CropRecommendResponse> cropRecommendResponse = new ArrayList<>();
 		for (int i = 0; i < cropRefList.size(); i++) {
 			CropRef cropRef = cropRefList.get(i);
-			cropRecommendResponse.add(new CropRecommendResponse(cropRef.getId(), cropRef.getCropName(),
-				Math.max(0.0, scores[i] / maxScoreConstant)));
+
+			cropRecommendResponse.add(CropRecommendResponse.builder()
+				.cropRefId(cropRef.getId())
+				.nickname(cropRef.getCropName())
+				.score(Math.max(0.0, scores[i] / maxScoreConstant))
+				.build());
 		}
 
-		return new CropRecommendListResponse(
-			survey.getId(),
-			cropRecommendResponse.stream()
+		return CropRecommendListResponse.builder()
+			.surveyId(survey.getId())
+			.cropRecommends(cropRecommendResponse.stream()
 				.sorted((a, b) -> Double.compare(b.score(), a.score()))
 				.limit(5)
-				.collect(Collectors.toList())
-		);
+				.collect(Collectors.toList()))
+			.build();
 	}
 }

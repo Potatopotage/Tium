@@ -38,7 +38,8 @@ export const useCropList = (farmId: number | null) => {
               return {
                 id: apiCrop.id,
                 name: apiCrop.cropAlias,
-                // TODO: 실제 작물 이미지 경로를 cropSpecies 등을 이용해 매핑해야 합니다.
+                cropName: apiCrop.cropName,
+                // 나중에 작물 이미지로 바꾸기!!!
                 imageSrc: `https://i.ibb.co/L5g11Sg/potato-icon.png`,
                 plantedDate: apiCrop.plantingDate,
                 progress: progress,

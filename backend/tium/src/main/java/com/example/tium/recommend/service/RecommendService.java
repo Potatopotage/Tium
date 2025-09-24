@@ -5,19 +5,23 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
 import com.example.tium.common.exception.BusinessException;
+import com.example.tium.common.util.JsonConverter;
 import com.example.tium.crop.entity.Crop;
 import com.example.tium.crop.exception.CropErrorCode;
 import com.example.tium.crop.repository.CropCategoryRepository;
 import com.example.tium.crop.repository.CropRepository;
 import com.example.tium.crop.service.CropService;
+import com.example.tium.farm.entity.Farm;
 import com.example.tium.farm.exception.FarmErrorCode;
 import com.example.tium.farm.repository.FarmRepository;
 import com.example.tium.recommend.dto.request.CropRecommendRequest;
@@ -30,6 +34,9 @@ import com.example.tium.recommend.exception.RecommendErrorCode;
 import com.example.tium.recommend.repository.SurveyRepository;
 import com.example.tium.task.entity.Task;
 import com.example.tium.task.repository.TaskRepository;
+import com.example.tium.task.vo.Content;
+import com.example.tium.weather.service.WeatherService;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -49,8 +56,15 @@ public class RecommendService {
 	@Qualifier("RuleBased")
 	private final CropRecommendService cropRecommendService;
 	private final CropService cropService;
+	private final WeatherService weatherService;
 
 	private final RestClient restClientRag;
+
+	private final JsonConverter jsonConverter;
+	private final RedisTemplate<String, Object> redisTemplate;
+
+	private static final TypeReference<List<Content>> CONTENT_LIST_TYPE = new TypeReference<>() {
+	};
 
 	@Transactional
 	public CropRecommendListResponse recommendCrop(Long userId, Long farmId, CropRecommendRequest request) {
@@ -71,8 +85,11 @@ public class RecommendService {
 			.orElseThrow(() -> new BusinessException(CropErrorCode.CROP_NOT_FOUND));
 
 		if (!isRecommendRequestAllowed(crop)) {
-			log.info("Recommendation request rejected for crop: {}. userId: {}", crop.getId(), userId);
-			throw new BusinessException(RecommendErrorCode.TOO_FREQUENT_REQUEST);
+			return TaskRecommendResponse.builder()
+				.date(LocalDateTime.now())
+				.contents(jsonConverter.fromJson((String)redisTemplate.opsForValue().get("task_recommend:" + cropId),
+					CONTENT_LIST_TYPE))
+				.build();
 		}
 
 		LocalDate startDate = crop.getPlantingDate();
@@ -80,34 +97,41 @@ public class RecommendService {
 		int week = days / 7 + 1;
 
 		Map<String, Object> userData = request.userData();
+		userData.put("작물", crop.getCropRef().getCropName());
 		userData.put("재배 기간", week + "주차");
+		userData.put("지난 작업 목록", taskRepository.findAllByCropIdOrderByWeekAsc(cropId)
+			.stream()
+			.map(t -> jsonConverter.fromJson(t.getContent(), CONTENT_LIST_TYPE))
+			.collect(Collectors.toList()));
 
-		RagChecklistResponse ragChecklistResponse = restClientRag.post()
+		Farm farm = crop.getFarm();
+		userData.put("날씨", weatherService.getWeatherForecast(Double.parseDouble(farm.getLatitude().toString()),
+			Double.parseDouble(farm.getLongitude().toString())));
+
+		RagChecklistResponse rawContents = restClientRag.post()
 			.uri("/rag/checklist")
 			.contentType(MediaType.APPLICATION_JSON)
 			.body(Map.of("user_data", userData))
 			.retrieve()
 			.body(RagChecklistResponse.class);
 
-		TaskRecommendResponse taskRecommendResponse = new TaskRecommendResponse(
-			LocalDateTime.now(),
-			ragChecklistResponse.checklist()
-				.stream()
-				.map(c -> {
-					String res = "{'checked': false, 'text': '" + c.get("text") + "'}";
-					taskRepository.save(Task.builder()
-						.week(week)
-						.content(res)
-						.crop(crop)
-						.build()
-					);
-					return res;
-				})
-				.collect(Collectors.toList())
-		);
+		List<Content> contents = rawContents.checklist()
+			.stream()
+			.map(r -> new Content(
+				r.get("checked").equals("false") ? false : true,
+				r.get("task"),
+				r.get("comment")
+			))
+			.collect(Collectors.toList());
+		String json = jsonConverter.toJson(contents);
+
+		redisTemplate.opsForValue().set("task_recommend:" + cropId, json, RECOMMEND_COOLDOWN_HOURS, TimeUnit.HOURS);
 
 		crop.updateLastRecommendTime();
-		return taskRecommendResponse;
+		return TaskRecommendResponse.builder()
+			.date(LocalDateTime.now())
+			.contents(contents)
+			.build();
 	}
 
 	public boolean isRecommendRequestAllowed(Crop crop) {
