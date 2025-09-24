@@ -154,7 +154,7 @@ export const useSignUp = (): UseSignUpReturn => {
 
           if (loginResponse.success) {
             // 토큰만 저장하고 사용자 정보는 나중에 조회
-            signIn(loginResponse.content.refreshToken);
+            signIn();
             showSuccess('회원가입 및 로그인이 완료되었습니다!');
 
             // 홈 페이지로 이동

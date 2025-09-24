@@ -26,6 +26,28 @@ async def verify_api_key(x_api_key: str = Header(...)):
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger("yolo_api")
 
+# 결과 별 해결 방안
+solutions = {
+    "다량원소결핍P": "뿌리 생장 개선을 위해 적절한 인 비료를 공급해야 해요",
+    "다량원소결핍K": "소형 칼리비료를 활용하거나 바나나 껍질을 묻어주면 좋아요",
+    "다량원소결핍N": "질소 비료를 공급해야 해요",
+    "정상": "쑥쑥 잘 자라고 있어요",
+    "칼슘결핍": "깨진 달걀껍질을 흙에 첨가해 칼슘을 보충해야 해요",
+    "탄저병": "밀식을 피하고 통풍을 좋게 해주고, 수확 후 병든 식물체는 소각하거나 깊이갈이를 하여 전염원을 제거해요",
+    "탄저병반응": "밀식을 피하고 통풍을 좋게 해주고, 수확 후 병든 식물체는 소각하거나 깊이갈이를 하여 전염원을 제거해요",
+    "흰가루병": "물과 베이킹소다를 섞은 혼합물을 감염된 식물에 뿌려주세요",
+    "냉해피해": "상한 잎은 자연스레 떨어지도록 기다리고, 영양제를 살포하면 회복에 도움이 돼요",
+    "잿빛곰팡이병": "병든 부위를 제거하고 포장을 청결하게 관리해 주세요",
+    "잿빛곰팡이병반응": "병든 부위를 제거하고 포장을 청결하게 관리해 주세요",
+    "흰가루병반응": "물과 베이킹소다를 섞은 혼합물을 감염된 식물에 뿌려주세요",
+    "노균병": "병든 잎을 제거하고, 잎에 물방울이 맺히지 않도록 관리해 주세요",
+    "노균병반응": "병든 잎을 제거하고, 잎에 물방울이 맺히지 않도록 관리해 주세요",
+    "일소피해": "충분한 수분을 공급해 주세요",
+    "축과병": "붕소 비료를 엽먼시비 혹은 토양에 시비해 주세요",
+    "열과": "비닐 멀칭, 배수로 정비를 통해 토양의 수분 변화를 낮춰 주세요",
+    "파프리카잘록병": "온실 공간과 양액 공급 라인, 밸브 등을 소독해 주세요"
+}
+
 try:
     # 애플리케이션 시작 시 YOLOv11 모델 로드
     model = YOLO(MODEL_PATH)
@@ -96,7 +118,8 @@ async def detect_objects(file: UploadFile = File(..., description="Image file fo
         logger.info(detections)
       
         return {
-            "detections": detections
+            "detections": detections,
+            "solutions": solutions[detections]
         }
 
     except Exception as e:

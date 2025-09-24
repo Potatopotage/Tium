@@ -20,7 +20,7 @@ function DefaultLayout({ children, centered = false }: DefaultLayoutProps) {
       case '/login':
         return '로그인';
       case '/crop-survey/results':
-        return '작물 추천 결과';
+        return '작물 추천';
       default:
         return '페이지';
     }

@@ -23,6 +23,7 @@ import com.example.tium.common.exception.CommonErrorCode;
 import com.example.tium.common.util.JsonConverter;
 import com.example.tium.crop.entity.Crop;
 import com.example.tium.crop.service.CropService;
+import com.example.tium.recommend.service.RecommendService;
 import com.example.tium.task.dto.request.TaskRequest;
 import com.example.tium.task.dto.response.TaskResponse;
 import com.example.tium.task.entity.Task;
@@ -50,10 +51,7 @@ public class TaskServiceTest {
 	private TaskService taskService;
 
 	@Mock
-	private RedisTemplate<String, Object> redisTemplate;
-
-	@Mock
-	private ValueOperations<String, Object> valueOperations;
+	private RecommendService recommendService;
 
 	@Test
 	@DisplayName("모든 할일 조회 성공")
@@ -65,8 +63,8 @@ public class TaskServiceTest {
 		List<Task> mockTasks = List.of(createMockTask(1L, cropId, 1), createMockTask(2L, cropId, 2),
 			createMockTask(3L, cropId, 3));
 
-		List<Content> mockContents = List.of(new Content(false, "물주기", "물을 주세요"),
-			new Content(true, "잡초제거", "잡초를 뽑으세요"));
+		List<Content> mockContents = List.of(new Content(false, "물주기"),
+			new Content(true, "잡초제거"));
 
 		given(taskRepository.findAllByCropIdOrderByWeekAsc(cropId)).willReturn(mockTasks);
 		given(contentConverter.fromJson(anyString(), any(TypeReference.class))).willReturn(mockContents);
@@ -91,7 +89,7 @@ public class TaskServiceTest {
 		Integer week = 1;
 
 		Task mockTask = createMockTask(1L, cropId, week);
-		List<Content> mockContents = List.of(new Content(false, "물주기", "물을 주세요"));
+		List<Content> mockContents = List.of(new Content(false, "물주기"));
 
 		given(taskRepository.findByCropIdAndWeek(cropId, week)).willReturn(Optional.of(mockTask));
 		given(contentConverter.fromJson(anyString(), any(TypeReference.class))).willReturn(mockContents);
@@ -137,7 +135,7 @@ public class TaskServiceTest {
 		Long taskId = 1L;
 
 		Task mockTask = createMockTask(taskId, cropId, 1);
-		List<Content> mockContents = List.of(new Content(true, "비료주기", "비료를 뿌려주세요"));
+		List<Content> mockContents = List.of(new Content(true, "비료주기"));
 
 		given(taskRepository.findById(taskId)).willReturn(Optional.of(mockTask));
 		given(contentConverter.fromJson(anyString(), any(TypeReference.class))).willReturn(mockContents);
@@ -205,11 +203,11 @@ public class TaskServiceTest {
 		Long cropId = 1L;
 		Integer week = 1;
 
-		List<Content> requestContents = List.of(new Content(false, "물주기", "물을 주세요"),
-			new Content(false, "잡초제거", "잡초를 뽑으세요"));
+		List<Content> requestContents = List.of(new Content(false, "물주기"),
+			new Content(false, "잡초제거"));
 
 		TaskRequest request = new TaskRequest(week, requestContents);
-		String jsonContent = "[{\"checked\":false,\"task\":\"물주기\",\"comment\":\"물을 주세요\"}]";
+		String jsonContent = "[{\"checked\":false,\"text\":\"물주기\"}]";
 
 		Crop mockCrop = createMockCrop(cropId);
 		Task savedTask = createMockTask(1L, cropId, week);
@@ -219,7 +217,7 @@ public class TaskServiceTest {
 		given(contentConverter.toJson(requestContents)).willReturn(jsonContent);
 		given(taskRepository.save(any(Task.class))).willReturn(savedTask);
 
-		given(redisTemplate.hasKey(anyString())).willReturn(false);
+		doNothing().when(recommendService).updateAddedFieldFromRecommendedContent(any(), any());
 
 		// when
 		taskService.createOrUpdate(userId, cropId, request);
@@ -241,10 +239,10 @@ public class TaskServiceTest {
 		Long cropId = 1L;
 		Integer week = 1;
 
-		List<Content> requestContents = List.of(new Content(true, "수정된 할일", "수정된 할일 코멘트"));
+		List<Content> requestContents = List.of(new Content(true, "수정된 할일"));
 
 		TaskRequest request = new TaskRequest(week, requestContents);
-		String jsonContent = "[{\"checked\":true,\"task\":\"수정된 할일\",\"comment\":\"수정된 할일 코멘트\"}]";
+		String jsonContent = "[{\"checked\":true,\"text\":\"수정된 할일\"}]";
 
 		Task existingTask = createMockTask(1L, cropId, week);
 		Task updatedTask = createMockTask(1L, cropId, week);
@@ -256,8 +254,7 @@ public class TaskServiceTest {
 			.week(week));
 		given(taskRepository.save(any(Task.class))).willReturn(updatedTask);
 
-		given(redisTemplate.hasKey(anyString())).willReturn(true);
-		given(redisTemplate.opsForValue()).willReturn(valueOperations);
+		doNothing().when(recommendService).updateAddedFieldFromRecommendedContent(any(), any());
 
 		// when
 		taskService.createOrUpdate(userId, cropId, request);
@@ -275,7 +272,7 @@ public class TaskServiceTest {
 		// given
 		Long userId = 1L;
 		Long cropId = 1L;
-		TaskRequest request = new TaskRequest(1, List.of(new Content(false, "할일", "할일 코멘트")));
+		TaskRequest request = new TaskRequest(1, List.of(new Content(false, "할일")));
 
 		doThrow(new BusinessException(TaskErrorCode.TASK_ACCESS_DENIED)).when(cropService)
 			.validateCropOwnership(cropId, userId);
@@ -297,7 +294,7 @@ public class TaskServiceTest {
 		Long cropId = 1L;
 		Integer week = 1;
 
-		List<Content> requestContents = List.of(new Content(false, "할일", "할일 코멘트"));
+		List<Content> requestContents = List.of(new Content(false, "할일"));
 		TaskRequest request = new TaskRequest(week, requestContents);
 
 		given(taskRepository.findByCropIdAndWeek(cropId, week)).willReturn(Optional.empty());
@@ -323,7 +320,7 @@ public class TaskServiceTest {
 
 		given(mockTask.getId()).willReturn(taskId);
 		given(mockTask.getWeek()).willReturn(week);
-		given(mockTask.getContent()).willReturn("[{\"checked\":false,\"task\":\"테스트할일\",\"comment\":\"테스트코멘트\"}]");
+		given(mockTask.getContent()).willReturn("[{\"checked\":false,\"text\":\"테스트할일\"}]");
 		given(mockTask.getCrop()).willReturn(mockCrop);
 
 		// toBuilder() 메서드 모킹
@@ -332,7 +329,7 @@ public class TaskServiceTest {
 				.id(taskId)
 				.crop(mockCrop)
 				.week(week)
-				.content("[{\"checked\":false,\"task\":\"테스트할일\",\"comment\":\"테스트코멘트\"}]"));
+				.content("[{\"checked\":false,\"text\":\"테스트할일\"}]"));
 
 		return mockTask;
 	}

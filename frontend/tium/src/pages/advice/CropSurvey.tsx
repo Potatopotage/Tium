@@ -12,6 +12,7 @@ import Step4_Difficulty from '../../components/advice/survey/Step4_Difficulty';
 import Step5_Companion from '../../components/advice/survey/Step5_Companion';
 import Step6_Frequency from '../../components/advice/survey/Step6_Frequency';
 import type { SurveyAnswers } from '../../types/survey';
+import SurveyLoading from '../../components/common/SurveyLoading';
 
 const TOTAL_STEPS = 6;
 
@@ -93,9 +94,16 @@ const CropSurveyPage = () => {
           </div>
 
           {/* 현재 단계에 맞는 질문 컴포넌트 렌더링 */}
-          <div className='flex-grow'>{renderStepComponent()}</div>
-
-          {isLoading && <div>결과를 분석 중입니다...</div>}
+          <div className='flex-grow'>
+            {isLoading ? (
+              <SurveyLoading
+                message='결과를 분석 중입니다…'
+                tips={['농장 조건과 선호도를 함께 고려하고 있어요']}
+              />
+            ) : (
+              renderStepComponent()
+            )}
+          </div>
         </CenterLayout>
       </main>
     </div>

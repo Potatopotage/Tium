@@ -49,18 +49,17 @@ const CropDiagnosis = () => {
           capturedImage
         );
 
-        if (response.success && response.content?.detections) {
+        if (response.success && response.content) {
           showSuccess(response.message);
 
-          // ✅ 2. 내용물이 확실히 있을 때만 결과 페이지로 이동합니다.
           navigate(`/farms/${farmId}/crops/${cropId}/diagnosis/result`, {
             state: {
               result: response.content.detections,
+              solutions: response.content.solutions,
               image: capturedImage,
             },
           });
         } else {
-          // 성공 응답이지만 내용물이 없는 경우 등 실패 처리
           showError(response.message || '분석 결과를 받아오지 못했습니다.');
         }
       } catch (error) {

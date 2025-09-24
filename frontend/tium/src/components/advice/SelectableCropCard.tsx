@@ -1,4 +1,6 @@
 import type { CropDetailData } from '../../types/crops';
+import { useEffect, useMemo } from 'react';
+import { useCropRefStore } from '../../store/useCropRefStore';
 import { formatCropName } from '../../utils/cropUtils';
 
 interface SelectableCropCardProps {
@@ -7,6 +9,25 @@ interface SelectableCropCardProps {
 }
 
 const SelectableCropCard = ({ crop, onClick }: SelectableCropCardProps) => {
+  const { cropRefs, isLoaded: isRefLoaded, isLoading: isRefLoading, loadCropRefs } = useCropRefStore();
+
+  useEffect(() => {
+    if (!isRefLoaded && !isRefLoading) {
+      void loadCropRefs();
+    }
+  }, [isRefLoaded, isRefLoading, loadCropRefs]);
+
+  const refIdToImageUrl = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const ref of cropRefs) {
+      if (ref && typeof ref.id === 'number' && typeof (ref as any).imageUrl === 'string') {
+        map.set(ref.id, (ref as any).imageUrl as string);
+      }
+    }
+    return map;
+  }, [cropRefs]);
+
+  const imageSrc = refIdToImageUrl.get(crop.cropRefId) || '/kongbu_basic.png';
   return (
     <div
       onClick={() => onClick(crop)}
@@ -15,7 +36,7 @@ const SelectableCropCard = ({ crop, onClick }: SelectableCropCardProps) => {
       <div className='flex min-w-0 items-center space-x-5'>
         <div className='flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white p-2'>
           <img
-            src={'/kongbu_basic.png'}
+            src={imageSrc}
             alt={crop.cropAlias}
             className='h-full w-full object-contain'
           />

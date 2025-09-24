@@ -14,8 +14,5 @@ public class Content {
 	private Boolean checked;
 
 	@NotBlank(message = "할 일을 입력해주세요.")
-	private String task;
-
-	@NotBlank(message = "설명을 입력해주세요.")
-	private String comment;
+	private String text;
 }

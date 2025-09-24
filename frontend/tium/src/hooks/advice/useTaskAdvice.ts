@@ -11,6 +11,7 @@ export const useTaskAdvice = () => {
   const [myCrops, setMyCrops] = useState<CropDetailData[]>([]);
   const [selectedCrop, setSelectedCrop] = useState<CropDetailData | null>(null);
   const [recommendedTasks, setRecommendedTasks] = useState<AITask[]>([]);
+  const [optimisticallyAdded, setOptimisticallyAdded] = useState<Set<string>>(new Set());
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -50,6 +51,7 @@ export const useTaskAdvice = () => {
 
   const handleSelectCrop = (crop: CropDetailData) => {
     setSelectedCrop(crop);
+    setOptimisticallyAdded(new Set());
     setIsLoading(true);
     setError(null);
 
@@ -58,11 +60,12 @@ export const useTaskAdvice = () => {
         // 빈 userData로 요청
         const response = await getRecommendedTasks(crop.id, { userData: {} });
         if (response.success) {
-          const items = response.content?.contents ?? [];
+          const items = response.content?.recommendedContents ?? [];
           const mapped: AITask[] = items.map((item, index) => ({
             id: index,
             title: item.task,
             description: item.comment,
+            added: item.added || optimisticallyAdded.has(item.task),
           }));
           setRecommendedTasks(mapped);
         } else {
@@ -85,6 +88,18 @@ export const useTaskAdvice = () => {
   const handleBackToSelection = () => {
     setSelectedCrop(null);
     setRecommendedTasks([]);
+    setOptimisticallyAdded(new Set());
+  };
+
+  const markRecommendedAsAdded = (taskText: string) => {
+    setRecommendedTasks((prev) =>
+      prev.map((t) => (t.title === taskText ? { ...t, added: true } : t))
+    );
+    setOptimisticallyAdded((prev) => {
+      const next = new Set(prev);
+      next.add(taskText);
+      return next;
+    });
   };
 
   return {
@@ -95,5 +110,6 @@ export const useTaskAdvice = () => {
     error,
     handleSelectCrop,
     handleBackToSelection,
+    markRecommendedAsAdded,
   };
 };

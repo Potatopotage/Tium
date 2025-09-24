@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.example.tium.common.exception.BusinessException;
 import com.example.tium.common.util.JsonConverter;
 import com.example.tium.crop.service.CropService;
+import com.example.tium.recommend.service.RecommendService;
 import com.example.tium.task.dto.request.TaskRequest;
 import com.example.tium.task.dto.response.TaskResponse;
 import com.example.tium.task.entity.Task;
@@ -29,6 +30,7 @@ public class TaskService {
 	};
 	private final TaskRepository taskRepository;
 	private final CropService cropService;
+	private final RecommendService recommendService;
 	private final JsonConverter contentConverter;
 
 	private final RedisTemplate<String, Object> redisTemplate;
@@ -71,10 +73,7 @@ public class TaskService {
 			.content(jsonContent)
 			.build();
 
-		if (redisTemplate.hasKey("task_recommend:" + cropId)) {
-			redisTemplate.delete("task_recommend:" + cropId);
-			redisTemplate.opsForValue().set("task_recommend:" + cropId, jsonContent, 1, TimeUnit.HOURS);
-		}
+		recommendService.updateAddedFieldFromRecommendedContent(cropId, request.contents());
 
 		taskRepository.save(updatedTask);
 

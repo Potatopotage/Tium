@@ -12,7 +12,7 @@ import jakarta.validation.constraints.NotNull;
 public record TaskRequest(
 	@NotNull(message = "주차를 입력해주세요.")
 	@Min(value = 1, message = "주차는 1 이상이어야 합니다.")
-	@Max(value = 256, message = "주차는 256 이하여야 합니다.")  // 2년 고려
+	@Max(value = 256, message = "주차는 256 이하여야 합니다.")
 	Integer week,
 
 	@Valid

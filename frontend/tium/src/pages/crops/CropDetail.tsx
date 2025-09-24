@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import CenterLayout from '../../layout/CenterLayout';
 import TaskList from '../../components/task/TaskList';
@@ -10,15 +10,16 @@ import { getParticleIga } from '../../utils/koreanUtils';
 import { calculateCropMetrics } from '../../utils/dateUtils';
 import { formatCropName } from '../../utils/cropUtils';
 import garlicImage from '../../assets/crops/garlic.jpg';
+import { useCropRefStore } from '../../store/useCropRefStore';
 
 // 진단 가능한 작물 목록
 const DIAGNOSIS_SUPPORTED_CROPS = [
-  '고추(보통재배)',
+  '고추',
   '오이',
-  '토마토, 방울토마토',
+  '토마토',
   '파프리카',
-  '딸기(사계성여름재배)',
-  '포도(무가온)',
+  '딸기',
+  '포도',
 ];
 
 const CropDetail = () => {
@@ -27,9 +28,25 @@ const CropDetail = () => {
   const { farmId, cropId } = useParams();
   const { cropData, isLoading, error } = useCropDetail(farmId, cropId);
   const { harvestCrop } = useCropHarvest();
+  const { cropRefs, isLoaded: isRefLoaded, isLoading: isRefLoading, loadCropRefs } = useCropRefStore();
 
-  type CropWithOptionalImage = typeof cropData & { imageUrl?: string };
-  const imageUrl = (cropData as CropWithOptionalImage)?.imageUrl || garlicImage;
+  useEffect(() => {
+    if (!isRefLoaded && !isRefLoading) {
+      void loadCropRefs();
+    }
+  }, [isRefLoaded, isRefLoading, loadCropRefs]);
+
+  const refIdToImageUrl = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const ref of cropRefs) {
+      if (ref && typeof ref.id === 'number' && typeof (ref as any).imageUrl === 'string') {
+        map.set(ref.id, (ref as any).imageUrl as string);
+      }
+    }
+    return map;
+  }, [cropRefs]);
+
+  const imageUrl = cropData ? refIdToImageUrl.get(cropData.cropRefId) || garlicImage : garlicImage;
 
   // 작물 상태 진단 버튼 클릭 핸들러
   const handleDiagnosisClick = () => {
@@ -148,7 +165,7 @@ const CropDetail = () => {
             role='tab'
             aria-selected={activeTab === 'tasks'}
             onClick={() => setActiveTab('tasks')}
-            className={`w-1/2 bg-white py-3 text-center text-sm font-semibold transition-colors ${
+            className={`text-md w-1/2 bg-white py-3 text-center font-semibold transition-colors ${
               activeTab === 'tasks'
                 ? 'text-gray-900'
                 : 'text-gray-500 hover:text-gray-700'
@@ -160,7 +177,7 @@ const CropDetail = () => {
             role='tab'
             aria-selected={activeTab === 'diary'}
             onClick={() => setActiveTab('diary')}
-            className={`w-1/2 bg-white py-3 text-center text-sm font-semibold transition-colors ${
+            className={`text-md w-1/2 bg-white py-3 text-center font-semibold transition-colors ${
               activeTab === 'diary'
                 ? 'text-gray-900'
                 : 'text-gray-500 hover:text-gray-700'

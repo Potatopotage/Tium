@@ -54,4 +54,5 @@ export interface CropRefItem {
   growthPeriod: number;
   difficulty: number;
   visitCycle: number;
+  imageUrl: string;
 }

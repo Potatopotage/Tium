@@ -9,16 +9,16 @@ const CropDiagnosisResult = () => {
   const location = useLocation();
   const { showWarning } = useToast();
 
-  const { result, image } = location.state || {};
+  const { solutions, result, image } = location.state || {};
 
   useEffect(() => {
-    if (!result || !image) {
+    if (!result || !solutions || !image) {
       showWarning('잘못된 접근입니다. 다시 시도해주세요.');
       navigate(-1);
     }
   }, [result, image, navigate, showWarning]);
 
-  if (!result || !image) {
+  if (!result || !solutions || !image) {
     return null;
   }
 
@@ -52,6 +52,12 @@ const CropDiagnosisResult = () => {
           <div className='w-full max-w-xs rounded-2xl bg-white p-5 text-center shadow-md'>
             <p className='text-base text-gray-500'>진단 결과</p>
             <p className='mt-1 text-3xl font-bold text-red-500'>{result}</p>
+            <div className='mt-4 border-t border-gray-200 pt-4'>
+              <p className='text-base font-semibold text-gray-700'>해결책</p>
+              <p className='mt-1 text-sm leading-relaxed text-gray-600'>
+                {solutions}
+              </p>
+            </div>
           </div>
         </div>
         {/* --- 하단 버튼 그룹 --- */}

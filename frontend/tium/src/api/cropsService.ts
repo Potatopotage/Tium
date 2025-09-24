@@ -88,6 +88,7 @@ const dataURLtoFile = (dataUrl: string, filename: string): File => {
 
 interface DiagnosisResult {
   detections: string;
+  solutions: string;
 }
 
 export const analyzeCropImage = async (

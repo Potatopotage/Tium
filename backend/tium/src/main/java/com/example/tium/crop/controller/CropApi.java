@@ -7,11 +7,12 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.example.tium.common.response.ApiResponse;
 import com.example.tium.common.security.CustomUserPrincipal;
 import com.example.tium.crop.dto.request.CropRequest;
-import com.example.tium.crop.dto.request.CropSicknessRequest;
 import com.example.tium.crop.dto.request.CropUpdateRequest;
 import com.example.tium.crop.dto.response.CropResponse;
 import com.example.tium.crop.dto.response.CropSicknessResponse;
@@ -87,5 +88,5 @@ public interface CropApi {
 		@Parameter(hidden = true) @AuthenticationPrincipal CustomUserPrincipal principal,
 		@Parameter(description = "농장 ID") @PathVariable Long farmId,
 		@Parameter(description = "작물 ID") @PathVariable Long cropId,
-		@Parameter(description = "이미지 정보") @RequestBody CropSicknessRequest request);
+		@Parameter(description = "이미지 정보") @RequestPart(value = "image") MultipartFile image);
 }

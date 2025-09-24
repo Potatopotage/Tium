@@ -27,16 +27,26 @@ export const getWeekSincePlanted = (
   plantingDateStr: string,
   currentDate: Date
 ): number => {
-  const plantingDate = new Date(plantingDateStr);
-  // 시간, 분, 초를 0으로 설정하여 날짜만 비교
-  plantingDate.setHours(0, 0, 0, 0);
-  currentDate.setHours(0, 0, 0, 0);
+  // YYYY-MM-DD 또는 YYYY-MM-DDTHH:mm:ss 형태를 안전하게 로컬 날짜로 파싱
+  const isoDateOnly = plantingDateStr.slice(0, 10);
+  const [yearStr, monthStr, dayStr] = isoDateOnly.split('-');
+  const year = Number(yearStr);
+  const month = Number(monthStr) - 1; // 0-based
+  const day = Number(dayStr);
 
-  const diffTime = currentDate.getTime() - plantingDate.getTime();
-  const diffDays = Math.floor(diffTime / (1000 * 3600 * 24));
+  const plantingLocal = new Date(year, month, day); // 로컬 자정
+  const currentLocal = new Date(
+    currentDate.getFullYear(),
+    currentDate.getMonth(),
+    currentDate.getDate()
+  );
+
+  const diffTime = currentLocal.getTime() - plantingLocal.getTime();
+  const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
   const weekNumber = Math.floor(diffDays / 7) + 1;
 
-  return weekNumber;
+  // 서버 유효성(최소 1주차)에 맞춰 보정
+  return Math.max(1, weekNumber);
 };
 
 /**
