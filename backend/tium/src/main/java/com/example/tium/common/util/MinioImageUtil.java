@@ -38,7 +38,7 @@ public class MinioImageUtil {
 
 	private final MinioClient minioClient;
 
-	@Value("${minio.endpoint}")
+	@Value("${minio.public-endpoint}")
 	private String minioEndpoint;
 
 	@Value("${minio.bucket-name}")
