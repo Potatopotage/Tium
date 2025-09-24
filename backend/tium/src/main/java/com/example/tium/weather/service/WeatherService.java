@@ -44,26 +44,6 @@ public class WeatherService {
 				"http://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst?serviceKey=%s&numOfRows=1000&pageNo=1&dataType=XML&base_date=%s&base_time=%s&nx=%d&ny=%d",
 				apiKey, forecastTime.baseDate(), forecastTime.baseTime(), grid.nx(), grid.ny()
 			);
-			log.debug("기상청 API 호출 URL: {}", apiUrl);
-
-			String xmlResponse = restClient.get()
-				.uri(uriBuilder -> uriBuilder
-					.scheme("http")
-					.host("apis.data.go.kr")
-					.path("/1360000/VilageFcstInfoService_2.0/getVilageFcst")
-					.queryParam("serviceKey", apiKey)
-					.queryParam("numOfRows", "1000")
-					.queryParam("pageNo", "1")
-					.queryParam("dataType", "XML")
-					.queryParam("base_date", forecastTime.baseDate())
-					.queryParam("base_time", forecastTime.baseTime())
-					.queryParam("nx", grid.nx())
-					.queryParam("ny", grid.ny())
-					.build())
-				.retrieve()
-				.body(String.class);
-
-			log.debug("XML 응답: {}", xmlResponse);
 
 			KmaApiResponse response = restClient.get()
 				.uri(uriBuilder -> uriBuilder
@@ -71,7 +51,7 @@ public class WeatherService {
 					.host("apis.data.go.kr")
 					.path("/1360000/VilageFcstInfoService_2.0/getVilageFcst")
 					.queryParam("serviceKey", apiKey)
-					.queryParam("numOfRows", "1000")
+					.queryParam("numOfRows", "10")
 					.queryParam("pageNo", "1")
 					.queryParam("dataType", "XML")
 					.queryParam("base_date", forecastTime.baseDate())
