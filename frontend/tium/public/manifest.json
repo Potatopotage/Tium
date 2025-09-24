@@ -4,7 +4,7 @@
   "start_url": ".",
   "display": "standalone",
   "background_color": "#FFFFFF",
-  "theme_color": "#8ECC2C",
+  "theme_color": "#FFFFFF",
   "description": "스마트한 추천과 작물 관리를 받아보세요.",
   "icons": [
     {

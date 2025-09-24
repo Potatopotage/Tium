@@ -13,12 +13,12 @@ import garlicImage from '../../assets/crops/garlic.jpg';
 
 // 진단 가능한 작물 목록
 const DIAGNOSIS_SUPPORTED_CROPS = [
-  '고추(보통재배)',
+  '고추',
   '오이',
-  '토마토, 방울토마토',
+  '토마토',
   '파프리카',
-  '딸기(사계성여름재배)',
-  '포도(무가온)',
+  '딸기',
+  '포도',
 ];
 
 const CropDetail = () => {
