@@ -151,18 +151,19 @@ export const useTaskListManager = () => {
       const date = new Date();
 
       try {
-        // 오늘 날짜에 해당하는 기존 할 일 목록 불러오기
-        const response = await getTaskList(cropId, date, plantingDate);
         let existingContents: { checked: boolean; text: string }[] = [];
 
-        if (response.success && response.content) {
-          existingContents = response.content.content;
-        } else if (
-          isAxiosError(response) &&
-          response.response?.status !== 404
-        ) {
-          // 404(목록 없음)가 아닌 다른 에러일 경우 실패 처리
-          throw new Error('기존 할 일 목록을 불러오지 못했습니다.');
+        try {
+          const response = await getTaskList(cropId, date, plantingDate);
+          if (response.success && response.content) {
+            existingContents = response.content.content || [];
+          }
+        } catch (err) {
+          if (isAxiosError(err) && err.response?.status === 404) {
+            console.log('기존 할 일이 없어(404) 새 목록을 생성합니다.');
+          } else {
+            throw err;
+          }
         }
 
         // 새로운 할 일 추가
@@ -174,6 +175,7 @@ export const useTaskListManager = () => {
           contents: updatedContents,
         };
 
+        // 기존 목록에 새 할 일을 더해 서버에 전송
         const upsertResponse = await postOrUpdateTasks(cropId, requestData);
         if (upsertResponse.success) {
           showSuccess('나의 할 일에 추가되었습니다.');

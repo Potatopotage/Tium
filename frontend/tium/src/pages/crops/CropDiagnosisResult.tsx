@@ -22,9 +22,8 @@ const CropDiagnosisResult = () => {
     return null;
   }
 
-  const handleViewSolution = () => {
-    // TODO: 병해충 상세 정보 페이지로 이동
-    alert(`'${result}'에 대한 대처법 페이지로 이동합니다.`);
+  const handleGoHome = () => {
+    navigate('/');
   };
 
   const handleRetake = () => {
@@ -33,14 +32,15 @@ const CropDiagnosisResult = () => {
 
   return (
     <CenterLayout>
-      <div className='flex h-full flex-col p-4'>
-        <h1 className='text-center text-xl font-bold text-gray-800'>
+      <div className='flex h-full flex-col justify-between p-6'>
+        {/* --- 상단 제목 --- */}
+        <h1 className='text-center text-2xl font-bold text-gray-800'>
           AI 분석 결과
         </h1>
-
-        <div className='flex flex-1 flex-col items-center justify-center gap-4 py-4'>
+        {/* --- 중간 컨텐츠 --- */}
+        <div className='flex flex-col items-center justify-center gap-5 py-4'>
           {/* 촬영된 이미지 미리보기 */}
-          <div className='w-full max-w-sm overflow-hidden rounded-lg shadow-lg'>
+          <div className='w-full max-w-xs overflow-hidden rounded-2xl shadow-lg'>
             <img
               src={image}
               alt='분석된 작물 이미지'
@@ -49,16 +49,22 @@ const CropDiagnosisResult = () => {
           </div>
 
           {/* 분석 결과 표시 */}
-          <div className='w-full max-w-sm rounded-lg bg-white p-4 text-center shadow-md'>
-            <p className='text-sm text-gray-500'>진단 결과</p>
-            <p className='mt-1 text-2xl font-bold text-red-500'>{result}</p>
+          <div className='w-full max-w-xs rounded-2xl bg-white p-5 text-center shadow-md'>
+            <p className='text-base text-gray-500'>진단 결과</p>
+            <p className='mt-1 text-3xl font-bold text-red-500'>{result}</p>
           </div>
         </div>
-
-        <div className='flex flex-col gap-3'>
-          <Button onClick={handleViewSolution}>대처법 알아보기</Button>
-          <Button onClick={handleRetake} backgroundColor='#808080'>
+        {/* --- 하단 버튼 그룹 --- */}
+        <div className='flex flex-row gap-4'>
+          <Button
+            onClick={handleRetake}
+            backgroundColor='#808080'
+            className='flex-1'
+          >
             다시 촬영하기
+          </Button>
+          <Button onClick={handleGoHome} className='flex-1'>
+            홈으로 가기
           </Button>
         </div>
       </div>

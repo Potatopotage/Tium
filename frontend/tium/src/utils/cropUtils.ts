@@ -13,8 +13,8 @@ export const formatCropName = (name: string): string => {
     return name.substring(0, parenthesisIndex).trim();
   }
 
-  // '(' 문자가 없다면, 원래 이름을 그대로 반환합니다.
-  return name;
+  // 콤마도 자름
+  return name.split(/[,(]/)[0].trim();
 };
 
 /**

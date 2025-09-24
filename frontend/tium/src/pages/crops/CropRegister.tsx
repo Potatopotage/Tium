@@ -1,6 +1,7 @@
 import CenterLayout from '../../layout/CenterLayout';
 import { useCropRegisterFrom } from '../../hooks/crops/useCropRegister';
 import { useParams, useSearchParams } from 'react-router-dom';
+import { formatCropName } from '../../utils/cropUtils';
 import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
 
@@ -27,7 +28,9 @@ const CropRegister = () => {
     <CenterLayout>
       <div className='flex h-full flex-col items-center justify-start p-4'>
         <div className='w-full max-w-sm'>
-          <h2 className='mt-12 text-3xl font-bold text-gray-900'>{cropName}</h2>
+          <h2 className='mt-12 text-3xl font-bold text-gray-900'>
+            {formatCropName(cropName)}
+          </h2>
           <p className='mt-2 text-lg text-gray-600'>
             상세 정보를 입력해주세요.
           </p>
