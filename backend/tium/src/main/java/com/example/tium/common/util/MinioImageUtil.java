@@ -38,8 +38,10 @@ public class MinioImageUtil {
 
 	private final MinioClient minioClient;
 
+	@Value("${minio.endpoint}")
+	private String internalEndpoint;
 	@Value("${minio.public-endpoint}")
-	private String minioEndpoint;
+	private String publicEndpoint;
 
 	@Value("${minio.bucket-name}")
 	private String bucketName;
@@ -124,7 +126,7 @@ public class MinioImageUtil {
 		try {
 			String encodedFileName = URLEncoder.encode(fileName, StandardCharsets.UTF_8)
 				.replace("+", "%20");
-			return String.format("%s/%s/%s", minioEndpoint, bucketName, encodedFileName);
+			return String.format("%s/%s/%s", publicEndpoint, bucketName, encodedFileName);
 		} catch (Exception e) {
 			throw new BusinessException(CommonErrorCode.IMAGE_UPLOAD_FAILED, "URL 생성에 실패했습니다.", e);
 		}
@@ -132,7 +134,7 @@ public class MinioImageUtil {
 
 	private String extractFileNameFromUrl(String imageUrl) {
 		try {
-			String baseUrl = String.format("%s/%s/", minioEndpoint, bucketName);
+			String baseUrl = String.format("%s/%s/", publicEndpoint, bucketName);
 			if (!imageUrl.startsWith(baseUrl)) {
 				throw new BusinessException(CommonErrorCode.INVALID_MINIO_URL);
 			}
@@ -158,13 +160,15 @@ public class MinioImageUtil {
 		try {
 			String fileName = extractFileNameFromUrl(imageUrl);
 
-			return minioClient.getPresignedObjectUrl(
+			String presignedUrl = minioClient.getPresignedObjectUrl(
 				GetPresignedObjectUrlArgs.builder()
 					.method(Method.GET)
 					.bucket(bucketName)
 					.object(fileName)
 					.expiry(expiryHours, TimeUnit.HOURS)
 					.build());
+
+			return presignedUrl.replace(internalEndpoint, publicEndpoint);
 
 		} catch (BusinessException e) {
 			throw e;
