@@ -19,7 +19,7 @@ const CropAdviceCard = ({ onRecommendClick }: CropAdviceCardProps) => {
 
       <div className='w-full space-y-4'>
         <div className='flex items-center space-x-3'>
-          <div className='flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-lg text-green-600'>
+          <div className='flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-slate-50 text-lg text-green-600'>
             <svg
               xmlns='http://www.w3.org/2000/svg'
               className='h-5 w-5'
@@ -38,7 +38,7 @@ const CropAdviceCard = ({ onRecommendClick }: CropAdviceCardProps) => {
           </span>
         </div>
         <div className='flex items-center space-x-3'>
-          <div className='flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-lg text-green-600'>
+          <div className='flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-slate-50 text-lg text-green-600'>
             <svg
               xmlns='http://www.w3.org/2000/svg'
               className='h-5 w-5'
@@ -60,7 +60,7 @@ const CropAdviceCard = ({ onRecommendClick }: CropAdviceCardProps) => {
         </div>
 
         <div className='flex items-center space-x-3'>
-          <div className='flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-lg text-green-600'>
+          <div className='flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-slate-50 text-lg text-green-600'>
             <svg
               xmlns='http://www.w3.org/2000/svg'
               className='h-5 w-5'

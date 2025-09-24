@@ -12,13 +12,16 @@ const Step4_Difficulty = ({ onAnswer }: Step4_DifficultyProps) => {
   };
 
   return (
-    <div className='flex h-full flex-col items-center justify-center'>
-      <div className='mb-1 text-center'>
-        <h2 className='mb-8 text-balance text-2xl font-bold text-gray-800'>
-          선호하는 재배 난이도가 있나요?
+    <div className='mt-8 flex h-full flex-col items-center md:mt-10'>
+      <div className='mb-6 mt-3 text-center md:mb-8'>
+        <h2 className='text-balance text-2xl font-bold text-gray-800'>
+          선호하는
+        </h2>{' '}
+        <h2 className='text-balance text-2xl font-bold text-gray-800'>
+          재배 난이도가 있나요?
         </h2>
       </div>
-      <div className='w-full max-w-xs space-y-3'>
+      <div className='my-10 w-full max-w-xs space-y-3 md:my-12'>
         <button
           onClick={() => handleSelect('상')}
           className='w-full rounded-lg border bg-gray-100 p-4 text-lg font-semibold text-gray-700 shadow-sm transition hover:border-green-500 hover:bg-green-50'

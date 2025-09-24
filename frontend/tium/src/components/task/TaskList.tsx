@@ -6,7 +6,6 @@ import {
 } from '../../utils/cropUtils';
 import type { UITask } from '../../types/task';
 import TaskItem from './TaskItem';
-import TaskItemSkeleton from './TaskItemSkeleton';
 
 interface TaskListProps {
   cropId: number;

@@ -53,15 +53,18 @@ const Step3_Dislike = ({ onAnswer, preferredCrops }: Step3_DislikeProps) => {
   };
 
   return (
-    <div className='flex h-full flex-col items-center'>
-      <div className='text-center'>
+    <div className='mt-8 flex h-full flex-col items-center md:mt-10'>
+      <div className='mb-6 mt-3 text-center md:mb-8'>
         <h2 className='text-balance text-2xl font-bold text-gray-800'>
-          특별히 선호하지 않는 종류가 있나요?
+          특별히 선호하지 않는
+        </h2>{' '}
+        <h2 className='text-balance text-2xl font-bold text-gray-800'>
+          종류가 있나요?
         </h2>
         <p className='mt-2 text-gray-500'>여러 개 선택할 수 있어요.</p>
       </div>
 
-      <div className='my-8 flex flex-wrap justify-center gap-3'>
+      <div className='my-10 flex flex-wrap justify-center gap-3 md:my-12'>
         {options.map((category) => (
           <button
             key={category}
@@ -77,10 +80,15 @@ const Step3_Dislike = ({ onAnswer, preferredCrops }: Step3_DislikeProps) => {
         ))}
       </div>
 
-      <div className='mt-auto w-full max-w-xs space-y-2'>
+      <div className='mt-10 w-full max-w-xs space-y-2 md:mt-12'>
         <button
           onClick={handleSubmit}
-          className='w-full rounded-lg bg-[#8ECC2C] p-3 text-lg font-bold text-white shadow-md'
+          disabled={selected.length === 0}
+          className={`w-full rounded-lg p-3 text-lg font-bold text-white shadow-md transition ${
+            selected.length > 0
+              ? 'bg-gray-500'
+              : 'cursor-not-allowed bg-gray-300'
+          }`}
         >
           다음
         </button>

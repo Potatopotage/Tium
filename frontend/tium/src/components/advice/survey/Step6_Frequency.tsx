@@ -16,17 +16,20 @@ const Step6_Frequency = ({ onAnswer }: Step6_FrequencyProps) => {
   };
 
   return (
-    <div className='flex h-full flex-col items-center justify-between'>
-      <div className='mb-1 text-center'>
+    <div className='mt-8 flex h-full flex-col items-center md:mt-10'>
+      <div className='mb-6 mt-3 text-center md:mb-8'>
         <h2 className='text-balance text-2xl font-bold text-gray-800'>
-          일주일에 몇 번 방문할 수 있나요?
+          일주일에 몇 번
+        </h2>{' '}
+        <h2 className='text-balance text-2xl font-bold text-gray-800'>
+          방문할 수 있나요?
         </h2>
-        <p className='mb-5 mt-2 text-balance text-gray-500'>
+        <p className='mt-2 text-balance text-gray-500'>
           예상 방문 주기를 알려주세요.
         </p>
       </div>
 
-      <div className='w-full max-w-xs space-y-3'>
+      <div className='my-10 w-full max-w-xs space-y-3 md:my-12'>
         <button
           onClick={() => handleSelect('주 1회 미만')}
           className='w-full rounded-lg border bg-gray-100 p-4 text-lg font-semibold text-gray-700 shadow-sm transition hover:border-green-500 hover:bg-green-50'
