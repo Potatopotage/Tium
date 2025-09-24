@@ -1,7 +1,8 @@
 import { useCropRefStore } from '../../store/useCropRefStore';
+import type { CropRefItem } from '../../types/crops';
 
 interface UseCropRefReturn {
-  cropRefs: any[];
+  cropRefs: CropRefItem[];
   isLoading: boolean;
   error: string | null;
   isLoaded: boolean;
