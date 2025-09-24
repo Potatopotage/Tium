@@ -59,10 +59,13 @@ const CropSurveyResultPage = () => {
       <div className='py-8'>
         <div className='text-center'>
           <h1 className='text-balance text-2xl font-bold text-gray-800'>
-            🌱 당신만을 위한 추천 작물
+            당신만을 위한 추천 작물
           </h1>
           <p className='text-md mt-3 text-balance text-gray-500'>
-            설문 결과를 바탕으로 최고의 궁합을 자랑하는 작물들을 골라봤어요.
+            설문 결과를 바탕으로 최고의 궁합을
+          </p>
+          <p className='text-md text-balance text-gray-500'>
+            자랑하는 작물들을 골라봤어요.
           </p>
         </div>
 
@@ -75,7 +78,7 @@ const CropSurveyResultPage = () => {
               {/* 순위와 작물 정보 컨테이너 */}
               <div className='flex items-center space-x-6'>
                 {/* 순위 */}
-                <div className='flex h-10 w-10 items-center justify-center rounded-full bg-white text-xl font-bold text-gray-600 shadow-sm'>
+                <div className='text-xl font-bold text-gray-600'>
                   {index + 1}
                 </div>
 
@@ -96,7 +99,8 @@ const CropSurveyResultPage = () => {
               {/* 작물 심기 버튼 */}
               <button
                 onClick={() => handlePlantClick(crop)}
-                className='flex items-center space-x-2 rounded-full bg-our-green px-5 py-2 font-semibold text-white transition-colors duration-200 hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2'
+                aria-label='심기'
+                className='inline-flex h-10 w-10 items-center justify-center rounded-full bg-our-green p-0 text-white transition-colors duration-200 hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2'
               >
                 <svg
                   xmlns='http://www.w3.org/2000/svg'
@@ -106,12 +110,11 @@ const CropSurveyResultPage = () => {
                   strokeWidth='2'
                   strokeLinecap='round'
                   strokeLinejoin='round'
-                  className='h-4 w-4 shrink-0'
+                  className='h-5 w-5 shrink-0'
                 >
                   <path d='M12 5v14' />
                   <path d='M5 12h14' />
                 </svg>
-                <span className='mt-1'>심기</span>
               </button>
             </div>
           ))}

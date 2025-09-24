@@ -41,23 +41,26 @@ const Step2_Prefer = ({ onAnswer }: Step2_PreferProps) => {
   };
 
   return (
-    <div className='flex h-full flex-col items-center'>
-      <div className='text-center'>
+    <div className='mt-8 flex h-full flex-col items-center md:mt-10'>
+      <div className='mb-6 mt-3 text-center md:mb-8'>
         <h2 className='text-balance text-2xl font-bold text-gray-800'>
-          선호하는 작물 종류를 선택해주세요.
+          선호하는 작물 종류를
+        </h2>{' '}
+        <h2 className='text-balance text-2xl font-bold text-gray-800'>
+          선택해주세요.
         </h2>
         <p className='mt-2 text-gray-500'>여러 개 선택할 수 있어요.</p>
       </div>
 
       {/* 카테고리 버튼 목록 */}
-      <div className='my-8 flex flex-wrap justify-center gap-3'>
+      <div className='my-10 flex flex-wrap justify-center gap-3 md:my-12'>
         {options.map((category) => (
           <button
             key={category}
             onClick={() => handleCategoryClick(category)}
             className={`rounded-full px-4 py-2 text-base font-semibold transition ${
               selected.includes(category)
-                ? 'bg-green-500 text-white shadow-md'
+                ? 'bg-our-green text-white shadow-md'
                 : 'bg-gray-100 text-gray-700'
             }`}
           >
@@ -67,10 +70,15 @@ const Step2_Prefer = ({ onAnswer }: Step2_PreferProps) => {
       </div>
 
       {/* 하단 버튼 영역 */}
-      <div className='mt-auto w-full max-w-xs space-y-2'>
+      <div className='mt-10 w-full max-w-xs space-y-2 md:mt-12'>
         <button
           onClick={handleSubmit}
-          className='w-full rounded-lg bg-[#8ECC2C] p-3 text-lg font-bold text-white shadow-md'
+          disabled={selected.length === 0}
+          className={`w-full rounded-lg p-3 text-lg font-bold text-white shadow-md transition ${
+            selected.length > 0
+              ? 'bg-gray-500'
+              : 'cursor-not-allowed bg-gray-300'
+          }`}
         >
           다음
         </button>
