@@ -9,6 +9,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -18,9 +19,11 @@ import org.springframework.web.multipart.MultipartFile;
 import com.example.tium.common.exception.BusinessException;
 import com.example.tium.common.exception.CommonErrorCode;
 
+import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
+import io.minio.http.Method;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -145,5 +148,30 @@ public class MinioImageUtil {
 			.bucket(bucketName)
 			.object(fileName)
 			.build());
+	}
+
+	public String generatePresignedUrl(String imageUrl, int expiryHours) {
+		if (imageUrl == null || imageUrl.trim().isEmpty()) {
+			return null;
+		}
+
+		try {
+			String fileName = extractFileNameFromUrl(imageUrl);
+
+			return minioClient.getPresignedObjectUrl(
+				GetPresignedObjectUrlArgs.builder()
+					.method(Method.GET)
+					.bucket(bucketName)
+					.object(fileName)
+					.expiry(expiryHours, TimeUnit.HOURS)
+					.build());
+
+		} catch (BusinessException e) {
+			throw e;
+		} catch (Exception e) {
+			log.error("Presigned URL 생성 실패: {}", e.getMessage(), e);
+			throw new BusinessException(CommonErrorCode.IMAGE_UPLOAD_FAILED,
+				"Presigned URL 생성에 실패했습니다: " + e.getMessage(), e);
+		}
 	}
 }
