@@ -1,5 +1,6 @@
 package com.example.tium.recommend.service;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -32,7 +33,7 @@ import com.example.tium.recommend.dto.response.TaskRecommendResponse;
 import com.example.tium.recommend.entity.Survey;
 import com.example.tium.recommend.exception.RecommendErrorCode;
 import com.example.tium.recommend.repository.SurveyRepository;
-import com.example.tium.task.entity.Task;
+import com.example.tium.recommend.vo.RecommendedContent;
 import com.example.tium.task.repository.TaskRepository;
 import com.example.tium.task.vo.Content;
 import com.example.tium.weather.service.WeatherService;
@@ -63,7 +64,7 @@ public class RecommendService {
 	private final JsonConverter jsonConverter;
 	private final RedisTemplate<String, Object> redisTemplate;
 
-	private static final TypeReference<List<Content>> CONTENT_LIST_TYPE = new TypeReference<>() {
+	private static final TypeReference<List<RecommendedContent>> CONTENT_LIST_TYPE = new TypeReference<>() {
 	};
 
 	@Transactional
@@ -87,8 +88,9 @@ public class RecommendService {
 		if (!isRecommendRequestAllowed(crop)) {
 			return TaskRecommendResponse.builder()
 				.date(LocalDateTime.now())
-				.contents(jsonConverter.fromJson((String)redisTemplate.opsForValue().get("task_recommend:" + cropId),
-					CONTENT_LIST_TYPE))
+				.recommendedContents(
+					jsonConverter.fromJson((String)redisTemplate.opsForValue().get("task_recommend:" + cropId),
+						CONTENT_LIST_TYPE))
 				.build();
 		}
 
@@ -115,23 +117,52 @@ public class RecommendService {
 			.retrieve()
 			.body(RagChecklistResponse.class);
 
-		List<Content> contents = rawContents.checklist()
+		List<RecommendedContent> recommendedContents = rawContents.checklist()
 			.stream()
-			.map(r -> new Content(
-				r.get("checked").equals("false") ? false : true,
+			.map(r -> new RecommendedContent(
+				false,
 				r.get("task"),
 				r.get("comment")
 			))
 			.collect(Collectors.toList());
-		String json = jsonConverter.toJson(contents);
+		String json = jsonConverter.toJson(recommendedContents);
 
-		redisTemplate.opsForValue().set("task_recommend:" + cropId, json, RECOMMEND_COOLDOWN_HOURS, TimeUnit.HOURS);
+		redisTemplate.opsForValue()
+			.set("task_recommend:" + cropId, json, RECOMMEND_COOLDOWN_HOURS * 3600000, TimeUnit.MILLISECONDS);
 
 		crop.updateLastRecommendTime();
 		return TaskRecommendResponse.builder()
 			.date(LocalDateTime.now())
-			.contents(contents)
+			.recommendedContents(recommendedContents)
 			.build();
+	}
+
+	public void updateAddedFieldFromRecommendedContent(Long cropId, List<Content> contents) {
+		String redisKey = "task_recommend:" + cropId;
+		if (!redisTemplate.hasKey(redisKey)) {
+			return;
+		}
+
+		// 최근에 새로 추가된 Task가 추천 목록에 있던 것이라면 added 항목을 true로 변경
+		String rawRecommendedContents = (String)redisTemplate.opsForValue().get(redisKey);
+		List<RecommendedContent> modifiedContents = jsonConverter.fromJson(rawRecommendedContents, CONTENT_LIST_TYPE)
+			.stream().map(r -> {
+				Content lastContent = contents.get(contents.size() - 1);
+				if (r.getTask().equals(lastContent.getText())) {
+					return new RecommendedContent(true, r.getTask(), r.getComment());
+				}
+				return r;
+			}).toList();
+		String jsonContent = jsonConverter.toJson(modifiedContents);
+
+		// 추천 쿨타임을 다시 계산하여 Redis에 저장된 정보 수정
+		Crop crop = cropRepository.findById(cropId)
+			.orElseThrow(() -> new BusinessException(CropErrorCode.CROP_NOT_FOUND));
+		long secondDiff = Duration.between(crop.getLastTaskRecommendTime(), LocalDateTime.now()).toMillis();
+
+		redisTemplate.delete(redisKey);
+		redisTemplate.opsForValue()
+			.set(redisKey, jsonContent, RECOMMEND_COOLDOWN_HOURS * 3600000 - secondDiff, TimeUnit.MILLISECONDS);
 	}
 
 	public boolean isRecommendRequestAllowed(Crop crop) {
