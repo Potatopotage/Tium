@@ -2,6 +2,7 @@ package com.example.tium.crop.controller;
 
 import java.util.List;
 
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -13,12 +14,13 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.example.tium.common.response.ApiResponse;
 import com.example.tium.common.security.CustomUserPrincipal;
 import com.example.tium.crop.dto.request.CropRequest;
-import com.example.tium.crop.dto.request.CropSicknessRequest;
 import com.example.tium.crop.dto.request.CropUpdateRequest;
 import com.example.tium.crop.dto.response.CropResponse;
 import com.example.tium.crop.dto.response.CropSicknessResponse;
@@ -118,15 +120,15 @@ public class CropController implements CropApi {
 		return ResponseEntity.ok(ApiResponse.success("추천 작물이 등록되었습니다."));
 	}
 
-	@PostMapping("/{cropId}/sickness")
+	@PostMapping(value = "/{cropId}/sickness", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE})
 	public ResponseEntity<ApiResponse<CropSicknessResponse>> classificateCropSickness(
 		@AuthenticationPrincipal CustomUserPrincipal principal,
 		@PathVariable Long farmId,
 		@PathVariable Long cropId,
-		@Valid @RequestBody CropSicknessRequest request) {
+		@RequestPart(value = "image") MultipartFile image) {
 		return ResponseEntity.ok(
 			ApiResponse.success("병해충 분류가 완료되었습니다.",
-				cropService.classificateCropSickness(principal.getUserId(), farmId, cropId, request))
+				cropService.classificateCropSickness(principal.getUserId(), farmId, cropId, image))
 		);
 	}
 }
