@@ -1,7 +1,9 @@
 package com.example.tium.task.service;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +30,8 @@ public class TaskService {
 	private final TaskRepository taskRepository;
 	private final CropService cropService;
 	private final JsonConverter contentConverter;
+
+	private final RedisTemplate<String, Object> redisTemplate;
 
 	public List<TaskResponse> getAllTasks(Long userId, Long cropId) {
 		cropService.validateCropOwnership(cropId, userId);
@@ -67,7 +71,13 @@ public class TaskService {
 			.content(jsonContent)
 			.build();
 
+		if (redisTemplate.hasKey("task_recommend:" + cropId)) {
+			redisTemplate.delete("task_recommend:" + cropId);
+			redisTemplate.opsForValue().set("task_recommend:" + cropId, jsonContent, 1, TimeUnit.HOURS);
+		}
+
 		taskRepository.save(updatedTask);
+
 	}
 
 	private void validateTaskOwnership(Task task, Long cropId) {
