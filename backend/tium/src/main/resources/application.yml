@@ -41,12 +41,11 @@ spring:
 
 # minio 설정
 minio:
-  enabled: ${MINIO_ENABLED:true}
-  endpoint: ${MINIO_ENDPOINT:http://localhost:7000}        # MinioClient 연결용
-  public-endpoint: ${MINIO_PUBLIC_ENDPOINT:https://j13a102.p.ssafy.io/minio}  # 외부 URL 생성용
-  access-key: ${MINIO_ACCESS_KEY:minioadmin}
-  secret-key: ${MINIO_SECRET_KEY:minioadmin}
-  bucket-name: ${MINIO_BUCKET_NAME:images}
+  endpoint: ${MINIO_ENDPOINT}        # MinioClient 연결용
+  public-endpoint: ${MINIO_PUBLIC_ENDPOINT}  # 외부 URL 생성용
+  access-key: ${MINIO_ACCESS_KEY}
+  secret-key: ${MINIO_SECRET_KEY}
+  bucket-name: ${MINIO_BUCKET_NAME}
 
 # JWT 설정
 jwt:
