@@ -15,7 +15,9 @@ const TaskCard = ({ title, description, onAddClick }: TaskCardProps) => {
         <div className='flex items-center space-x-2'>
           <h3 className='text-lg font-bold text-gray-900'>{title}</h3>
         </div>
-        <p className='mt-1 text-sm text-gray-500'>{description}</p>
+        <div>
+          <p className='mt-1 text-sm text-gray-500'>{description}</p>
+        </div>
       </div>
       <button
         onClick={onAddClick}

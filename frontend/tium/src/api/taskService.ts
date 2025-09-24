@@ -4,8 +4,8 @@ import type { ApiResponse } from '../types/api';
 import type {
   ApiTaskItem,
   TaskRequest,
-  AITask,
   TaskRecommendationRequest,
+  TaskRecommendationServerResponse,
 } from '../types/task';
 
 /**
@@ -48,8 +48,10 @@ export const postOrUpdateTasks = async (
 export const getRecommendedTasks = async (
   cropId: number,
   data: TaskRecommendationRequest
-): Promise<ApiResponse<AITask[]>> => {
-  const response = await apiClient.post<ApiResponse<AITask[]>>(
+): Promise<ApiResponse<TaskRecommendationServerResponse>> => {
+  const response = await apiClient.post<
+    ApiResponse<TaskRecommendationServerResponse>
+  >(
     `/crops/${cropId}/task-recom`,
     data
   );

@@ -12,10 +12,11 @@ export interface UITask {
   checked: boolean;
 }
 
-// API 에서 받아오는 데이터 타입
+// API 에서 받아오는/보내는 데이터 타입 (백엔드 스키마와 일치)
 interface ContentItem {
   checked: boolean;
-  text: string;
+  task: string;
+  comment: string;
 }
 
 export interface ApiTaskItem {
@@ -35,4 +36,16 @@ export interface TaskRecommendationRequest {
   userData: {
     [key: string]: any;
   };
+}
+
+// AI 추천 응답 타입
+export interface TaskRecommendationContentItem {
+  checked: boolean;
+  task: string;
+  comment: string;
+}
+
+export interface TaskRecommendationServerResponse {
+  date: string;
+  contents: TaskRecommendationContentItem[];
 }
