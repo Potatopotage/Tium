@@ -21,6 +21,7 @@ const TaskAdvice = ({ onAddClick }: TaskAdviceProps) => {
     error,
     handleSelectCrop,
     handleBackToSelection,
+    markRecommendedAsAdded,
   } = useTaskAdvice();
 
   return (
@@ -76,7 +77,12 @@ const TaskAdvice = ({ onAddClick }: TaskAdviceProps) => {
                 key={task.id}
                 title={task.title}
                 description={task.description}
-                onAddClick={() => onAddClick(task, selectedCrop)}
+                added={task.added}
+                onAddClick={() => {
+                  onAddClick(task, selectedCrop);
+                  // 낙관적 업데이트: 즉시 버튼 숨김
+                  markRecommendedAsAdded(task.title);
+                }}
               />
             ))
           ) : (

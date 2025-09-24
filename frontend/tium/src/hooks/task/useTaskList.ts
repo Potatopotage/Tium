@@ -37,7 +37,7 @@ export const useTaskList = (
 
           const transformedTasks = taskGroup.content.map((item, index) => ({
             id: `${taskGroup.id}-${index}`,
-            text: item.task || `할 일 ${taskGroup.id}-${index + 1}`,
+            text: item.text || `할 일 ${taskGroup.id}-${index + 1}`,
             checked: item.checked,
           }));
           setTasks(transformedTasks);
@@ -71,8 +71,7 @@ export const useTaskList = (
             task.text && task.text.trim().length > 0 ? task.text : '-';
           return {
             checked: task.checked,
-            task: textValue,
-            comment: textValue,
+            text: textValue,
           };
         }),
       };
@@ -152,14 +151,17 @@ export const useTaskListManager = () => {
   const { showSuccess, showError } = useToast();
 
   const addTaskFromRecommendation = useCallback(
-    async (cropId: number, plantingDate: string, newTaskText: string) => {
+    async (
+      cropId: number,
+      plantingDate: string,
+      newTaskText: string
+    ) => {
       const date = new Date();
 
       try {
         let existingContents: {
           checked: boolean;
-          task: string;
-          comment: string;
+          text: string;
         }[] = [];
 
         try {
@@ -178,8 +180,7 @@ export const useTaskListManager = () => {
         // 새로운 할 일 추가
         const newContent = {
           checked: false,
-          task: newTaskText,
-          comment: newTaskText,
+          text: newTaskText,
         };
         const updatedContents = [...existingContents, newContent];
 
