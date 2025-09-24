@@ -29,7 +29,18 @@ public class CropRefService {
 		List<CropRef> cropRefs = cropRefRepository.findAll();
 		List<CropRefResponse> cropRefResponses = new ArrayList<>();
 		for (CropRef cropRef : cropRefs) {
-			cropRefResponses.add(CropRefResponse.from(cropRef, cropCategoryService.getCropCategories(cropRef)));
+			String presignedUrl = minioImageUtil.generatePresignedUrl(cropRef.getImageUrl(), 168);
+			cropRefResponses.add(
+				CropRefResponse.builder()
+					.id(cropRef.getId())
+					.categories(cropCategoryService.getCropCategories(cropRef))
+					.cropName(cropRef.getCropName())
+					.sowingTime(cropRef.getSowingTime())
+					.growthPeriod(cropRef.getGrowthPeriod())
+					.difficulty(cropRef.getDifficulty())
+					.visitCycle(cropRef.getVisitCycle())
+					.imageUrl(presignedUrl)
+					.build());
 		}
 		return cropRefResponses;
 	}
@@ -59,15 +70,12 @@ public class CropRefService {
 		CropRef cropRef = cropRefRepository.findById(cropRefId)
 			.orElseThrow(() -> new BusinessException(CropErrorCode.CROP_REF_NOT_FOUND));
 
-		String imageUrl = cropRef.getImageUrl(); // 기존 이미지 URL 유지
+		String imageUrl = cropRef.getImageUrl();
 
-		// 새 이미지가 제공된 경우에만 이미지 업데이트
 		if (request.imageUrl() != null && !request.imageUrl().isEmpty()) {
-			// 기존 이미지 삭제 (URL이 있는 경우)
 			if (cropRef.getImageUrl() != null && !cropRef.getImageUrl().isEmpty()) {
 				minioImageUtil.deleteImageByUrl(cropRef.getImageUrl());
 			}
-			// 새 이미지 업로드
 			imageUrl = minioImageUtil.uploadImage(request.imageUrl());
 		}
 
@@ -87,7 +95,6 @@ public class CropRefService {
 		CropRef cropRef = cropRefRepository.findById(cropRefId)
 			.orElseThrow(() -> new BusinessException(CropErrorCode.CROP_REF_NOT_FOUND));
 
-		// 이미지가 있는 경우 삭제
 		if (cropRef.getImageUrl() != null && !cropRef.getImageUrl().isEmpty()) {
 			minioImageUtil.deleteImageByUrl(cropRef.getImageUrl());
 		}
