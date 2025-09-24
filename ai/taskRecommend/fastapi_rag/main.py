@@ -8,6 +8,8 @@ import chromadb
 from fastapi import FastAPI, HTTPException, BackgroundTasks, Header, Depends
 from pydantic import BaseModel
 from pypdf import PdfReader
+import markdown  # 추가된 import
+from bs4 import BeautifulSoup  # HTML을 텍스트로 변환하기 위해 추가
 
 # LangChain 및 OpenAI 관련 임포트
 from langchain_openai import OpenAIEmbeddings, ChatOpenAI
@@ -50,7 +52,7 @@ SECRET_API_KEY = "your-secret-api-key-12345"
 async def verify_api_key(x_api_key: str = Header(...)):
     if x_api_key != SECRET_API_KEY:
         raise HTTPException(status_code=403, detail="Invalid API Key")
-    
+
 # --- Pydantic 모델 정의 ---
 class RagRequest(BaseModel):
     user_data: Dict[str, Any]
@@ -64,7 +66,31 @@ chat_model = None
 collection = None
 embed_func = None
 
-# --- 문서 처리 및 임베딩 함수 ---
+# --- Markdown 처리 함수 추가 ---
+def process_markdown_file(file_path: str) -> str:
+    """
+    Markdown 파일을 읽어서 순수 텍스트로 변환하는 함수
+    """
+    try:
+        with open(file_path, 'r', encoding='utf-8') as file:
+            markdown_content = file.read()
+
+        # Markdown을 HTML로 변환
+        html = markdown.markdown(markdown_content)
+
+        # HTML에서 태그 제거하여 순수 텍스트 추출
+        soup = BeautifulSoup(html, 'html.parser')
+        text = soup.get_text()
+
+        # 불필요한 공백과 줄바꿈 정리
+        text = '\n'.join(line.strip() for line in text.split('\n') if line.strip())
+
+        return text
+    except Exception as e:
+        logger.error(f"Markdown 파일 처리 중 오류 발생: {e}")
+        return ""
+
+# --- 문서 처리 및 임베딩 함수 (수정됨) ---
 def process_and_embed_documents():
     global collection, embed_func
     if not os.path.exists(DATA_DIR):
@@ -74,25 +100,42 @@ def process_and_embed_documents():
     logger.info(f"'{DATA_DIR}' 디렉토리에서 문서 스캔을 시작합니다...")
     text_splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)
 
+    logger.info(os.listdir(DATA_DIR))
     for idx, filename in enumerate(os.listdir(DATA_DIR)):
         file_path = os.path.join(DATA_DIR, filename)
+        content = ""
+
         try:
             if filename.lower().endswith('.pdf'):
+                # PDF 파일 처리
                 reader = PdfReader(file_path)
                 content = "\n".join(page.extract_text() for page in reader.pages if page.extract_text())
-                if content:
-                    chunks = text_splitter.split_text(content)
-                    chunk_ids = [f"{os.path.splitext(filename)[0]}-{i}" for i, _ in enumerate(chunks)]
-                    if chunks:
-                        logger.info(f"'{idx+1}. {filename}'에서 {len(chunks)}개의 청크를 생성하여 임베딩합니다...")
-                        embeddings = embed_func.embed_documents(chunks)
-                        collection.add(ids=chunk_ids, documents=chunks, embeddings=embeddings)
-                        logger.info(f"'{filename}' 처리 및 임베딩 완료.")
+            elif filename.lower().endswith('.md') or filename.lower().endswith('.markdown'):
+                # Markdown 파일 처리 (새로 추가)
+                content = process_markdown_file(file_path)
+            elif filename.lower().endswith('.txt'):
+                # 텍스트 파일 처리 (추가 옵션)
+                with open(file_path, 'r', encoding='utf-8') as file:
+                    content = file.read()
+
+            if content and content.strip():
+                chunks = text_splitter.split_text(content)
+                chunk_ids = [f"{os.path.splitext(filename)[0]}-{i}" for i, _ in enumerate(chunks)]
+
+                if chunks:
+                    logger.info(f"'{idx+1}. {filename}'에서 {len(chunks)}개의 청크를 생성하여 임베딩합니다...")
+                    embeddings = embed_func.embed_documents(chunks)
+                    collection.add(ids=chunk_ids, documents=chunks, embeddings=embeddings)
+                    logger.info(f"'{filename}' 처리 및 임베딩 완료.")
+            else:
+                logger.warning(f"파일 '{filename}'에서 유효한 내용을 찾을 수 없습니다.")
+
         except Exception as e:
             logger.error(f"파일 '{filename}' 처리 중 오류 발생: {e}", exc_info=True)
+
     logger.info("모든 문서의 임베딩 작업이 완료되었습니다.")
 
-# --- API 엔드포인트 ---
+# --- API 엔드포인트 (기존과 동일) ---
 
 @app.post("/rag/train", status_code=202, dependencies=[Depends(verify_api_key)])
 async def rag_train_endpoint(background_tasks: BackgroundTasks):
@@ -119,7 +162,11 @@ async def rag_checklist(request: RagRequest):
     try:
         query_embedding = embed_func.embed_query(query_text)
         results = collection.query(query_embeddings=[query_embedding], n_results=5)
-        documents = results.get('documents', [[]])[0]
+        documents_list = results.get('documents', [])
+        if documents_list and len(documents_list) > 0:
+            documents = documents_list[0]  # 첫 번째 문서의 전체 내용
+        else:
+            documents = []
         context = "\n---\n".join(documents) if documents else "관련 농작업 정보를 찾지 못했습니다."
 
         prompt = f"""[Persona]
@@ -130,7 +177,7 @@ async def rag_checklist(request: RagRequest):
 주어진 [상황 정보]와 [참고 자료]를 면밀히 분석하여 상호 연관성을 파악합니다.
 상황 정보 내 작업 이력을 검토하여 중복 작업을 피하고, 다음 단계에 필요한 작업을 우선 순위에 반영합니다.
 분석 내용을 바탕으로 오늘 수행해야 할 구체적인 농작업 목록을 3개 이상으로 요약합니다.
-각 작업 항목을 task(간단한 작업명), comment(30자 내 간결한 근거), checked(작업 완료 여부) 형식으로 구성합니다.
+각 작업 항목을 task(간단한 작업명), comment(30자 내 간결한 근거)형식으로 구성합니다.
 생성된 모든 작업 목록을 최종적으로 순수한 JSON 배열 형식으로만 구성합니다.
 
 
@@ -150,9 +197,9 @@ async def rag_checklist(request: RagRequest):
 출력:
 json
 [
-  {{"comment": "개화기 맑은 날씨로 수분 요구량 증가", "task": "물주기", "checked": false}},
-  {{"comment": "착과기 칼슘 부족으로 배꼽썩음병 예방", "task": "칼슘제 엽면살포", "checked": false}},
-  {{"comment": "개화기 순지르기로 착과 촉진 필요", "task": "곁순 정리", "checked": false}}
+  {{"comment": "개화기 맑은 날씨로 수분 요구량 증가", "task": "물주기"}},
+  {{"comment": "착과기 칼슘 부족으로 배꼽썩음병 예방", "task": "칼슘제 엽면살포"}},
+  {{"comment": "개화기 순지르기로 착과 촉진 필요", "task": "곁순 정리"}}
 ]
 
 
@@ -171,9 +218,9 @@ json
 출력:
 json
 [
-  {{"comment": "결구 초기 통풍 불량으로 습해 방지 필요", "task": "잡초 제거", "checked": false}},
-  {{"comment": "흐린 날씨로 곰팡이성 질병 발생 우려", "task": "친환경 살균제 살포", "checked": false}},
-  {{"comment": "결구 촉진을 위한 칼슘 공급 필요", "task": "액비 살포", "checked": false}}
+  {{"comment": "결구 초기 통풍 불량으로 습해 방지 필요", "task": "잡초 제거"}},
+  {{"comment": "흐린 날씨로 곰팡이성 질병 발생 우려", "task": "친환경 살균제 살포"}},
+  {{"comment": "결구 촉진을 위한 칼슘 공급 필요", "task": "액비 살포"}}
 ]
 
 
@@ -192,9 +239,9 @@ json
 출력:
 json
 [
-  {{"comment": "비로 인한 토양 피복재 손상 점검 필요", "task": "토양 피복 점검", "checked": false}},
-  {{"comment": "장마철 덩굴쪼김병 재발 위험 모니터링", "task": "병해 재점검", "checked": false}},
-  {{"comment": "덩이뿌리 비대기 시험 수확으로 크기 확인", "task": "시험 수확", "checked": false}}
+  {{"comment": "비로 인한 토양 피복재 손상 점검 필요", "task": "토양 피복 점검"}},
+  {{"comment": "장마철 덩굴쪼김병 재발 위험 모니터링", "task": "병해 재점검"}},
+  {{"comment": "덩이뿌리 비대기 시험 수확으로 크기 확인", "task": "시험 수확"}}
 ]
 
 
@@ -206,10 +253,9 @@ json
 출력 형식 및 규칙 (Strict Output Format)
 위의 예시들처럼 단계적 추론 과정을 거쳐 다음 형식으로만 응답하세요:
 응답은 오직 JSON 배열(Array) 형식이어야 합니다.
-배열의 각 요소는 comment (string), task (string), checked (boolean) 키 3개를 가진 JSON 객체여야 합니다.
+배열의 각 요소는 comment (string), task (string) 키 2개를 가진 JSON 객체여야 합니다.
 task는 "물주기", "비료 뿌리기", "해충 점검" 등 간단한 작업명이어야 합니다.
 comment는 반드시 30자 이내로 해당 작업이 필요한 핵심 근거만 간결하게 설명해야 합니다.
-checked는 항상 false 값으로 설정합니다.
 상황 정보의 작업이력에서 최근에 수행한 작업과 중복되지 않도록 새로운 작업을 제안합니다.
 다른 어떤 설명, 주석, Markdown 코드 블록(```)도 포함하지 마세요.
 """
