@@ -29,7 +29,9 @@ const IndexPage = () => {
   if (!hasFarms) {
     return (
       <CenterLayout>
-        <InitialFarm />
+        <div className='flex items-center justify-center'>
+          <InitialFarm />
+        </div>
       </CenterLayout>
     );
   }

@@ -34,7 +34,9 @@ const Home = () => {
     }
     return (
       <CenterLayout>
-        <InitialFarm />
+        <div className='flex items-center justify-center'>
+          <InitialFarm />
+        </div>
       </CenterLayout>
     );
   }
