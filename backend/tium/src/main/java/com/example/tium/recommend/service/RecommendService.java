@@ -21,6 +21,7 @@ import com.example.tium.crop.exception.CropErrorCode;
 import com.example.tium.crop.repository.CropCategoryRepository;
 import com.example.tium.crop.repository.CropRepository;
 import com.example.tium.crop.service.CropService;
+import com.example.tium.farm.entity.Farm;
 import com.example.tium.farm.exception.FarmErrorCode;
 import com.example.tium.farm.repository.FarmRepository;
 import com.example.tium.recommend.dto.request.CropRecommendRequest;
@@ -34,6 +35,7 @@ import com.example.tium.recommend.repository.SurveyRepository;
 import com.example.tium.task.entity.Task;
 import com.example.tium.task.repository.TaskRepository;
 import com.example.tium.task.vo.Content;
+import com.example.tium.weather.service.WeatherService;
 import com.fasterxml.jackson.core.type.TypeReference;
 
 import jakarta.transaction.Transactional;
@@ -54,6 +56,7 @@ public class RecommendService {
 	@Qualifier("RuleBased")
 	private final CropRecommendService cropRecommendService;
 	private final CropService cropService;
+	private final WeatherService weatherService;
 
 	private final RestClient restClientRag;
 
@@ -82,11 +85,11 @@ public class RecommendService {
 			.orElseThrow(() -> new BusinessException(CropErrorCode.CROP_NOT_FOUND));
 
 		if (!isRecommendRequestAllowed(crop)) {
-			return new TaskRecommendResponse(
-				LocalDateTime.now(),
-				jsonConverter.fromJson((String)redisTemplate.opsForValue().get("task_recommend:" + cropId),
-					CONTENT_LIST_TYPE)
-			);
+			return TaskRecommendResponse.builder()
+				.date(LocalDateTime.now())
+				.contents(jsonConverter.fromJson((String)redisTemplate.opsForValue().get("task_recommend:" + cropId),
+					CONTENT_LIST_TYPE))
+				.build();
 		}
 
 		LocalDate startDate = crop.getPlantingDate();
@@ -94,11 +97,16 @@ public class RecommendService {
 		int week = days / 7 + 1;
 
 		Map<String, Object> userData = request.userData();
+		userData.put("작물", crop.getCropRef().getCropName());
 		userData.put("재배 기간", week + "주차");
 		userData.put("지난 작업 목록", taskRepository.findAllByCropIdOrderByWeekAsc(cropId)
 			.stream()
 			.map(t -> jsonConverter.fromJson(t.getContent(), CONTENT_LIST_TYPE))
 			.collect(Collectors.toList()));
+
+		Farm farm = crop.getFarm();
+		userData.put("날씨", weatherService.getWeatherForecast(Double.parseDouble(farm.getLatitude().toString()),
+			Double.parseDouble(farm.getLongitude().toString())));
 
 		RagChecklistResponse rawContents = restClientRag.post()
 			.uri("/rag/checklist")
