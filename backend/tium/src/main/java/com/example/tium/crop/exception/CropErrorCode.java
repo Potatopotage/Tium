@@ -22,7 +22,8 @@ public enum CropErrorCode implements ErrorCode {
 	UNAUTHORIZED_ACCESS("CROP_011", "인증이 필요합니다.", 401),
 	CATEGORY_NOT_FOUND("CROP_012", "작물 대분류를 찾을 수 없습니다.", 404),
 	SURVEY_NOT_FOUND("CROP_013", "설문을 찾을 수 없습니다.", 404),
-	INVALID_CROP_IMAGE_TYPE("CROP_014", "잘못된 이미지 형식입니다.", 400);
+	INVALID_CROP_IMAGE_TYPE("CROP_014", "잘못된 이미지 형식입니다.", 400),
+	CONVERSION_FAILED("CROP_101", "이미지 형식 변환 중 오류가 발생했습니다.", 500);
 
 	private final String code;
 	private final String message;

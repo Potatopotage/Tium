@@ -1,20 +1,23 @@
 package com.example.tium.crop.service;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.example.tium.common.exception.BusinessException;
+import com.example.tium.common.exception.ErrorCode;
 import com.example.tium.crop.dto.request.CropRequest;
-import com.example.tium.crop.dto.request.CropSicknessRequest;
 import com.example.tium.crop.dto.request.CropUpdateRequest;
 import com.example.tium.crop.dto.response.CropResponse;
 import com.example.tium.crop.dto.response.CropSicknessResponse;
@@ -201,18 +204,28 @@ public class CropService {
 	}
 
 	public CropSicknessResponse classificateCropSickness(Long userId, Long farmId, Long cropId,
-		CropSicknessRequest request) {
+		MultipartFile image) {
 		validateCropOwnership(cropId, userId);
 
-		MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
-		body.add("file", convertBase64ToMultipartFile(request.image()));
+		try {
+			Resource fileResource = new ByteArrayResource(image.getBytes()) {
+				@Override
+				public String getFilename() {
+					return image.getOriginalFilename();
+				}
+			};
+			MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+			body.add("file", fileResource);
 
-		return restClientYolo.post()
-			.uri("/detect")
-			.contentType(MediaType.MULTIPART_FORM_DATA)
-			.body(body)
-			.retrieve()
-			.body(CropSicknessResponse.class);
+			return restClientYolo.post()
+				.uri("/detect")
+				.contentType(MediaType.MULTIPART_FORM_DATA)
+				.body(body)
+				.retrieve()
+				.body(CropSicknessResponse.class);
+		} catch (IOException e) {
+			throw new BusinessException(CropErrorCode.CONVERSION_FAILED);
+		}
 	}
 
 	private void validateCropOwnership(Crop crop, Long userId) {
@@ -226,25 +239,5 @@ public class CropService {
 		if (!validStatuses.contains(status)) {
 			throw new BusinessException(CropErrorCode.INVALID_CROP_STATUS);
 		}
-	}
-
-	public ByteArrayResource convertBase64ToMultipartFile(String base64Image) {
-		// 1. Base64 string 파싱
-		String[] parts = base64Image.split(",");
-		if (parts.length != 2) {
-			throw new BusinessException(CropErrorCode.INVALID_CROP_IMAGE_TYPE);
-		}
-
-		// 2. Base64 디코딩
-		String base64Data = parts[1];
-		byte[] imageBytes = Base64.getDecoder().decode(base64Data);
-
-		// 3. ByteArrayResource로 변환
-		return new ByteArrayResource(imageBytes) {
-			@Override
-			public String getFilename() {
-				return "crop-image.jpg";
-			}
-		};
 	}
 }
