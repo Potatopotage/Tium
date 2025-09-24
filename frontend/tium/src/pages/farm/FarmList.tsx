@@ -4,11 +4,26 @@ import FarmCard from '../../components/farm/FarmCard';
 import CenterLayout from '../../layout/CenterLayout';
 import type { FarmListItem } from '../../types/farm';
 import { getFarmListAPI } from '../../api/farmService';
+import { useFarmStore } from '../../store/useFarmStore';
+import { useNavigate } from 'react-router-dom';
+import { useFarm } from '../../hooks/farm/useFarm';
 
 const FarmList = () => {
   const [farms, setFarms] = useState<FarmListItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const { selectedFarmId, resetFarm } = useFarmStore();
+  const navigate = useNavigate();
+  const { hasFarms, isLoading: farmStateLoading } = useFarm();
 
+  // 농장이 없는 경우 홈으로 리다이렉트
+  useEffect(() => {
+    if (farmStateLoading || hasFarms === null) return;
+    if (hasFarms === false) {
+      navigate('/');
+    }
+  }, [farmStateLoading]);
+
+  // 목록 데이터는 별도로 로딩
   useEffect(() => {
     const fetchFarms = async () => {
       try {
@@ -18,7 +33,7 @@ const FarmList = () => {
 
         if (response.success && response.content) {
           // 대표 농장을 맨 위에 배치
-          const sortedFarms = response.content.sort((a, b) => {
+          const sortedFarms = [...response.content].sort((a, b) => {
             if (a.isMain && !b.isMain) return -1;
             if (!a.isMain && b.isMain) return 1;
             return 0;
@@ -40,11 +55,21 @@ const FarmList = () => {
     fetchFarms();
   }, []);
 
-  const handleFarmUpdated = (updated: { id: number; nickname: string; address: string; isMain: boolean }) => {
+  const handleFarmUpdated = (updated: {
+    id: number;
+    nickname: string;
+    address: string;
+    isMain: boolean;
+  }) => {
     setFarms((prev) => {
       const next = prev.map((f) => {
         if (f.id === updated.id) {
-          return { ...f, nickname: updated.nickname, address: updated.address, isMain: updated.isMain };
+          return {
+            ...f,
+            nickname: updated.nickname,
+            address: updated.address,
+            isMain: updated.isMain,
+          };
         }
         // 대표로 설정된 경우, 나머지는 대표 해제
         if (updated.isMain) {
@@ -63,7 +88,23 @@ const FarmList = () => {
   };
 
   const handleFarmDeleted = (deletedId: number) => {
-    setFarms((prev) => prev.filter((f) => f.id !== deletedId));
+    setFarms((prev) => {
+      const next = prev.filter((f) => f.id !== deletedId);
+
+      // 스토어 동기화: 삭제한 농장이 선택되어 있던 경우 대체 or 초기화
+      if (selectedFarmId === deletedId) {
+        // 남아있는 농장이 있으면 페이지 유지, 선택 해제만 수행
+        if (next.length > 0) {
+          resetFarm();
+        } else {
+          // 더 이상 선택 농장 없으므로 초기화 후 홈으로 이동
+          resetFarm();
+          navigate(`/`, { replace: true });
+        }
+      }
+
+      return next;
+    });
   };
 
   if (loading) {
