@@ -21,6 +21,7 @@ import CropSurveyResult from './pages/advice/CropSurveyResult';
 import CropDiagnosis from './pages/crops/CropDiagnosis';
 import FarmRegister from './pages/farm/FarmRegister';
 import CropDiagnosisResult from './pages/crops/CropDiagnosisResult';
+import PwaInstallModal from './components/common/PwaInstallModal';
 
 /*
 
@@ -181,9 +182,10 @@ function App() {
           }
         />
       </Routes>
-
       {/* 전역 토스트 컨테이너 */}
       <ToastContainer />
+      {/* 전역 Pwa 설치 컨테이너 */}
+      <PwaInstallModal />
     </BrowserRouter>
   );
 }

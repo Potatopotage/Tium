@@ -5,9 +5,13 @@ import { useTaskListManager } from '../../hooks/task/useTaskList';
 import type { CropDetailData } from '../../types/crops';
 import type { AITask } from '../../types/task';
 import CenterLayout from '../../layout/CenterLayout';
+import { useFarm } from '../../hooks/farm/useFarm';
+import InitialFarm from '../../components/farm/InitialFarm';
 
 const IndexPage = () => {
   const navigate = useNavigate();
+
+  const { hasFarms } = useFarm();
 
   const { addTaskFromRecommendation } = useTaskListManager();
 
@@ -20,6 +24,15 @@ const IndexPage = () => {
   const handleRecommendClick = () => {
     navigate('/crops-survey');
   };
+
+  // 농장이 없을 때 InitialFarm 컴포넌트 렌더링
+  if (!hasFarms) {
+    return (
+      <CenterLayout>
+        <InitialFarm />
+      </CenterLayout>
+    );
+  }
 
   return (
     <CenterLayout>

@@ -27,7 +27,7 @@ function HeaderOnlyLayout({
       return '작물 상태 촬영';
     }
     if (diagnosisResultMatch) {
-      return '작물 상태 진단 결과';
+      return '작물 진단 결과';
     }
 
     switch (pathname) {

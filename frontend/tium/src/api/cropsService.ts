@@ -87,7 +87,7 @@ const dataURLtoFile = (dataUrl: string, filename: string): File => {
 };
 
 interface DiagnosisResult {
-  result: string;
+  detections: string;
 }
 
 export const analyzeCropImage = async (
@@ -95,27 +95,13 @@ export const analyzeCropImage = async (
   cropId: number,
   imageDataUrl: string
 ): Promise<ApiResponse<DiagnosisResult>> => {
-  // 1. FormData 객체 생성
   const formData = new FormData();
-
-  // 2. 데이터 URL을 File 객체로 변환
   const imageFile = dataURLtoFile(imageDataUrl, 'diagnosis.png');
-
-  // 3. FormData에 파일 추가
-  // ❗️ 중요: 'image'라는 key는 백엔드 서버에서 받는 이름과 반드시 일치해야 합니다.
   formData.append('image', imageFile);
 
-  // 4. POST 요청 전송
   const response = await apiClient.post<ApiResponse<DiagnosisResult>>(
     `/farms/${farmId}/crops/${cropId}/sickness`,
-    formData,
-    {
-      headers: {
-        // FormData를 보낼 때는 Content-Type을 'multipart/form-data'로 설정해야 합니다.
-        // Axios는 FormData를 감지하면 자동으로 이 헤더를 설정해 줍니다.
-        'Content-Type': 'multipart/form-data',
-      },
-    }
+    formData
   );
 
   return response.data;

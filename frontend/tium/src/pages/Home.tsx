@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import CenterLayout from '../layout/CenterLayout';
 import InitialFarm from '../components/farm/InitialFarm';
 import FarmHome from '../components/farm/FarmHome';
@@ -13,6 +13,7 @@ const Home = () => {
   });
 
   const { selectedFarmId } = useFarmStore();
+  const navigate = useNavigate();
 
   // 로딩 중일 때
   if (isLoading || hasFarms === null) {
@@ -27,6 +28,10 @@ const Home = () => {
 
   // 농장이 없을 때 InitialFarm 컴포넌트 렌더링
   if (!hasFarms) {
+    // URL에 farmId가 남아있다면 제거하여 혼란 최소화
+    if (urlFarmId) {
+      navigate(`/`, { replace: true });
+    }
     return (
       <CenterLayout>
         <InitialFarm />
