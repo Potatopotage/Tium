@@ -60,19 +60,38 @@ public class DiaryService {
 			.orElseThrow(() -> new BusinessException(DiaryErrorCode.DIARY_NOT_FOUND));
 
 		validateDiaryBelongsToCrop(diary, cropId);
+		List<String> imageUrls =
+			diary.getImageUrl() == null ? null : converter.fromJson(diary.getImageUrl(), STRING_LIST_TYPE);
 
-		String presignedUrl = minioImageUtil.generatePresignedUrl(diary.getImageUrl(), 1);
+		if (imageUrls != null) {
+			List<String> presignedUrls = new ArrayList<>();
 
-		return DiaryResponse.builder()
-			.id(diary.getId())
-			.title(diary.getTitle())
-			.content(diary.getContent())
-			.imageUrl(presignedUrl == null ? null : converter.fromJson(presignedUrl, STRING_LIST_TYPE))
-			.cropId(cropId)
-			.cropAlias(diary.getCrop().getCropAlias())
-			.createdAt(diary.getCreatedAt())
-			.updatedAt(diary.getUpdatedAt())
-			.build();
+			for (String imageUrl : imageUrls) {
+				presignedUrls.add(minioImageUtil.generatePresignedUrl(imageUrl, 168));
+			}
+			return DiaryResponse.builder()
+				.id(diary.getId())
+				.title(diary.getTitle())
+				.content(diary.getContent())
+				.imageUrl(presignedUrls)
+				.cropId(cropId)
+				.cropAlias(diary.getCrop().getCropAlias())
+				.createdAt(diary.getCreatedAt())
+				.updatedAt(diary.getUpdatedAt())
+				.build();
+		} else {
+			return DiaryResponse.builder()
+				.id(diary.getId())
+				.title(diary.getTitle())
+				.content(diary.getContent())
+				.imageUrl(null)
+				.cropId(cropId)
+				.cropAlias(diary.getCrop().getCropAlias())
+				.createdAt(diary.getCreatedAt())
+				.updatedAt(diary.getUpdatedAt())
+				.build();
+		}
+
 	}
 
 	public DiaryListResponse getDiariesByCrop(Long cropId, Long userId) {
@@ -82,17 +101,37 @@ public class DiaryService {
 		List<DiaryResponse> diaryResponses = new ArrayList<>();
 
 		for (Diary diary : diaries) {
-			String presignedUrl = minioImageUtil.generatePresignedUrl(diary.getImageUrl(), 168);
-			diaryResponses.add(DiaryResponse.builder()
-				.id(diary.getId())
-				.title(diary.getTitle())
-				.content(diary.getContent())
-				.imageUrl(presignedUrl == null ? null : converter.fromJson(presignedUrl, STRING_LIST_TYPE))
-				.cropId(cropId)
-				.cropAlias(diary.getCrop().getCropAlias())
-				.createdAt(diary.getCreatedAt())
-				.updatedAt(diary.getUpdatedAt())
-				.build());
+			List<String> imageUrls =
+				diary.getImageUrl() == null ? null : converter.fromJson(diary.getImageUrl(), STRING_LIST_TYPE);
+
+			if (imageUrls != null) {
+				List<String> presignedUrls = new ArrayList<>();
+
+				for (String imageUrl : imageUrls) {
+					presignedUrls.add(minioImageUtil.generatePresignedUrl(imageUrl, 168));
+				}
+				diaryResponses.add(DiaryResponse.builder()
+					.id(diary.getId())
+					.title(diary.getTitle())
+					.content(diary.getContent())
+					.imageUrl(presignedUrls)
+					.cropId(cropId)
+					.cropAlias(diary.getCrop().getCropAlias())
+					.createdAt(diary.getCreatedAt())
+					.updatedAt(diary.getUpdatedAt())
+					.build());
+			} else {
+				diaryResponses.add(DiaryResponse.builder()
+					.id(diary.getId())
+					.title(diary.getTitle())
+					.content(diary.getContent())
+					.imageUrl(null)
+					.cropId(cropId)
+					.cropAlias(diary.getCrop().getCropAlias())
+					.createdAt(diary.getCreatedAt())
+					.updatedAt(diary.getUpdatedAt())
+					.build());
+			}
 		}
 		return DiaryListResponse.from(diaryResponses);
 	}
