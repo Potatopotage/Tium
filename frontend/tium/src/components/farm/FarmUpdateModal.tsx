@@ -177,7 +177,7 @@ function FarmUpdateModal({
                 originalLatitude == null ||
                 originalLongitude == null
               }
-              className='flex-1 rounded-md bg-green-600 px-4 py-2 text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 disabled:opacity-50'
+              className='flex-1 rounded-md bg-our-green px-4 py-2 text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 disabled:opacity-50'
             >
               {isLoading ? '저장 중...' : '저장'}
             </button>

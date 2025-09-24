@@ -88,6 +88,13 @@ button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
 }
 
+/* 다크모드 대응(입력 필드는 늘 light 버전을 이용) */
+input,
+textarea,
+select {
+  color-scheme: light;
+}
+
 @media (prefers-color-scheme: light) {
   :root {
     color: #213547;
