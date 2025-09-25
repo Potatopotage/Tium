@@ -43,7 +43,7 @@ const CropsSelect = () => {
     <CenterLayout>
       <div className='flex flex-col p-4'>
         <div className='w-full'>
-          <h3>어떤 작물을 심으시나요?</h3>
+          <h3>무엇을 심으시나요?</h3>
           <p>심을 작물을 선택해주세요.</p>
         </div>
         {/* 검색 필드 컴포넌트 */}

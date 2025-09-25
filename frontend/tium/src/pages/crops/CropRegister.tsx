@@ -11,6 +11,7 @@ const CropRegister = () => {
 
   // 이전 페이지에서 전달받은 작물 이름 가져오기
   const cropName = searchParams.get('cropName') || '알 수 없는 작물';
+  const surveyId = searchParams.get('surveyId');
 
   const {
     cropDetails,
@@ -21,6 +22,7 @@ const CropRegister = () => {
     handleSubmit,
   } = useCropRegisterFrom({
     farmId: Number(farmId),
+    surveyId: surveyId ? Number(surveyId) : undefined,
     // cropName: cropName,
   });
 
