@@ -40,18 +40,13 @@ public class WeatherService {
 		ForecastTime forecastTime = weatherUtils.calculateForecastTime();
 
 		try {
-			String apiUrl = String.format(
-				"http://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst?serviceKey=%s&numOfRows=1000&pageNo=1&dataType=XML&base_date=%s&base_time=%s&nx=%d&ny=%d",
-				apiKey, forecastTime.baseDate(), forecastTime.baseTime(), grid.nx(), grid.ny()
-			);
-
 			KmaApiResponse response = restClient.get()
 				.uri(uriBuilder -> uriBuilder
 					.scheme("http")
 					.host("apis.data.go.kr")
 					.path("/1360000/VilageFcstInfoService_2.0/getVilageFcst")
 					.queryParam("serviceKey", apiKey)
-					.queryParam("numOfRows", "10")
+					.queryParam("numOfRows", "24")
 					.queryParam("pageNo", "1")
 					.queryParam("dataType", "XML")
 					.queryParam("base_date", forecastTime.baseDate())
