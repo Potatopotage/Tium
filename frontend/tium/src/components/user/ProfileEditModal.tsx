@@ -84,7 +84,7 @@ const ProfileEditModal = ({
             <span className='mb-1 block text-sm text-gray-600'>
               성별<span className='ml-1 text-red-500'>*</span>
             </span>
-            <div className='flex gap-3'>
+            <div className='flex gap-3 text-gray-900'>
               <label className='flex items-center gap-2'>
                 <input
                   type='radio'
@@ -94,7 +94,7 @@ const ProfileEditModal = ({
                   onChange={(e) => handleChange('gender', e.target.value)}
                   required
                 />
-                <span>남</span>
+                <span className='text-gray-900'>남</span>
               </label>
               <label className='flex items-center gap-2'>
                 <input
@@ -105,7 +105,7 @@ const ProfileEditModal = ({
                   onChange={(e) => handleChange('gender', e.target.value)}
                   required
                 />
-                <span>여</span>
+                <span className='text-gray-900'>여</span>
               </label>
             </div>
             {errors.gender && (
@@ -122,7 +122,7 @@ const ProfileEditModal = ({
               type='text'
               value={ageInput}
               onChange={(e) => handleChange('age', e.target.value)}
-              className='w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-green-500'
+              className='w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-400 outline-none focus:border-green-500'
               placeholder='나이(선택)'
               inputMode='numeric'
               pattern='\\d*'
@@ -144,7 +144,7 @@ const ProfileEditModal = ({
               type='text'
               value={form.address ?? ''}
               onChange={(e) => handleChange('address', e.target.value)}
-              className='w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-green-500'
+              className='w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-400 outline-none focus:border-green-500'
               placeholder='주소(선택)'
             />
           </div>
