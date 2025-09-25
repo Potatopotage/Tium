@@ -1,7 +1,6 @@
 // 작물 등록 요청 데이터 타입
 export interface RegisterCropRequest {
   plantingDate: string;
-  harvestDate: string;
   cropStatus: string;
   cropAlias: string;
   cropRefId: string;
@@ -22,19 +21,6 @@ export interface CropDetailData {
   cropName: string;
   createdAt: string;
   updatedAt: string;
-}
-
-// UI에 표시될 데이터 형태
-export interface CropUIData {
-  id: number;
-  name: string;
-  imageUrl: string;
-  plantedDate: string;
-  harvestDate: string;
-  cropStatus: string;
-  growthDays: number;
-  progress: number;
-  categories: string[];
 }
 
 // CropCard UI 데이터 타입

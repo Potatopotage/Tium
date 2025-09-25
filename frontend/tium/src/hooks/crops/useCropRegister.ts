@@ -8,7 +8,6 @@ import type { RegisterCropRequest } from '../../types/crops';
 interface UseCropRegisterFromProps {
   farmId: number;
   surveyId?: number;
-  // cropName: string;
 }
 
 export const useCropRegisterFrom = ({
@@ -20,16 +19,15 @@ export const useCropRegisterFrom = ({
   const { showSuccess, showError } = useToast();
   const [cropDetails, setCropDetails] = useState({
     plantingDate: '',
-    endDate: '',
     nickname: '',
   });
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const { plantingDate, endDate, nickname } = cropDetails;
+  const { plantingDate, nickname } = cropDetails;
 
   // 모든 필드가 채워졌는지 확인 (종료 날짜 포함)
-  const isFormValid = plantingDate !== '' && endDate !== '' && nickname !== '';
+  const isFormValid = plantingDate !== '' && nickname !== '';
 
   // 입력 변경 핸들러
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -42,13 +40,7 @@ export const useCropRegisterFrom = ({
     e.preventDefault();
     if (!isFormValid) return;
 
-    const planting = new Date(cropDetails.plantingDate);
-    const harvest = new Date(cropDetails.endDate);
-
-    if (harvest < planting) {
-      showError('수확 예정일은 심은 날짜보다 빠를 수 없습니다.');
-      return;
-    }
+    // const planting = new Date(cropDetails.plantingDate);
 
     setIsLoading(true);
     setError(null);
@@ -61,7 +53,6 @@ export const useCropRegisterFrom = ({
 
       const requestData: RegisterCropRequest = {
         plantingDate: cropDetails.plantingDate,
-        harvestDate: cropDetails.endDate,
         cropStatus: 'PROGRESS',
         cropAlias: cropDetails.nickname,
         cropRefId: cropRefId,

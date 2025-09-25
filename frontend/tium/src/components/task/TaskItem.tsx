@@ -73,7 +73,7 @@ const TaskItem = ({
           onChange={(e) => setEditText(e.target.value)}
           onBlur={handleUpdate}
           onKeyDown={(e) => e.key === 'Enter' && handleUpdate()}
-          className='autoFocus flex-grow rounded border-2 border-green-500 bg-white px-2 py-1 text-gray-800'
+          className='w-full rounded border border-gray-300 bg-white px-2 py-1 text-gray-800 transition focus:border-green-500 focus:ring-1 focus:ring-green-400'
         />
       ) : (
         <span
