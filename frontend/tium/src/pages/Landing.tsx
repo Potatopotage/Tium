@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import CenterLayout from '../layout/CenterLayout';
 import { useNavigate } from 'react-router-dom';
 
@@ -6,9 +6,12 @@ import KongbuBasic from '../assets/kongbu/kongbu_basic.png';
 import KongbuHarvest from '../assets/kongbu/kongbu_harvest.png';
 import KongbuDiagnosis from '../assets/kongbu/kongbu_diagnosis.png';
 import KongbuCamera from '../assets/kongbu/kongbu_camera.png';
+import { useAuthStore } from '../store/useAuthStore';
 
 const Landing = () => {
   const [currentStep, setCurrentStep] = useState(1);
+  const { isLoggedIn } = useAuthStore();
+
   const totalSteps = 4;
   const navigate = useNavigate();
 
@@ -61,7 +64,19 @@ const Landing = () => {
     }
   };
 
+  useEffect(() => {
+    // 온보딩 완료 여부 확인
+    const hasSeenOnboarding = localStorage.getItem('hasSeenOnboarding');
+
+    if (hasSeenOnboarding) {
+      if (!isLoggedIn) navigate('/login');
+      else navigate('/');
+    }
+  }, [navigate]);
+
   const handleLogin = () => {
+    // 온보딩 완료 표시
+    localStorage.setItem('hasSeenOnboarding', 'true');
     navigate('/login');
   };
 
