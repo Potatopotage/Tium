@@ -51,7 +51,7 @@ minio:
 # JWT 설정
 jwt:
   secret: ${JWT_SECRET:mySecretKeyForJwtTokenGenerationThatShouldBeAtLeast32Characters}
-  access-token-expire: 300000 # 5분
+  access-token-expire: 1800000 # 30분
   refresh-token-expire: 604800000 # 7일
 
 # 환경별 설정
