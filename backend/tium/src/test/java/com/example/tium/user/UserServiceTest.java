@@ -106,7 +106,6 @@ public class UserServiceTest {
 		String email = "new@example.com";
 		String rawPassword = "Password123!";
 		String nickname = "새사용자";
-		Gender gender = Gender.M;
 		String encodedPassword = "encodedPassword";
 
 		User mockUser = createMockUser(1L, email, nickname);
@@ -116,7 +115,7 @@ public class UserServiceTest {
 		given(userRepository.save(any(User.class))).willReturn(mockUser);
 
 		// when
-		User result = userService.createUser(email, rawPassword, nickname, gender);
+		User result = userService.createUser(email, rawPassword, nickname);
 
 		// then
 		assertThat(result).isNotNull();
@@ -135,12 +134,11 @@ public class UserServiceTest {
 		String email = "existing@example.com";
 		String rawPassword = "Password123!";
 		String nickname = "새사용자";
-		Gender gender = Gender.M;
 
 		given(userRepository.existsByEmail(email)).willReturn(true);
 
 		// when & then
-		assertThatThrownBy(() -> userService.createUser(email, rawPassword, nickname, gender))
+		assertThatThrownBy(() -> userService.createUser(email, rawPassword, nickname))
 			.isInstanceOf(BusinessException.class)
 			.extracting("errorCode")
 			.isEqualTo(UserErrorCode.USER_ALREADY_EXISTS);

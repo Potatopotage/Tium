@@ -15,10 +15,6 @@ public record SignupRequest(
 	String password,
 
 	@NotBlank(message = "닉네임은 필수입니다.")
-	String nickname,
-
-	@NotBlank(message = "성별은 필수입니다.")
-	@Pattern(regexp = "^([MF])$", message = "성별은 M 또는 F만 가능합니다.")
-	String gender
+	String nickname
 ) {
 }

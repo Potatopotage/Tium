@@ -25,7 +25,6 @@ import com.example.tium.auth.exception.AuthErrorCode;
 import com.example.tium.auth.service.AuthService;
 import com.example.tium.common.exception.BusinessException;
 import com.example.tium.common.security.JwtTokenProvider;
-import com.example.tium.user.entity.Gender;
 import com.example.tium.user.entity.User;
 import com.example.tium.user.service.UserService;
 
@@ -50,18 +49,16 @@ public class AuthServiceTest {
 		SignupRequest request = new SignupRequest(
 			"test@example.com",
 			"Password123!",
-			"테스트유저",
-			"M"
+			"테스트유저"
 		);
 
 		User mockUser = User.builder()
 			.email(request.email())
 			.nickname(request.nickname())
-			.gender(Gender.M)
 			.build();
 
 		given(userService.createUser(eq(request.email()), eq(request.password()),
-			eq(request.nickname()), eq(Gender.M)))
+			eq(request.nickname())))
 			.willReturn(mockUser);
 
 		// when & then
@@ -69,7 +66,7 @@ public class AuthServiceTest {
 			.doesNotThrowAnyException();
 
 		verify(userService).createUser(request.email(), request.password(),
-			request.nickname(), Gender.M);
+			request.nickname());
 	}
 
 	@Test
