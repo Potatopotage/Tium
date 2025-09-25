@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
 import './DiaryCalendar.css';
@@ -15,6 +16,9 @@ interface DiaryCalendarProps {
 }
 
 const DiaryCalendar = ({ cropId }: DiaryCalendarProps) => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [initialDiaryData, setInitialDiaryData] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [selectedDiaryId, setSelectedDiaryId] = useState<number | null>(null);
@@ -101,6 +105,21 @@ const DiaryCalendar = ({ cropId }: DiaryCalendarProps) => {
     fetchDiaries();
   }, [cropId]);
 
+  // 페이지 로드 시 location.state를 확인하는 useEffect 추가
+  useEffect(() => {
+    // 다른 페이지에서 '모달 열기' 신호를 보냈는지 확인
+    if (location.state?.openDiaryModal) {
+      setInitialDiaryData({
+        title: location.state.initialTitle || '진단 결과',
+        content: location.state.initialContent || '',
+        images: [],
+        initialImage: location.state.initialImage,
+      });
+      setIsModalOpen(true);
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location.state, navigate]);
+
   // 일지가 있는 날짜인지 확인하는 함수
   const hasDiaryOnDate = (date: Date) => {
     // 로컬 시간대로 날짜 문자열 생성
@@ -176,6 +195,7 @@ const DiaryCalendar = ({ cropId }: DiaryCalendarProps) => {
         isOpen={isModalOpen}
         onClose={handleModalClose}
         onSubmit={handleDiarySubmit}
+        initialData={initialDiaryData}
       />
 
       {/* 일지 조회 모달 */}

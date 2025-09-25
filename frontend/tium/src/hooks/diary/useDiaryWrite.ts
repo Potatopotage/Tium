@@ -1,18 +1,27 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '../common/useToast';
 import { createDiary } from '../../api/diaryService';
 import type { DiaryFormData } from '../../types/diary';
+import { dataURLtoFile } from '../../api/cropsService';
+
+export interface DiaryInitialData {
+  title?: string;
+  content?: string;
+  initialImage?: string;
+}
 
 interface UseDiaryWriteProps {
   cropId: number;
   onSuccess: (data: DiaryFormData) => void;
   onClose?: () => void;
+  initialData?: DiaryInitialData | null;
 }
 
 export const useDiaryWrite = ({
   cropId,
   onSuccess,
   onClose,
+  initialData,
 }: UseDiaryWriteProps) => {
   const { showWarning, showError, showSuccess } = useToast();
 
@@ -109,6 +118,30 @@ export const useDiaryWrite = ({
   const updateFormData = (updates: Partial<DiaryFormData>) => {
     setFormData((prev) => ({ ...prev, ...updates }));
   };
+
+  // initialData가 변경될 때만 폼 상태 초기화
+  useEffect(() => {
+    if (initialData) {
+      updateFormData({
+        title: initialData.title || '',
+        content: initialData.content || '',
+      });
+
+      if (initialData.initialImage) {
+        try {
+          const imageFile = dataURLtoFile(
+            initialData.initialImage,
+            'diagnosis-result.png'
+          );
+          setSelectedImages([imageFile]);
+          setFormData((prev) => ({ ...prev, images: [imageFile] }));
+        } catch (error) {
+          console.error('Data URL을 파일로 변환하는데 실패했습니다:', error);
+          showError('이미지를 불러오는데 실패했습니다.');
+        }
+      }
+    }
+  }, [initialData]);
 
   return {
     // 상태
