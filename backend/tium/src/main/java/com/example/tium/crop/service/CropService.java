@@ -71,6 +71,12 @@ public class CropService {
 			.cropRef(cropRef)
 			.build();
 
+		if (request.surveyId() != null) {
+			Survey survey = surveyRepository.findById(request.surveyId())
+				.orElseThrow(() -> new BusinessException(CropErrorCode.SURVEY_NOT_FOUND));
+			survey.updateCropRef(cropRef);
+		}
+
 		cropRepository.save(crop);
 	}
 

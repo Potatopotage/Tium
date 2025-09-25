@@ -20,7 +20,7 @@ const CropCard = ({
     >
       <div className='flex min-w-0 flex-1 items-center space-x-5'>
         {/* 작물 아이콘/이미지 */}
-        <div className='flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-slate-100 p-2'>
+        <div className='flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-slate-100 bg-white p-2'>
           <img
             src={imageSrc}
             alt={name}

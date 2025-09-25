@@ -32,9 +32,11 @@ export const signUp = async (
 export const signIn = async (
   signInData: SignInRequest
 ): Promise<ApiResponse<SignInResponse>> => {
+  // 401(인증 실패)도 resolve 처리하여 호출부에서 message/errorCode 분기가 동작하도록 함
   const response = await apiClient.post<ApiResponse<SignInResponse>>(
     '/auth/signin',
-    signInData
+    signInData,
+    { validateStatus: () => true }
   );
   return response.data;
 };

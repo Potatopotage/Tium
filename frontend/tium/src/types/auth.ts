@@ -24,6 +24,11 @@ export interface SignInResponse {
   refreshToken: string;
 }
 
+// 토큰 갱신 응답 타입
+export interface RefreshTokenResponse {
+  refreshToken: string;
+}
+
 // 폼 데이터 타입들
 export interface SignUpFormData {
   email: string;

@@ -5,7 +5,7 @@ export default {
     './src/**/*.{js,ts,jsx,tsx}',
     './node_modules/lucide-react/**/*.js',
   ],
-  darkMode: 'class',
+  darkMode: 'selector',
   theme: {
     extend: {
       colors: {

@@ -77,9 +77,21 @@ export const useSignIn = (): UseSignInReturn => {
       };
 
       const response = await callSignInAPI(signInData);
+      try {
+        console.log('signin: api response', response);
+      } catch {}
 
       if (response.success) {
-        signIn();
+        const token =
+          (response as any)?.content?.refreshToken ??
+          (typeof (response as any)?.content === 'string'
+            ? (response as any).content
+            : null);
+        try {
+          console.log('signin: refreshToken from response', token);
+        } catch {}
+        // signIn 호출 시 토큰 저장까지 함께 처리
+        signIn(token ?? null);
         showSuccess('로그인에 성공했습니다!');
 
         navigate('/');
