@@ -65,6 +65,7 @@ const FarmRegister = () => {
             label='농장 시작일'
             type='date'
             value={formData.startDate}
+            max='9999-12-31'
             onChange={(e) => handleInputChange('startDate', e.target.value)}
           />
 
