@@ -1,12 +1,6 @@
-import type {
-  CreateFarmRequest,
-  FarmListItem,
-  GetFarmItem,
-  UpdateFarmRequest,
-} from '../types/farm';
+import type { CreateFarmRequest, FarmListItem, GetFarmItem, UpdateFarmRequest, WeatherData } from '../types/farm';
 import type { ApiResponse } from '../types/api';
 import apiClient from './axiosInstance';
-import type { WeatherData } from '../types/farm';
 
 // 농장 생성
 export const createFarmAPI = async (
