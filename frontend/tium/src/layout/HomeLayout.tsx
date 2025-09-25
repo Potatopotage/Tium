@@ -9,7 +9,7 @@ interface HomeLayoutProps {
 
 function HomeLayout({ children, centered = false }: HomeLayoutProps) {
   return (
-    <div className='flex h-[100dvh] flex-col bg-white'>
+    <div className='flex h-[100dvh] flex-col bg-white text-gray-900'>
       {/* Header */}
       <header className='relative z-50 h-16 border-b border-gray-200 bg-white'>
         <HomeHeader />
