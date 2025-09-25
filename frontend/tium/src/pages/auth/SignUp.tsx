@@ -71,7 +71,7 @@ const SignUp = () => {
           />
 
           {/* 성별 선택 */}
-          <div className='w-full'>
+          {/* <div className='w-full'>
             <div className='mb-2 block text-sm font-medium text-gray-700'>
               성별<span className='ml-1 text-red-500'>*</span>
             </div>
@@ -101,7 +101,7 @@ const SignUp = () => {
                 <span className='text-base text-gray-700'>여</span>
               </label>
             </div>
-          </div>
+          </div> */}
           <div className='pt-2'>
             <Button
               disabled={!isFormValid() || isLoading}
