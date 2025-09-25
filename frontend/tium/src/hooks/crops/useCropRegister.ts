@@ -7,10 +7,14 @@ import type { RegisterCropRequest } from '../../types/crops';
 // 훅에 필요한 props 타입 정의
 interface UseCropRegisterFromProps {
   farmId: number;
+  surveyId?: number;
   // cropName: string;
 }
 
-export const useCropRegisterFrom = ({ farmId }: UseCropRegisterFromProps) => {
+export const useCropRegisterFrom = ({
+  farmId,
+  surveyId,
+}: UseCropRegisterFromProps) => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { showSuccess, showError } = useToast();
@@ -38,6 +42,14 @@ export const useCropRegisterFrom = ({ farmId }: UseCropRegisterFromProps) => {
     e.preventDefault();
     if (!isFormValid) return;
 
+    const planting = new Date(cropDetails.plantingDate);
+    const harvest = new Date(cropDetails.endDate);
+
+    if (harvest < planting) {
+      showError('수확 예정일은 심은 날짜보다 빠를 수 없습니다.');
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
 
@@ -53,6 +65,7 @@ export const useCropRegisterFrom = ({ farmId }: UseCropRegisterFromProps) => {
         cropStatus: 'PROGRESS',
         cropAlias: cropDetails.nickname,
         cropRefId: cropRefId,
+        ...(surveyId ? { surveyId } : {}),
       };
 
       // API 호출

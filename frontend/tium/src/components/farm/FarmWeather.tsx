@@ -41,7 +41,7 @@ const FarmWeather = ({ latitude, longitude }: FarmWeatherProps) => {
   };
 
   return (
-    <div className='rounded-lg bg-gradient-to-br from-blue-50 to-blue-100 p-4 shadow-sm min-h-60'>
+    <div className='min-h-60 rounded-lg bg-gradient-to-br from-blue-50 to-blue-100 p-4 shadow-sm'>
       {isLoading && (
         <div className='flex h-full min-h-52 items-center justify-center text-center'>
           <div className='flex items-center justify-center space-x-2'>
@@ -88,35 +88,47 @@ const FarmWeather = ({ latitude, longitude }: FarmWeatherProps) => {
                 className='h-16 w-16 object-contain'
               />
             </div>
-            <div className='text-center'>
-              <div className='text-4xl font-bold text-blue-600'>
-                {weatherData.temperature ? `${weatherData.temperature}°C` : '-'}
-              </div>
+            <div className='flex items-baseline text-blue-600'>
+              <span className='text-4xl font-bold'>
+                {weatherData.temperature ?? '-'}
+              </span>
+              <span className='ml-1 text-2xl font-semibold'>°C</span>
             </div>
           </div>
 
           <div className='grid grid-cols-3 gap-3'>
             <div className='rounded-md bg-white p-3 text-center'>
-              <div className='text-2xl font-bold text-green-600'>
-                {weatherData.precipitationProbability
-                  ? `${weatherData.precipitationProbability}%`
-                  : '-'}
+              <div className='flex items-baseline justify-center text-green-600'>
+                <span className='text-2xl font-bold'>
+                  {weatherData.precipitationProbability ?? '0'}
+                </span>
+                <span className='ml-0.5 text-lg font-semibold'>%</span>
               </div>
-              <div className='text-xs text-gray-500'>강수확률</div>
+              <div className='mt-0.5 text-xs text-gray-500'>강수확률</div>
             </div>
 
             <div className='rounded-md bg-white p-3 text-center'>
-              <div className='text-2xl font-bold text-purple-600'>
-                {weatherData.humidity ? `${weatherData.humidity}%` : '-'}
+              <div className='flex items-baseline justify-center text-purple-600'>
+                <span className='text-2xl font-bold'>
+                  {weatherData.humidity ?? '-'}
+                </span>
+                {weatherData.humidity && (
+                  <span className='ml-0.5 text-lg font-semibold'>%</span>
+                )}
               </div>
-              <div className='text-xs text-gray-500'>습도</div>
+              <div className='mt-0.5 text-xs text-gray-500'>습도</div>
             </div>
 
             <div className='rounded-md bg-white p-3 text-center'>
-              <div className='text-2xl font-bold text-orange-600'>
-                {weatherData.windSpeed ? `${weatherData.windSpeed}m/s` : '-'}
+              <div className='flex items-baseline justify-center text-orange-600'>
+                <span className='text-2xl font-bold'>
+                  {weatherData.windSpeed ?? '-'}
+                </span>
+                {weatherData.windSpeed && (
+                  <span className='ml-1 text-lg font-semibold'>m/s</span>
+                )}
               </div>
-              <div className='text-xs text-gray-500'>풍속</div>
+              <div className='mt-0.5 text-xs text-gray-500'>풍속</div>
             </div>
           </div>
         </>

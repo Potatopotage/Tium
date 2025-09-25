@@ -9,8 +9,12 @@ const CropSurveyResultPage = () => {
   const navigate = useNavigate();
   const { selectedFarmId } = useFarmStore();
 
-  const { results } = (location.state as { results: RecommendedCrop[] }) || {
+  const { results, surveyId } = (location.state as {
+    results: RecommendedCrop[];
+    surveyId: number;
+  }) || {
     results: null,
+    surveyId: null,
   };
 
   const handlePlantClick = (crop: RecommendedCrop) => {
@@ -20,12 +24,18 @@ const CropSurveyResultPage = () => {
       return;
     }
 
+    if (!surveyId) {
+      alert('설문 ID가 없습니다.');
+      return;
+    }
+
     // 작물 등록 페이지로 이동하면서 필요한 정보를 쿼리 파라미터로 전달
     navigate({
       pathname: `/farms/${selectedFarmId}/register-crop`,
       search: `?${createSearchParams({
         cropName: formatCropName(crop.nickname),
         cropRefId: String(crop.cropRefId),
+        surveyId: String(surveyId),
       })}`,
     });
   };
@@ -45,7 +55,7 @@ const CropSurveyResultPage = () => {
 
           <button
             onClick={() => navigate('/crops-survey')}
-            className='mt-8 rounded-full bg-our-green px-6 py-3 text-white transition-colors duration-200 hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2'
+            className='bg-our-green mt-8 rounded-full px-6 py-3 text-white transition-colors duration-200 hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2'
           >
             설문 다시하기
           </button>
@@ -100,7 +110,7 @@ const CropSurveyResultPage = () => {
               <button
                 onClick={() => handlePlantClick(crop)}
                 aria-label='심기'
-                className='inline-flex h-10 w-10 items-center justify-center rounded-full bg-our-green p-0 text-white transition-colors duration-200 hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2'
+                className='bg-our-green inline-flex h-10 w-10 items-center justify-center rounded-full p-0 text-white transition-colors duration-200 hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2'
               >
                 <svg
                   xmlns='http://www.w3.org/2000/svg'
