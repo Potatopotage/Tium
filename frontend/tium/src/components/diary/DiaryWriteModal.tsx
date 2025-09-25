@@ -7,6 +7,7 @@ interface DiaryWriteModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (data: DiaryFormData) => void;
+  initialData?: DiaryFormData | null;
 }
 
 const DiaryWriteModal = ({
@@ -14,6 +15,7 @@ const DiaryWriteModal = ({
   isOpen,
   onClose,
   onSubmit,
+  initialData,
 }: DiaryWriteModalProps) => {
   const {
     formData,
@@ -28,6 +30,7 @@ const DiaryWriteModal = ({
     cropId,
     onSuccess: onSubmit,
     onClose,
+    initialData,
   });
 
   // 미리보기 blob URL 생성

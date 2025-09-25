@@ -70,7 +70,7 @@ export const getCropRefs = async (): Promise<ApiResponse<CropRefItem[]>> => {
  * @param dataUrl 변환할 Base64 데이터 URL
  * @param filename 생성할 파일의 이름
  */
-const dataURLtoFile = (dataUrl: string, filename: string): File => {
+export const dataURLtoFile = (dataUrl: string, filename: string): File => {
   const arr = dataUrl.split(',');
   const mimeMatch = arr[0].match(/:(.*?);/);
   if (!mimeMatch) {
