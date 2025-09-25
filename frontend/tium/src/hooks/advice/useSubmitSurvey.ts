@@ -24,7 +24,10 @@ export const useSubmitSurvey = () => {
 
       if (response.success) {
         navigate('/crop-survey/results', {
-          state: { results: response.content.cropRecommends },
+          state: {
+            results: response.content.cropRecommends,
+            surveyId: response.content.surveyId,
+          },
         });
       } else {
         showError(response.message || '추천에 실패했습니다.');

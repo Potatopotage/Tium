@@ -5,6 +5,7 @@ export interface RegisterCropRequest {
   cropStatus: string;
   cropAlias: string;
   cropRefId: string;
+  surveyId?: number;
 }
 
 // 작물 상세 정보 데이터의 타입 정의
