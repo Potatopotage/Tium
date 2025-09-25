@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { createFarmAPI } from '../../api/farmService';
+import { createFarmAPI, getFarmListAPI } from '../../api/farmService';
 import type { CreateFarmRequest, KakaoPlaceDocument } from '../../types/farm';
 import { useToast } from '../common/useToast';
 import { useNavigate } from 'react-router-dom';
@@ -61,13 +61,27 @@ export const useFarmRegister = () => {
     try {
       const CreateFarmData = buildPayload();
 
+      // 생성 전 목록 스냅샷
+      const beforeListRes = await getFarmListAPI();
+      const beforeIds = new Set((beforeListRes.content ?? []).map((f: any) => f.id));
+
       const response = await createFarmAPI(CreateFarmData);
 
-      if (response.success) {
-        showSuccess('농장이 등록되었습니다.');
-        navigate('/farmlist');
-      } else {
+      if (!response.success) {
         showError('농장 등록에 실패했습니다. 다시 시도해 주세요.');
+        return;
+      }
+
+      // 생성 후 목록 재조회
+      const afterListRes = await getFarmListAPI();
+      const afterList = afterListRes.content ?? [];
+      const newFarm = afterList.find((f: any) => !beforeIds.has(f.id));
+
+      showSuccess('농장이 등록되었습니다.');
+      if (newFarm?.id != null) {
+        navigate(`/?farmId=${newFarm.id}`);
+      } else {
+        navigate(`/`);
       }
     } catch (error) {
       const message =
