@@ -46,7 +46,7 @@ export const getWeekSincePlanted = (
   const weekNumber = Math.floor(diffDays / 7) + 1;
 
   // 서버 유효성(최소 1주차)에 맞춰 보정
-  return Math.max(1, weekNumber);
+  return Math.max(0, weekNumber);
 };
 
 /**

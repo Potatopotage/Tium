@@ -59,16 +59,6 @@ const CropRegister = () => {
               labelClassName='text-lg'
               inputClassName='p-3'
             />
-            <Input
-              id='endDate'
-              label='수확 예정일'
-              type='date'
-              value={cropDetails.endDate}
-              onChange={handleChange}
-              required
-              labelClassName='text-lg'
-              inputClassName='p-3'
-            />
 
             {error && <p className='text-sm text-red-600'>{error}</p>}
 

@@ -6,6 +6,7 @@ import {
 } from '../../utils/cropUtils';
 import type { UITask } from '../../types/task';
 import TaskItem from './TaskItem';
+import { Link } from 'react-router-dom';
 
 interface TaskListProps {
   cropId: number;
@@ -123,6 +124,12 @@ const TaskList = ({ cropId, plantingDate }: TaskListProps) => {
               <p className='mt-1 text-sm text-gray-500'>
                 AI 추천을 받거나 직접 할 일을 추가해보세요.
               </p>
+              <Link
+                to='/ai-recommend'
+                className='mt-4 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 underline transition-colors hover:bg-gray-50'
+              >
+                추천 할 일 보러가기
+              </Link>
             </div>
           )}
         </div>

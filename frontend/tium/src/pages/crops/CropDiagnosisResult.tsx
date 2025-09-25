@@ -102,7 +102,7 @@ const CropDiagnosisResult = () => {
           <button
             type='button'
             onClick={handleGoHome}
-            className='p-2 font-semibold text-green-600 underline underline-offset-4 transition-colors hover:text-green-700'
+            className='bg-white p-2 font-semibold text-green-600 underline underline-offset-4 transition-colors hover:text-green-700'
           >
             홈으로 이동
           </button>
