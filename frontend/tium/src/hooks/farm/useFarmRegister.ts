@@ -10,7 +10,7 @@ export const useFarmRegister = () => {
     farmAddress: '',
     nickname: '',
     startDate: '',
-    endDate: '',
+    // endDate: '',
     isMain: false,
   });
 
@@ -46,7 +46,7 @@ export const useFarmRegister = () => {
       address: selectedPlace.road_address_name || selectedPlace.address_name,
       nickname: formData.nickname,
       startDate: formData.startDate || undefined,
-      endDate: formData.endDate || undefined,
+      // endDate: formData.endDate || undefined,
       isMain: Boolean(formData.isMain),
     };
   };
@@ -63,7 +63,9 @@ export const useFarmRegister = () => {
 
       // 생성 전 목록 스냅샷
       const beforeListRes = await getFarmListAPI();
-      const beforeIds = new Set((beforeListRes.content ?? []).map((f: any) => f.id));
+      const beforeIds = new Set(
+        (beforeListRes.content ?? []).map((f: any) => f.id)
+      );
 
       const response = await createFarmAPI(CreateFarmData);
 

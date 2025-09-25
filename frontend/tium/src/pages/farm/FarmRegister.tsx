@@ -68,12 +68,12 @@ const FarmRegister = () => {
             onChange={(e) => handleInputChange('startDate', e.target.value)}
           />
 
-          <Input
+          {/* <Input
             label='농장 마무리일'
             type='date'
             value={formData.endDate}
             onChange={(e) => handleInputChange('endDate', e.target.value)}
-          />
+          /> */}
 
           {/* 대표 농장 체크박스 */}
           <div className='w-full'>
