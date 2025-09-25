@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useLocation } from 'react-router-dom';
 import CenterLayout from '../../layout/CenterLayout';
 import TaskList from '../../components/task/TaskList';
 import DiaryCalendar from '../../components/diary/DiaryCalendar';
@@ -23,12 +23,20 @@ const DIAGNOSIS_SUPPORTED_CROPS = [
 ];
 
 const CropDetail = () => {
-  const [activeTab, setActiveTab] = useState<'tasks' | 'diary'>('tasks');
+  const location = useLocation();
+  const [activeTab, setActiveTab] = useState<'tasks' | 'diary'>(
+    location.state?.targetTab || 'tasks'
+  );
   const [isHarvestModalOpen, setIsHarvestModalOpen] = useState(false);
   const { farmId, cropId } = useParams();
   const { cropData, isLoading, error } = useCropDetail(farmId, cropId);
   const { harvestCrop } = useCropHarvest();
-  const { cropRefs, isLoaded: isRefLoaded, isLoading: isRefLoading, loadCropRefs } = useCropRefStore();
+  const {
+    cropRefs,
+    isLoaded: isRefLoaded,
+    isLoading: isRefLoading,
+    loadCropRefs,
+  } = useCropRefStore();
 
   useEffect(() => {
     if (!isRefLoaded && !isRefLoading) {
@@ -39,14 +47,20 @@ const CropDetail = () => {
   const refIdToImageUrl = useMemo(() => {
     const map = new Map<number, string>();
     for (const ref of cropRefs) {
-      if (ref && typeof ref.id === 'number' && typeof (ref as any).imageUrl === 'string') {
+      if (
+        ref &&
+        typeof ref.id === 'number' &&
+        typeof (ref as any).imageUrl === 'string'
+      ) {
         map.set(ref.id, (ref as any).imageUrl as string);
       }
     }
     return map;
   }, [cropRefs]);
 
-  const imageUrl = cropData ? refIdToImageUrl.get(cropData.cropRefId) || garlicImage : garlicImage;
+  const imageUrl = cropData
+    ? refIdToImageUrl.get(cropData.cropRefId) || garlicImage
+    : garlicImage;
 
   // 작물 상태 진단 버튼 클릭 핸들러
   const handleDiagnosisClick = () => {

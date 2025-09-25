@@ -25,6 +25,8 @@ services:
       - "10080:80"
     networks:
       - tium_network
+    environment:
+      TZ: Asia/Seoul
 
   nginx:
     build:
@@ -52,6 +54,8 @@ services:
       - yolo_network
       - llm_network
       - monitoring_network
+    environment:
+      TZ: Asia/Seoul
 
   certbot:
     image: certbot/certbot
@@ -66,6 +70,8 @@ services:
     user: "0:0"
     networks:
       - tium_network
+    environment:
+      TZ: Asia/Seoul
 
 networks:
   tium_network:
