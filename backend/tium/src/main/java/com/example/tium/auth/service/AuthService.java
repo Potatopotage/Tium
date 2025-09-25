@@ -12,7 +12,6 @@ import com.example.tium.auth.dto.response.RefreshTokenResponse;
 import com.example.tium.auth.exception.AuthErrorCode;
 import com.example.tium.common.exception.BusinessException;
 import com.example.tium.common.security.JwtTokenProvider;
-import com.example.tium.user.entity.Gender;
 import com.example.tium.user.entity.User;
 import com.example.tium.user.service.UserService;
 
@@ -28,8 +27,7 @@ public class AuthService {
 
 	@Transactional
 	public void signup(SignupRequest request) {
-		Gender gender = Gender.valueOf(request.gender());
-		User user = userService.createUser(request.email(), request.password(), request.nickname(), gender);
+		User user = userService.createUser(request.email(), request.password(), request.nickname());
 	}
 
 	@Transactional
