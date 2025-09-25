@@ -2,7 +2,6 @@ package com.example.tium.crop.service;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.List;
 
 import org.springframework.core.io.ByteArrayResource;
@@ -16,7 +15,6 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.example.tium.common.exception.BusinessException;
-import com.example.tium.common.exception.ErrorCode;
 import com.example.tium.crop.dto.request.CropRequest;
 import com.example.tium.crop.dto.request.CropUpdateRequest;
 import com.example.tium.crop.dto.response.CropResponse;
@@ -114,6 +112,17 @@ public class CropService {
 		validateCropStatus(status);
 
 		List<Crop> crops = cropRepository.findByUserIdAndCropStatusAndFarmIdActive(userId, status, farmId);
+		List<CropResponse> cropResponses = new ArrayList<>();
+		for (Crop crop : crops) {
+			cropResponses.add(CropResponse.from(crop,
+				cropCategoryService.getCropCategories(cropRefRepository.findById(crop.getCropRefId())
+					.orElseThrow(() -> new BusinessException(CropErrorCode.CROP_NOT_FOUND)))));
+		}
+		return cropResponses;
+	}
+
+	public List<CropResponse> getAllHarvestedCrops(Long userId, String status) {
+		List<Crop> crops = cropRepository.findByCropStatus(userId, status);
 		List<CropResponse> cropResponses = new ArrayList<>();
 		for (Crop crop : crops) {
 			cropResponses.add(CropResponse.from(crop,
