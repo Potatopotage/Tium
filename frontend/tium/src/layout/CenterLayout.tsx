@@ -23,7 +23,7 @@ const CenterLayout = ({
 
   return (
     <div
-      className={`flex w-full justify-center bg-white ${
+      className={`flex w-full justify-center bg-white text-gray-900 ${
         verticalAlign === 'center' ? 'items-center' : ''
       } ${className}`}
     >

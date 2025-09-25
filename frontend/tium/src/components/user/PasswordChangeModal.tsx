@@ -49,7 +49,7 @@ const PasswordChangeModal = ({ isOpen, onClose }: PasswordChangeModalProps) => {
               type='password'
               value={current}
               onChange={(e) => setCurrent(e.target.value)}
-              className='w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-green-500'
+              className='w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-400 outline-none focus:border-green-500'
               placeholder='현재 비밀번호'
               autoComplete='current-password'
             />
@@ -67,7 +67,7 @@ const PasswordChangeModal = ({ isOpen, onClose }: PasswordChangeModalProps) => {
               type='password'
               value={nextPw}
               onChange={(e) => setNextPw(e.target.value)}
-              className='w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-green-500'
+              className='w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-400 outline-none focus:border-green-500'
               placeholder='문자+숫자+특수문자 포함 8자 이상'
               autoComplete='new-password'
             />
@@ -88,7 +88,7 @@ const PasswordChangeModal = ({ isOpen, onClose }: PasswordChangeModalProps) => {
               type='password'
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
-              className='w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-green-500'
+              className='w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-400 outline-none focus:border-green-500'
               placeholder='새 비밀번호 재입력'
               autoComplete='new-password'
             />
@@ -109,7 +109,7 @@ const PasswordChangeModal = ({ isOpen, onClose }: PasswordChangeModalProps) => {
           <button
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className='rounded-md bg-green-600 px-4 py-2 text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 disabled:opacity-50'
+            className='rounded-md bg-our-green px-4 py-2 text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 disabled:opacity-50'
           >
             {isSubmitting ? '저장 중...' : '변경하기'}
           </button>

@@ -80,7 +80,7 @@ const Step3_Dislike = ({ onAnswer, preferredCrops }: Step3_DislikeProps) => {
         ))}
       </div>
 
-      <div className='mt-10 w-full max-w-xs space-y-2 md:mt-12'>
+      <div className='mt-4 w-full max-w-xs space-y-2 md:mt-12'>
         <button
           onClick={handleSubmit}
           disabled={selected.length === 0}

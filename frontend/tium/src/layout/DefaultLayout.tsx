@@ -28,7 +28,7 @@ function DefaultLayout({ children, centered = false }: DefaultLayoutProps) {
 
   return (
     // 1. 최상위 div를 flex 컨테이너로 변경
-    <div className='flex h-[100dvh] flex-col bg-white'>
+    <div className='flex h-[100dvh] flex-col bg-white text-gray-900'>
       {/* Header: 높이만 지정 */}
       <header className='h-16'>
         <Header title={getPageTitle(location.pathname)} showBackButton={true} />
