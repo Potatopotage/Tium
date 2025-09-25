@@ -18,6 +18,8 @@ public record CropRequest(
 	String cropAlias,
 
 	@NotNull(message = "작물 참조 ID는 필수입니다.")
-	Long cropRefId
+	Long cropRefId,
+
+	Long surveyId
 ) {
 }

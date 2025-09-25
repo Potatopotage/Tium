@@ -69,7 +69,8 @@ public class CropServiceTest {
 			LocalDate.now().plusDays(60),
 			"PROGRESS",
 			"테스트작물",
-			cropRefId
+			cropRefId,
+			null
 		);
 
 		Farm mockFarm = createMockFarm(farmId);
@@ -148,7 +149,7 @@ public class CropServiceTest {
 		Long farmId = 1L;
 		Long cropRefId = 999L;
 		CropRequest request = new CropRequest(
-			LocalDate.now(), null, "PROGRESS", "테스트작물", cropRefId
+			LocalDate.now(), null, "PROGRESS", "테스트작물", cropRefId, null
 		);
 
 		Farm mockFarm = createMockFarm(farmId);
@@ -515,7 +516,8 @@ public class CropServiceTest {
 			LocalDate.now().plusDays(60),
 			"PROGRESS",
 			"테스트작물",
-			1L
+			1L,
+			null
 		);
 	}
 
