@@ -15,7 +15,7 @@ const CameraIcon = () => (
     strokeWidth='2'
     strokeLinecap='round'
     strokeLinejoin='round'
-    className='h-8 w-8 text-white'
+    className='h-8 w-8 text-gray-700'
   >
     <path d='M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z' />
     <circle cx='12' cy='13' r='3' />
@@ -127,23 +127,30 @@ const CropDiagnosis = () => {
   return (
     <div className='flex h-full flex-col items-center justify-center bg-white'>
       {capturedImage ? (
-        <div className='relative h-full w-full'>
-          <img
-            src={capturedImage}
-            alt='캡처된 작물 이미지'
-            className='h-full w-full object-contain'
-          />
-          <div className='absolute bottom-0 left-0 flex w-full justify-around gap-4 p-4'>
+        <div className='flex h-full w-full flex-col p-4'>
+          <div className='relative flex flex-1 items-center justify-center'>
+            <img
+              src={capturedImage}
+              alt='캡처된 작물 이미지'
+              className='max-h-full w-auto rounded-lg object-contain'
+            />
+          </div>
+          {/* 2. 버튼 영역 */}
+          <div className='flex w-full shrink-0 justify-around gap-4 pt-4'>
             <Button
               onClick={handleRetake}
               backgroundColor='#808080'
               disabled={isAnalyzing}
+              className='flex-1'
             >
               다시 찍기
             </Button>
-
-            <Button onClick={handleResultClick} disabled={isAnalyzing}>
-              AI 분석
+            <Button
+              onClick={handleResultClick}
+              disabled={isAnalyzing}
+              className='flex-1'
+            >
+              {isAnalyzing ? '분석 중...' : 'AI 분석'}
             </Button>
           </div>
         </div>
@@ -168,10 +175,10 @@ const CropDiagnosis = () => {
             </p>
           </div>
 
-          <div className='absolute bottom-10 left-1/2 z-20 -translate-x-1/2'>
+          <div className='absolute bottom-10 left-1/2 z-30 -translate-x-1/2'>
             <button
               onClick={handleCapture}
-              className='h-20 w-20 rounded-full border-4 border-white bg-white/30'
+              className='h-20 w-20 rounded-full border-4 bg-white'
               aria-label='사진 찍기'
             >
               <CameraIcon />
