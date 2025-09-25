@@ -8,6 +8,7 @@ import ProtectedRoute from './components/common/ProtectedRoute';
 
 // 페이지
 import Home from './pages/Home';
+import Landing from './pages/Landing';
 import SignIn from './pages/auth/SignIn';
 import SignUP from './pages/auth/SignUp';
 import FarmList from './pages/farm/FarmList';
@@ -181,6 +182,7 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route path='/welcome' element={<Landing />} />
       </Routes>
       {/* 전역 토스트 컨테이너 */}
       <ToastContainer />

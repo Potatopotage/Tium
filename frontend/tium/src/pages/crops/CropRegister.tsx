@@ -58,6 +58,7 @@ const CropRegister = () => {
               required
               labelClassName='text-lg'
               inputClassName='p-3'
+              max='9999-12-31'
             />
 
             {error && <p className='text-sm text-red-600'>{error}</p>}
