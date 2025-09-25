@@ -66,7 +66,6 @@ public class CropServiceTest {
 
 		CropRequest request = new CropRequest(
 			LocalDate.now(),
-			LocalDate.now().plusDays(60),
 			"PROGRESS",
 			"테스트작물",
 			cropRefId,
@@ -92,8 +91,8 @@ public class CropServiceTest {
 		verify(cropRefRepository).findById(cropRefId);
 		verify(cropRepository).save(argThat(crop ->
 			crop.getPlantingDate().equals(request.plantingDate())
-				&& crop.getCropStatus().equals("PROGRESS")
-				&& crop.getCropAlias().equals(request.cropAlias())
+			&& crop.getCropStatus().equals("PROGRESS")
+			&& crop.getCropAlias().equals(request.cropAlias())
 		));
 	}
 
@@ -149,7 +148,7 @@ public class CropServiceTest {
 		Long farmId = 1L;
 		Long cropRefId = 999L;
 		CropRequest request = new CropRequest(
-			LocalDate.now(), null, "PROGRESS", "테스트작물", cropRefId, null
+			LocalDate.now(), "PROGRESS", "테스트작물", cropRefId, null
 		);
 
 		Farm mockFarm = createMockFarm(farmId);
@@ -513,7 +512,6 @@ public class CropServiceTest {
 	private CropRequest createValidCropRequest() {
 		return new CropRequest(
 			LocalDate.now(),
-			LocalDate.now().plusDays(60),
 			"PROGRESS",
 			"테스트작물",
 			1L,

@@ -24,10 +24,10 @@ function HeaderOnlyLayout({
       return '작물 등록';
     }
     if (diagnosisMatch) {
-      return '작물 상태 촬영';
+      return '작물 촬영';
     }
     if (diagnosisResultMatch) {
-      return '작물 진단 결과';
+      return '진단 결과';
     }
 
     switch (pathname) {
