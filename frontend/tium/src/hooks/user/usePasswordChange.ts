@@ -15,13 +15,19 @@ interface UsePasswordChangeReturn {
   handleSubmit: () => Promise<void>;
 }
 
-export const usePasswordChange = (onClose?: () => void): UsePasswordChangeReturn => {
+export const usePasswordChange = (
+  onClose?: () => void
+): UsePasswordChangeReturn => {
   const { showSuccess, showError } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [current, setCurrent] = useState('');
   const [nextPw, setNextPw] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [errors, setErrors] = useState<{ current?: string; nextPw?: string; confirm?: string }>({});
+  const [errors, setErrors] = useState<{
+    current?: string;
+    nextPw?: string;
+    confirm?: string;
+  }>({});
 
   const reset = useCallback(() => {
     setCurrent('');
@@ -31,7 +37,8 @@ export const usePasswordChange = (onClose?: () => void): UsePasswordChangeReturn
   }, []);
 
   const localValidate = useMemo(() => {
-    const rule = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/;
+    const rule =
+      /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/;
     return (): { valid: boolean; errors: typeof errors } => {
       const next: typeof errors = {};
       if (!current) next.current = '현재 비밀번호를 입력해주세요.';
@@ -39,6 +46,8 @@ export const usePasswordChange = (onClose?: () => void): UsePasswordChangeReturn
       if (nextPw && !rule.test(nextPw)) {
         next.nextPw = '문자+숫자+특수문자 포함 8자 이상이어야 합니다.';
       }
+      if (confirm === nextPw)
+        next.nextPw = '동일한 비밀번호로는 변경할 수 없습니다.';
       if (confirm !== nextPw) next.confirm = '비밀번호가 일치하지 않습니다.';
       return { valid: Object.keys(next).length === 0, errors: next };
     };
@@ -54,7 +63,10 @@ export const usePasswordChange = (onClose?: () => void): UsePasswordChangeReturn
       setIsSubmitting(true);
       const match = await matchPassword(current);
       if (!match.success || !match.content) {
-        setErrors((prev) => ({ ...prev, current: '현재 비밀번호와 다릅니다.' }));
+        setErrors((prev) => ({
+          ...prev,
+          current: '현재 비밀번호와 다릅니다.',
+        }));
         return;
       }
       const res = await changePassword(nextPw);
@@ -73,22 +85,28 @@ export const usePasswordChange = (onClose?: () => void): UsePasswordChangeReturn
   };
 
   useEffect(() => {
-    const rule = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/;
+    const rule =
+      /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/;
     setErrors((prev) => ({
       ...prev,
       nextPw:
         nextPw.length === 0
           ? undefined
           : rule.test(nextPw)
-          ? undefined
-          : '문자+숫자+특수문자 포함 8자 이상이어야 합니다.',
+            ? undefined
+            : '문자+숫자+특수문자 포함 8자 이상이어야 합니다.',
     }));
   }, [nextPw]);
 
   useEffect(() => {
     setErrors((prev) => ({
       ...prev,
-      confirm: confirm.length === 0 ? undefined : confirm === nextPw ? undefined : '비밀번호가 일치하지 않습니다.',
+      confirm:
+        confirm.length === 0
+          ? undefined
+          : confirm === nextPw
+            ? undefined
+            : '비밀번호가 일치하지 않습니다.',
     }));
   }, [confirm, nextPw]);
 
@@ -107,5 +125,3 @@ export const usePasswordChange = (onClose?: () => void): UsePasswordChangeReturn
 };
 
 export default usePasswordChange;
-
-

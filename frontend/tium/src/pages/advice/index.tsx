@@ -11,7 +11,7 @@ import InitialFarm from '../../components/farm/InitialFarm';
 const IndexPage = () => {
   const navigate = useNavigate();
 
-  const { hasFarms } = useFarm();
+  const { hasFarms, isLoading } = useFarm();
 
   const { addTaskFromRecommendation } = useTaskListManager();
 
@@ -24,6 +24,17 @@ const IndexPage = () => {
   const handleRecommendClick = () => {
     navigate('/crops-survey');
   };
+
+  // 로딩 중일 때는 로딩 표시
+  if (isLoading) {
+    return (
+      <CenterLayout>
+        <div className='flex items-center justify-center'>
+          <div>농장 정보를 불러오는 중...</div>
+        </div>
+      </CenterLayout>
+    );
+  }
 
   // 농장이 없을 때 InitialFarm 컴포넌트 렌더링
   if (!hasFarms) {

@@ -42,8 +42,7 @@ public class UserService {
 	}
 
 	@Transactional
-	public User createUser(String email, String rawPassword, String nickname,
-		Gender gender) {
+	public User createUser(String email, String rawPassword, String nickname) {
 		if (userRepository.existsByEmail(email)) {
 			throw new BusinessException(UserErrorCode.USER_ALREADY_EXISTS);
 		}
@@ -53,7 +52,6 @@ public class UserService {
 			.email(email)
 			.password(encodedPassword)
 			.nickname(nickname)
-			.gender(gender)
 			.build();
 		return userRepository.save(user);
 	}

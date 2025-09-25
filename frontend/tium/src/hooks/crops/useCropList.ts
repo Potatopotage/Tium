@@ -88,7 +88,7 @@ export const useCropList = (farmId: number | null) => {
     };
 
     fetchCrops();
-  }, [farmId]);
+  }, [farmId, isRefLoading, isRefLoaded, refIdToImageUrl]);
 
   return { crops, isLoading, error };
 };

@@ -61,7 +61,7 @@ public class CropService {
 
 		Crop crop = Crop.builder()
 			.plantingDate(request.plantingDate())
-			.harvestDate(request.harvestDate())
+			.harvestDate(request.plantingDate().plusWeeks(cropRef.getGrowthPeriod()))
 			.cropStatus(request.cropStatus() != null ? request.cropStatus() : "PROGRESS")
 			.cropAlias(request.cropAlias())
 			.farm(farm)

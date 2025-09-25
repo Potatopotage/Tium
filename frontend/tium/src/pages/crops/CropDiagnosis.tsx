@@ -164,15 +164,22 @@ const CropDiagnosis = () => {
             className='absolute inset-0 h-full w-full object-cover'
           />
 
+          <div className='absolute left-1/2 top-6 z-20 w-4/5 max-w-xs -translate-x-1/2 whitespace-pre-line rounded bg-black/60 px-4 py-2 text-center text-sm text-white'>
+            열매와 잎이 잘 보이게 찍어주세요
+            <br />※ 흐린 사진은 결과가 부정확할 수 있습니다
+          </div>
+
           <div className='relative z-10 flex h-4/5 w-4/5 items-center justify-center rounded-lg border-2 border-dashed border-white p-4'>
             <div className='grid h-full w-full grid-cols-3 grid-rows-3 gap-0 border-white/30'>
               {Array.from({ length: 9 }).map((_, i) => (
                 <div key={i} className='border border-dashed border-white/20' />
               ))}
             </div>
-            <p className='absolute rounded bg-black bg-opacity-50 p-2 text-center text-lg font-semibold text-white'>
-              작물을 프레임 안에 맞춰주세요
-            </p>
+            {/* <p className='absolute bottom-4 left-1/2 -translate-x-1/2 rounded bg-black bg-opacity-50 px-3 py-2 text-center text-sm text-white'>
+              열매와 잎이 잘 보이도록 촬영해주세요
+              <br />
+              (사진 품질이 낮으면 결과가 부정확할 수 있습니다)
+            </p> */}
           </div>
 
           <div className='absolute bottom-10 left-1/2 z-30 -translate-x-1/2'>
