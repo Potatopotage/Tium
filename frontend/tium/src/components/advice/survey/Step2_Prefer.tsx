@@ -70,7 +70,7 @@ const Step2_Prefer = ({ onAnswer }: Step2_PreferProps) => {
       </div>
 
       {/* 하단 버튼 영역 */}
-      <div className='mt-4 w-full max-w-xs space-y-2 md:mt-12'>
+      <div className='w-full max-w-xs space-y-2 md:mt-12'>
         <button
           onClick={handleSubmit}
           disabled={selected.length === 0}
