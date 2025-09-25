@@ -1,5 +1,7 @@
 package com.example.tium.user.controller;
 
+import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.CookieValue;
@@ -7,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import com.example.tium.common.response.ApiResponse;
 import com.example.tium.common.security.CustomUserPrincipal;
+import com.example.tium.crop.dto.response.CropResponse;
 import com.example.tium.user.dto.request.ModifyProfileRequest;
 import com.example.tium.user.dto.request.PasswordRequest;
 import com.example.tium.user.dto.response.ProfileResponse;
@@ -51,6 +54,11 @@ public interface UserApi {
 	@SecurityRequirement(name = "bearerAuth")
 	ResponseEntity<ApiResponse<Void>> changePassword(
 		@Valid @RequestBody PasswordRequest request,
+		@Parameter(hidden = true) @AuthenticationPrincipal CustomUserPrincipal principal
+	);
+
+	@Operation(summary = "수확된 모든 작물 조회", description = "시스템의 모든 수확된 작물을 조회합니다.")
+	ResponseEntity<ApiResponse<List<CropResponse>>> getAllHarvestedCrops(
 		@Parameter(hidden = true) @AuthenticationPrincipal CustomUserPrincipal principal
 	);
 }
