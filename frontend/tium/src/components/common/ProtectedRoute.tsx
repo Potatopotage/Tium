@@ -12,7 +12,7 @@ function ProtectedRoute({ children }: ProtectedRouteProps) {
 
   useEffect(() => {
     if (!isLoggedIn) {
-      navigate('/login');
+      navigate('/welcome');
     }
   }, [isLoggedIn, navigate]);
 
