@@ -151,10 +151,24 @@ export const useSignUp = (): UseSignUpReturn => {
             email: formData.email,
             password: formData.password,
           });
+          try {
+            console.log('signup: auto-login response', loginResponse);
+          } catch {}
 
           if (loginResponse.success) {
-            // 토큰만 저장하고 사용자 정보는 나중에 조회
-            signIn();
+            const token =
+              (loginResponse as any)?.content?.refreshToken ??
+              (typeof (loginResponse as any)?.content === 'string'
+                ? (loginResponse as any).content
+                : null);
+            try {
+              console.log(
+                'signup auto-login: refreshToken from response',
+                token
+              );
+            } catch {}
+
+            signIn(token ?? null);
             showSuccess('회원가입 및 로그인이 완료되었습니다!');
 
             // 홈 페이지로 이동
