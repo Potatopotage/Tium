@@ -9,8 +9,6 @@ public record CropRequest(
 	@NotNull(message = "심은 날짜는 필수입니다.")
 	LocalDate plantingDate,
 
-	LocalDate harvestDate,
-
 	@Size(max = 20, message = "작물 상태는 20자 이하여야 합니다.")
 	String cropStatus,
 
