@@ -30,4 +30,8 @@ public interface CropRepository extends JpaRepository<Crop, Long> {
 	List<Crop> findByUserIdAndCropStatusAndFarmIdActive(@Param("userId") Long userId,
 		@Param("status") String status,
 		@Param("farmId") Long farmId);
+
+	@Query("SELECT c FROM Crop c WHERE c.user.id = :userId AND c.cropStatus = :status AND c.deletedAt IS NULL")
+	List<Crop> findByCropStatus(@Param("userId") Long userId,
+		@Param("status") String status);
 }

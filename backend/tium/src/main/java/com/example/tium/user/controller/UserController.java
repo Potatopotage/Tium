@@ -1,5 +1,7 @@
 package com.example.tium.user.controller;
 
+import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.CookieValue;
@@ -13,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.tium.common.response.ApiResponse;
 import com.example.tium.common.security.CustomUserPrincipal;
+import com.example.tium.crop.dto.response.CropResponse;
+import com.example.tium.crop.service.CropService;
 import com.example.tium.user.dto.request.ModifyProfileRequest;
 import com.example.tium.user.dto.request.PasswordRequest;
 import com.example.tium.user.dto.response.ProfileResponse;
@@ -27,6 +31,7 @@ import lombok.RequiredArgsConstructor;
 public class UserController implements UserApi {
 
 	private final UserService userService;
+	private final CropService cropService;
 
 	@GetMapping
 	public ResponseEntity<ApiResponse<ProfileResponse>> getProfile(
@@ -65,5 +70,12 @@ public class UserController implements UserApi {
 		@AuthenticationPrincipal CustomUserPrincipal principal) {
 		userService.changePassword(request, principal.getUserId());
 		return ResponseEntity.ok(ApiResponse.success("비밀번호 변경이 완료되었습니다."));
+	}
+
+	@GetMapping("/harvested")
+	public ResponseEntity<ApiResponse<List<CropResponse>>> getAllHarvestedCrops(
+		@AuthenticationPrincipal CustomUserPrincipal principal) {
+		List<CropResponse> response = cropService.getAllHarvestedCrops(principal.getUserId(), "HARVESTED");
+		return ResponseEntity.ok(ApiResponse.success("수확된 작물 목록이 조회되었습니다.", response));
 	}
 }
