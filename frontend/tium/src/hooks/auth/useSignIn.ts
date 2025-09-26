@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { signIn as signInAPI } from '../../api/authService';
 import { useAuthStore } from '../../store/useAuthStore';
-import { validateEmail, validatePassword } from './useAuthValidation';
+import { validateEmail } from './useAuthValidation';
 import { useToast } from '../common/useToast';
 import type { SignInFormData, SignInErrors } from '../../types/auth';
 
@@ -44,7 +44,7 @@ export const useSignIn = (): UseSignInReturn => {
     if (field === 'email') {
       setErrors((prev) => ({ ...prev, email: validateEmail(value) }));
     } else if (field === 'password') {
-      setErrors((prev) => ({ ...prev, password: validatePassword(value) }));
+      setErrors((prev) => ({ ...prev, password: '' }));
     }
   };
 
