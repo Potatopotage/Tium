@@ -1,7 +1,7 @@
 import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
 import CenterLayout from '../../layout/CenterLayout';
-import kongbuImage from '../../assets/kongbu/kongbu_basic.png';
+import kongbuImage from '../../../public/assets/kongbu/kongbu_basic.png';
 import { useSignIn } from '../../hooks/auth/useSignIn';
 
 const SignIn = () => {
