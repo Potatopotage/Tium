@@ -147,9 +147,6 @@ export const useSignUp = (): UseSignUpReturn => {
             email: formData.email,
             password: formData.password,
           });
-          try {
-            console.log('signup: auto-login response', loginResponse);
-          } catch {}
 
           if (loginResponse.success) {
             const token =
@@ -157,12 +154,6 @@ export const useSignUp = (): UseSignUpReturn => {
               (typeof (loginResponse as any)?.content === 'string'
                 ? (loginResponse as any).content
                 : null);
-            try {
-              console.log(
-                'signup auto-login: refreshToken from response',
-                token
-              );
-            } catch {}
 
             signIn(token ?? null);
             showSuccess('회원가입 및 로그인이 완료되었습니다!');
@@ -174,9 +165,8 @@ export const useSignUp = (): UseSignUpReturn => {
             showSuccess('회원가입에 성공했습니다! 로그인 페이지로 이동합니다.');
             navigate('/login');
           }
-        } catch (loginError) {
+        } catch {
           // 자동 로그인 실패 (회원가입은 성공)
-          console.error('자동 로그인 오류:', loginError);
           showSuccess('회원가입에 성공했습니다! 로그인 페이지로 이동합니다.');
           navigate('/login');
         }
@@ -186,8 +176,7 @@ export const useSignUp = (): UseSignUpReturn => {
         // 에러 메시지 표시
         showError(response.message || '회원가입에 실패했습니다.');
       }
-    } catch (error) {
-      console.error('회원가입 오류:', error);
+    } catch {
       showError('회원가입 중 오류가 발생했습니다. 다시 시도해주세요.');
     } finally {
       setIsLoading(false);

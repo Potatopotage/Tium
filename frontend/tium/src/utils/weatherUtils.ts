@@ -47,12 +47,6 @@ export const latLonToGrid = (
   const x = Math.floor(raCalc * Math.sin(theta) + XO + 0.5);
   const y = Math.floor(roCalc - raCalc * Math.cos(theta) + YO + 0.5);
 
-  console.log('🗺️ 좌표 변환 (기상청 공식):', {
-    입력: { lat, lon },
-    계산된좌표: { x, y },
-    기준점: { XO, YO },
-  });
-
   return { nx: x, ny: y };
 };
 

@@ -9,7 +9,11 @@ interface UseDiaryDetailProps {
   isOpen: boolean;
 }
 
-export const useDiaryDetail = ({ cropId, diaryId, isOpen }: UseDiaryDetailProps) => {
+export const useDiaryDetail = ({
+  cropId,
+  diaryId,
+  isOpen,
+}: UseDiaryDetailProps) => {
   const [diary, setDiary] = useState<DiaryDetailResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { showError } = useToast();
@@ -24,8 +28,7 @@ export const useDiaryDetail = ({ cropId, diaryId, isOpen }: UseDiaryDetailProps)
       } else {
         showError('일지를 불러오는데 실패했습니다.');
       }
-    } catch (error) {
-      console.error('일지 상세 조회 실패:', error);
+    } catch {
       showError('일지를 불러오는데 실패했습니다.');
     } finally {
       setIsLoading(false);

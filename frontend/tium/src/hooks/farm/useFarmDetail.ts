@@ -25,8 +25,7 @@ export const useFarmDetail = (farmId: number | null) => {
         } else {
           setError(response.message || '농장 정보를 불러오는 데 실패했습니다.');
         }
-      } catch (e) {
-        console.error('농장 상세 정보 조회 중 오류 발생:', e);
+      } catch {
         setError('네트워크 오류가 발생했습니다.');
       } finally {
         setIsLoading(false);

@@ -102,8 +102,7 @@ export const useDiaryWrite = ({
       onSuccess(formData);
       resetForm();
       onClose?.();
-    } catch (error) {
-      console.error('일지 작성 실패:', error);
+    } catch {
       showError('일지 작성에 실패했습니다. 다시 시도해주세요.');
     } finally {
       setIsLoading(false);
@@ -135,8 +134,7 @@ export const useDiaryWrite = ({
           );
           setSelectedImages([imageFile]);
           setFormData((prev) => ({ ...prev, images: [imageFile] }));
-        } catch (error) {
-          console.error('Data URL을 파일로 변환하는데 실패했습니다:', error);
+        } catch {
           showError('이미지를 불러오는데 실패했습니다.');
         }
       }

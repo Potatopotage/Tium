@@ -34,10 +34,8 @@ export const useSignOut = (): UseSignOutReturn => {
       } else {
         // API 에러 응답 처리
         showError(response.message || '로그아웃 중 오류가 발생했습니다.');
-        console.error('로그아웃 API 에러:', response.message);
       }
-    } catch (error) {
-      console.error('로그아웃 API 오류:', error);
+    } catch {
       showError('로그아웃 중 오류가 발생했습니다. 다시 시도해주세요.');
     } finally {
       setIsLoading(false);

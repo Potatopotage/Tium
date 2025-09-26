@@ -3,7 +3,6 @@ import { checkEmailDuplicate } from '../../api/authService';
 import { validateEmail } from './useAuthValidation';
 import type { EmailCheckState } from '../../types/auth';
 
-
 // 훅 타입
 interface UseEmailCheckReturn {
   emailCheckState: EmailCheckState; // 이메일의 응답 확인 상태를 관리
@@ -74,7 +73,6 @@ export const useEmailCheck = (): UseEmailCheckReturn => {
         throw new Error(errorMessage);
       }
     } catch (error) {
-      console.error('이메일 중복 확인 오류:', error);
       const errorMessage =
         error instanceof Error
           ? error.message
