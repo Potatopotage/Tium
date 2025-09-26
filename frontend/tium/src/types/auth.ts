@@ -11,7 +11,6 @@ export interface SignUpRequest {
   email: string;
   password: string;
   nickname: string;
-  // gender: string;
 }
 
 export interface SignInRequest {
@@ -35,7 +34,6 @@ export interface SignUpFormData {
   password: string;
   confirmPassword: string;
   nickname: string;
-  // gender: string;
 }
 
 export interface SignInFormData {

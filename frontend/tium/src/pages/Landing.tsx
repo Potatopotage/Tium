@@ -1,11 +1,6 @@
 import { useEffect, useState } from 'react';
 import CenterLayout from '../layout/CenterLayout';
 import { useNavigate } from 'react-router-dom';
-
-import KongbuBasic from '../assets/kongbu/kongbu_basic.png';
-import KongbuHarvest from '../assets/kongbu/kongbu_harvest.png';
-import KongbuDiagnosis from '../assets/kongbu/kongbu_diagnosis.png';
-import KongbuCamera from '../assets/kongbu/kongbu_camera.png';
 import { useAuthStore } from '../store/useAuthStore';
 
 const Landing = () => {
@@ -22,7 +17,7 @@ const Landing = () => {
       subtitle: '모두의 농사생활 도우미 콩부에요',
       content:
         '처음 농사를 시작하는 분도 걱정 마세요!\n콩부가 차근차근 알려드릴게요',
-      img: KongbuBasic,
+      img: '/assets/kongbu/kongbu_basic.png',
     },
     {
       id: 2,
@@ -30,7 +25,7 @@ const Landing = () => {
       subtitle: '작물과 작업을 추천해드려요',
       content:
         '오늘 날씨에 딱 맞는 농사일을 추천해드려요.\n심기부터 수확까지 콩부가 알려드릴게요!',
-      img: KongbuDiagnosis,
+      img: '/assets/kongbu/kongbu_diagnosis.png',
     },
     {
       id: 3,
@@ -38,7 +33,7 @@ const Landing = () => {
       subtitle: '직접 사진을 찍어 상태를 확인해요',
       content:
         '작물이 아픈 것 같다고요?\n사진만 찍으면 콩부가 바로 진단해드려요!',
-      img: KongbuCamera,
+      img: '/assets/kongbu/kongbu_camera.png',
     },
     {
       id: 4,
@@ -46,7 +41,7 @@ const Landing = () => {
       subtitle: '지금 바로 시작해보세요',
       content:
         '콩부와 함께 풍성한 수확을 경험해보세요.\n우리의 농장 여행이 지금 시작됩니다!',
-      img: KongbuHarvest,
+      img: '/assets/kongbu/kongbu_harvest.png',
     },
   ];
 

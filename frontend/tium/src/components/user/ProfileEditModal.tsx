@@ -81,9 +81,7 @@ const ProfileEditModal = ({
           </div>
 
           <div>
-            <span className='mb-1 block text-sm text-gray-600'>
-              성별<span className='ml-1 text-red-500'>*</span>
-            </span>
+            <span className='mb-1 block text-sm text-gray-600'>성별</span>
             <div className='flex gap-3 text-gray-900'>
               <label className='flex items-center gap-2'>
                 <input
@@ -92,7 +90,6 @@ const ProfileEditModal = ({
                   value='M'
                   checked={form.gender === 'M'}
                   onChange={(e) => handleChange('gender', e.target.value)}
-                  required
                 />
                 <span className='text-gray-900'>남</span>
               </label>
@@ -103,7 +100,6 @@ const ProfileEditModal = ({
                   value='F'
                   checked={form.gender === 'F'}
                   onChange={(e) => handleChange('gender', e.target.value)}
-                  required
                 />
                 <span className='text-gray-900'>여</span>
               </label>

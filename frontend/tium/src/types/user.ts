@@ -13,7 +13,7 @@ export interface MyProfileContent {
   email: string;
   nickname: string;
   age: number;
-  gender: 'M' | 'F' | string;
+  gender: 'M' | 'F' | null;
   address: string;
 }
 
@@ -21,6 +21,6 @@ export interface MyProfileContent {
 export interface ModifyProfileRequest {
   nickname: string;
   age?: number | null;
-  gender: 'M' | 'F';
+  gender?: 'M' | 'F';
   address?: string | null;
 }

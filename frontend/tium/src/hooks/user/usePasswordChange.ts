@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { changePassword, matchPassword } from '../../api/userService';
 import { useToast } from '../common/useToast';
+import { validatePassword } from '../auth/useAuthValidation';
 
 interface UsePasswordChangeReturn {
   current: string;
@@ -37,17 +38,15 @@ export const usePasswordChange = (
   }, []);
 
   const localValidate = useMemo(() => {
-    const rule =
-      /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/;
     return (): { valid: boolean; errors: typeof errors } => {
       const next: typeof errors = {};
       if (!current) next.current = '현재 비밀번호를 입력해주세요.';
       if (!nextPw) next.nextPw = '새 비밀번호를 입력해주세요.';
-      if (nextPw && !rule.test(nextPw)) {
-        next.nextPw = '문자+숫자+특수문자 포함 8자 이상이어야 합니다.';
-      }
-      if (confirm === nextPw)
+      const pwError = nextPw ? validatePassword(nextPw) : '';
+      if (pwError) next.nextPw = pwError;
+      if (!next.nextPw && current && nextPw && current === nextPw) {
         next.nextPw = '동일한 비밀번호로는 변경할 수 없습니다.';
+      }
       if (confirm !== nextPw) next.confirm = '비밀번호가 일치하지 않습니다.';
       return { valid: Object.keys(next).length === 0, errors: next };
     };
@@ -85,18 +84,18 @@ export const usePasswordChange = (
   };
 
   useEffect(() => {
-    const rule =
-      /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/;
+    let msg: string | undefined = undefined;
+    if (nextPw.length > 0) {
+      msg = validatePassword(nextPw) || undefined;
+      if (!msg && current && nextPw && current === nextPw) {
+        msg = '동일한 비밀번호로는 변경할 수 없습니다.';
+      }
+    }
     setErrors((prev) => ({
       ...prev,
-      nextPw:
-        nextPw.length === 0
-          ? undefined
-          : rule.test(nextPw)
-            ? undefined
-            : '문자+숫자+특수문자 포함 8자 이상이어야 합니다.',
+      nextPw: msg,
     }));
-  }, [nextPw]);
+  }, [current, nextPw]);
 
   useEffect(() => {
     setErrors((prev) => ({
