@@ -46,15 +46,14 @@ const MyPage = () => {
         setLoading(true);
         setError(null);
         const res = await getMyProfile();
-      if (res.success && mounted) {
-        setProfile(res.content);
-      }
-      if (!res.success && mounted) {
-        setError(res.message || '프로필을 불러오지 못했습니다.');
-      }
-    } catch (e) {
-      console.error(e);
-      if (mounted) setError('프로필을 불러오지 못했습니다.');
+        if (res.success && mounted) {
+          setProfile(res.content);
+        }
+        if (!res.success && mounted) {
+          setError(res.message || '프로필을 불러오지 못했습니다.');
+        }
+      } catch {
+        if (mounted) setError('프로필을 불러오지 못했습니다.');
       } finally {
         if (mounted) setLoading(false);
       }
@@ -75,8 +74,7 @@ const MyPage = () => {
       } else {
         setError(res.message || '프로필을 불러오지 못했습니다.');
       }
-    } catch (e) {
-      console.error(e);
+    } catch {
       setError('프로필을 불러오지 못했습니다.');
     } finally {
       setLoading(false);

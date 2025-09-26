@@ -26,17 +26,9 @@ export const useCropRefStore = create<CropRefState>()(
 
         // 중복호출 방지
         if (isLoaded || isLoading) {
-          console.log(
-            '🌱 작물 참조 데이터가 이미 로딩되어 있습니다. (isLoaded:',
-            isLoaded,
-            ', isLoading:',
-            isLoading,
-            ')'
-          );
           return;
         }
 
-        console.log('🌱 작물 참조 데이터 로딩 시작...');
         set({ isLoading: true, error: null });
 
         try {
@@ -52,7 +44,6 @@ export const useCropRefStore = create<CropRefState>()(
               isLoaded: true,
             });
           } else {
-            console.error('작물 참조 데이터 로딩 실패:', response.message);
             set({
               error:
                 response.message ||
@@ -60,8 +51,7 @@ export const useCropRefStore = create<CropRefState>()(
               isLoading: false,
             });
           }
-        } catch (error) {
-          console.error('작물 참조 데이터 로딩 중 오류 발생:', error);
+        } catch {
           set({
             error: '작물 참조 데이터를 불러오는 중 오류가 발생했습니다.',
             isLoading: false,

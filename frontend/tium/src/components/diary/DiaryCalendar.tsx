@@ -40,8 +40,7 @@ const DiaryCalendar = ({ cropId }: DiaryCalendarProps) => {
     setSelectedDiaryId(null);
   };
 
-  const handleDiarySubmit = (data: DiaryFormData) => {
-    console.log('일지 데이터:', data);
+  const handleDiarySubmit = (_data: DiaryFormData) => {
     fetchDiaries();
   };
 
@@ -84,16 +83,12 @@ const DiaryCalendar = ({ cropId }: DiaryCalendarProps) => {
     try {
       setIsLoading(true);
       const response = await getDiaryList(cropId);
-      console.log('일지 조회 응답:', response);
       if (response.success) {
-        console.log('일지 목록:', response.content.diaries);
         setDiaries(response.content.diaries);
       } else {
-        console.log('일지 조회 실패:', response.message);
         showError('일지 목록을 불러오는데 실패했습니다.');
       }
-    } catch (error) {
-      console.error('일지 목록 조회 실패:', error);
+    } catch {
       showError('일지 목록을 불러오는데 실패했습니다.');
     } finally {
       setIsLoading(false);

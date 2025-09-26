@@ -77,9 +77,6 @@ export const useSignIn = (): UseSignInReturn => {
       };
 
       const response = await callSignInAPI(signInData);
-      try {
-        console.log('signin: api response', response);
-      } catch {}
 
       if (response.success) {
         const token =
@@ -87,10 +84,6 @@ export const useSignIn = (): UseSignInReturn => {
           (typeof (response as any)?.content === 'string'
             ? (response as any).content
             : null);
-        try {
-          console.log('signin: refreshToken from response', token);
-        } catch {}
-        // signIn 호출 시 토큰 저장까지 함께 처리
         signIn(token ?? null);
         showSuccess('로그인에 성공했습니다!');
 
@@ -114,8 +107,7 @@ export const useSignIn = (): UseSignInReturn => {
         setApiError(message);
         showError(message);
       }
-    } catch (error) {
-      console.error('로그인 오류:', error);
+    } catch {
       showError('로그인 중 오류가 발생했습니다. 다시 시도해주세요.');
     } finally {
       setIsLoading(false);

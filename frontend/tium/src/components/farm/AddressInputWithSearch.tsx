@@ -59,19 +59,14 @@ const AddressInputWithSearch = ({
   // 검색 핸들러
   const handleSearch = async () => {
     if (!value?.trim()) {
-      console.log('❌ 주소가 입력되지 않았습니다.');
       return;
     }
-
-    console.log('🔍 주소 검색 시작:', value);
 
     try {
       // API 요청
       await searchAddress(value);
-      console.log('✅ 장소 검색 성공! 응답 200');
-      console.log('📋 검색 결과:', places);
-    } catch (error) {
-      console.log('❌ 장소 검색 실패:', error);
+    } catch {
+      //
     }
   };
 

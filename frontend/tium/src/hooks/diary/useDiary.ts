@@ -23,8 +23,7 @@ export const useDiary = () => {
           showError('일지 수정에 실패했습니다.');
           return false;
         }
-      } catch (error) {
-        console.error('일지 수정 실패:', error);
+      } catch {
         showError('일지 수정에 실패했습니다.');
         return false;
       }
@@ -44,8 +43,7 @@ export const useDiary = () => {
           showError('일지 삭제에 실패했습니다.');
           return false;
         }
-      } catch (error) {
-        console.error('일지 삭제 실패:', error);
+      } catch {
         showError('일지 삭제에 실패했습니다.');
         return false;
       }
@@ -78,24 +76,22 @@ export const useDiaryDuplicate = () => {
         return todayDiary || null;
       }
       return null;
-    } catch (error) {
-      console.error('일지 목록 조회 실패:', error);
+    } catch {
       return null;
     }
   }, []);
 
   // 중복 일지 삭제 후 새 일지 작성 진행
-  const handleDeleteAndContinue = useCallback(async (
-    cropId: number,
-    diaryId: number,
-    onSuccess: () => void
-  ) => {
-    const success = await deleteDiaryById(cropId, diaryId);
-    if (success) {
-      onSuccess();
-    }
-    return success;
-  }, [deleteDiaryById]);
+  const handleDeleteAndContinue = useCallback(
+    async (cropId: number, diaryId: number, onSuccess: () => void) => {
+      const success = await deleteDiaryById(cropId, diaryId);
+      if (success) {
+        onSuccess();
+      }
+      return success;
+    },
+    [deleteDiaryById]
+  );
 
   return {
     checkTodayDiary,
@@ -189,8 +185,8 @@ export const useDiaryEdit = (
         setSelectedImages([]);
         onClose();
       }
-    } catch (error) {
-      console.error('일지 수정 실패:', error);
+    } catch {
+      //
     } finally {
       setIsLoading(false);
     }

@@ -57,8 +57,7 @@ export const useFarm = (args?: UseFarmArgs) => {
         } else {
           setHasFarms(false);
         }
-      } catch (e) {
-        console.error('농장 목록 조회 중 오류 발생:', e);
+      } catch {
         setHasFarms(false);
       } finally {
         setIsLoading(false);

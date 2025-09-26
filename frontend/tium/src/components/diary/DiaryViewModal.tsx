@@ -146,17 +146,7 @@ const DiaryViewModal = ({
                     alt={`일지 이미지 ${currentImageIndex + 1}`}
                     className='h-48 w-full max-w-sm rounded-lg bg-white object-contain'
                     onError={(e) => {
-                      console.error(
-                        '이미지 로딩 실패:',
-                        diary.imageUrl[currentImageIndex]
-                      );
                       e.currentTarget.style.display = 'none';
-                    }}
-                    onLoad={() => {
-                      console.log(
-                        '이미지 로딩 성공:',
-                        diary.imageUrl[currentImageIndex]
-                      );
                     }}
                   />
 
@@ -249,7 +239,7 @@ const DiaryViewModal = ({
             {/* 수정/삭제 버튼들 - 오른쪽 아래 */}
             <div className='flex justify-end gap-2'>
               {/* 수정 버튼 */}
-              <button 
+              <button
                 onClick={handleEditClick}
                 className='flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-400 hover:text-gray-600'
               >
@@ -272,7 +262,7 @@ const DiaryViewModal = ({
               </button>
 
               {/* 삭제 버튼 */}
-              <button 
+              <button
                 onClick={handleDeleteClick}
                 className='flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-400 hover:text-gray-600'
               >

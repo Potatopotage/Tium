@@ -49,7 +49,6 @@ export const useTaskList = (
           setTasks([]);
         } else {
           setError('할 일 목록을 불러오는 데 실패했습니다.');
-          console.error(err);
         }
       } finally {
         setIsLoading(false);
@@ -151,11 +150,7 @@ export const useTaskListManager = () => {
   const { showSuccess, showError } = useToast();
 
   const addTaskFromRecommendation = useCallback(
-    async (
-      cropId: number,
-      plantingDate: string,
-      newTaskText: string
-    ) => {
+    async (cropId: number, plantingDate: string, newTaskText: string) => {
       const date = new Date();
 
       try {
@@ -171,7 +166,7 @@ export const useTaskListManager = () => {
           }
         } catch (err) {
           if (isAxiosError(err) && err.response?.status === 404) {
-            console.log('기존 할 일이 없어(404) 새 목록을 생성합니다.');
+            //
           } else {
             throw err;
           }
@@ -198,9 +193,8 @@ export const useTaskListManager = () => {
             upsertResponse.message || '할 일 추가에 실패했습니다.'
           );
         }
-      } catch (e) {
+      } catch {
         showError('할 일 추가 중 오류가 발생했습니다.');
-        console.error(e);
       }
     },
     [showSuccess, showError]

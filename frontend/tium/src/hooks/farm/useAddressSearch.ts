@@ -46,14 +46,6 @@ export const useAddressSearch = (): UseAddressSearchReturn => {
         query,
       };
 
-      console.log('🌐 API 요청 시작:', {
-        url: 'https://dapi.kakao.com/v2/local/search/keyword.json',
-        params,
-        headers: {
-          Authorization: `KakaoAK ${KAKAO_REST_API_KEY?.substring(0, 10)}...`,
-        },
-      });
-
       // API 요청
       const response = await axios.get<KakaoPlaceResponse>(
         'https://dapi.kakao.com/v2/local/search/keyword.json',
@@ -65,24 +57,6 @@ export const useAddressSearch = (): UseAddressSearchReturn => {
         }
       );
 
-      console.log('✅ API 응답 성공! 상태 코드:', response.status);
-      console.log('📊 응답 데이터:', {
-        total_count: response.data.meta.total_count,
-        pageable_count: response.data.meta.pageable_count,
-        is_end: response.data.meta.is_end,
-        same_name: response.data.meta.same_name,
-        documents_count: response.data.documents.length,
-        documents: response.data.documents,
-      });
-
-      // 검색 결과가 없을 경우
-      if (response.data.documents.length === 0) {
-        console.log('⚠️ 검색 결과가 없습니다. 다른 검색어를 시도해보세요.');
-        console.log(
-          '💡 추천 검색어: "농장", "텃밭", "주말농장", "도시농업" 등'
-        );
-      }
-
       // 서치 성공 상태 반영
       setState((prev) => ({
         ...prev,
@@ -93,15 +67,6 @@ export const useAddressSearch = (): UseAddressSearchReturn => {
       }));
       // 서치 실패 상태 반영
     } catch (error) {
-      console.log('❌ API 요청 실패:', error);
-      if (axios.isAxiosError(error)) {
-        console.log('📋 에러 상세:', {
-          status: error.response?.status,
-          statusText: error.response?.statusText,
-          data: error.response?.data,
-        });
-      }
-
       setState((prev) => ({
         ...prev,
         isLoading: false,

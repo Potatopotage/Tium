@@ -47,7 +47,6 @@ export const useWeather = (): UseWeatherReturn => {
           ? err.message
           : '날씨 정보를 가져오는 중 오류가 발생했습니다.';
       setError(errorMessage);
-      console.error('날씨 API 호출 오류:', err);
     } finally {
       setIsLoading(false);
     }

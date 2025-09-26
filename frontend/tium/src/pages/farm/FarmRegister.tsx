@@ -25,7 +25,6 @@ const FarmRegister = () => {
   const buttonDisabled = !isFormValid || isSubmitting;
 
   const handlePlaceSelect = (place: any) => {
-    console.log('📍 장소 선택됨:', place);
     setPlace(place);
     setIsAddressSelected(true);
   };
