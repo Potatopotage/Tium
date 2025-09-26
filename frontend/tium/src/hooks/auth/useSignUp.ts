@@ -36,7 +36,6 @@ export const useSignUp = (): UseSignUpReturn => {
     password: '',
     confirmPassword: '',
     nickname: '',
-    // gender: '',
   });
 
   // 에러 관련 상태
@@ -109,7 +108,6 @@ export const useSignUp = (): UseSignUpReturn => {
       Boolean(formData.password) &&
       Boolean(formData.confirmPassword) &&
       Boolean(formData.nickname) &&
-      // Boolean(formData.gender) &&
       !errors.email &&
       !errors.password &&
       !errors.confirmPassword &&
@@ -123,7 +121,6 @@ export const useSignUp = (): UseSignUpReturn => {
     email: string;
     password: string;
     nickname: string;
-    // gender: string;
   }) => {
     return await signUp(data);
   };
@@ -139,7 +136,6 @@ export const useSignUp = (): UseSignUpReturn => {
         email: formData.email,
         password: formData.password,
         nickname: formData.nickname,
-        // gender: formData.gender,
       };
 
       const response = await signUpAPI(signUpData);
@@ -205,7 +201,6 @@ export const useSignUp = (): UseSignUpReturn => {
       password: '',
       confirmPassword: '',
       nickname: '',
-      // gender: '',
     });
     setErrors({
       email: '',

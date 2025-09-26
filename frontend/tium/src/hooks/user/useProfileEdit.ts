@@ -28,14 +28,14 @@ export const useProfileEdit = ({ isOpen, profile, onSuccess, onClose }: UseProfi
   const [form, setForm] = useState<ModifyProfileRequest>({
     nickname: '',
     age: undefined,
-    gender: 'M',
+    gender: undefined,
     address: '',
   });
   const [errors, setErrors] = useState<{ nickname?: string; gender?: string; age?: string }>({});
   const [ageInput, setAgeInput] = useState<string>('');
 
   const reset = useCallback(() => {
-    setForm({ nickname: '', age: undefined, gender: 'M', address: '' });
+    setForm({ nickname: '', age: undefined, gender: undefined, address: '' });
     setErrors({});
     setAgeInput('');
   }, []);
@@ -45,7 +45,7 @@ export const useProfileEdit = ({ isOpen, profile, onSuccess, onClose }: UseProfi
     setForm({
       nickname: profile.nickname || '',
       age: profile.age ?? undefined,
-      gender: profile.gender === 'F' ? 'F' : 'M',
+      gender: profile.gender === 'F' ? 'F' : profile.gender === 'M' ? 'M' : undefined,
       address: profile.address || '',
     });
     setAgeInput(profile.age != null ? String(profile.age) : '');
@@ -56,7 +56,8 @@ export const useProfileEdit = ({ isOpen, profile, onSuccess, onClose }: UseProfi
     return (f: ModifyProfileRequest) => {
       const next: { nickname?: string; gender?: string; age?: string } = {};
       if (!f.nickname || f.nickname.trim().length === 0) next.nickname = '닉네임은 필수입니다.';
-      if (!f.gender || (f.gender !== 'M' && f.gender !== 'F')) next.gender = '성별은 M 또는 F만 가능합니다.';
+      // 성별은 선택값: 값이 있는 경우에만 유효성 검사
+      if (f.gender != null && f.gender !== 'M' && f.gender !== 'F') next.gender = '성별은 M 또는 F만 가능합니다.';
       if (ageInput !== '' && !/^\d+$/.test(ageInput)) {
         next.age = '숫자만 입력해주세요.';
         return next;
@@ -88,7 +89,7 @@ export const useProfileEdit = ({ isOpen, profile, onSuccess, onClose }: UseProfi
       return;
     }
     if (field === 'gender') {
-      const g = value === 'F' ? 'F' : 'M';
+      const g = value === 'F' ? 'F' : value === 'M' ? 'M' : undefined;
       setForm((prev) => ({ ...prev, gender: g }));
       return;
     }

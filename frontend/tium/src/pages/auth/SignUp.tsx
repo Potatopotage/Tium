@@ -39,21 +39,15 @@ const SignUp = () => {
             onEmailCheckResult={handleEmailCheckResult}
           />
 
-          <div>
-            <Input
-              label='비밀번호'
-              type='password'
-              placeholder='비밀번호를 입력해주세요'
-              value={formData.password}
-              onChange={(e) => handleInputChange('password', e.target.value)}
-              error={errors.password}
-              required
-            />
-            {/* 비밀번호 조건 안내 */}
-            <p className='ml-2 text-xs text-gray-500'>
-              8자 이상, 영문 / 숫자 / 특수문자 ( ! @ # $ % & * ? ) 조합
-            </p>
-          </div>
+          <Input
+            label='비밀번호'
+            type='password'
+            placeholder='비밀번호를 입력해주세요'
+            value={formData.password}
+            onChange={(e) => handleInputChange('password', e.target.value)}
+            error={errors.password}
+            required
+          />
 
           <Input
             label='비밀번호 확인'
@@ -76,38 +70,6 @@ const SignUp = () => {
             required
           />
 
-          {/* 성별 선택 */}
-          {/* <div className='w-full'>
-            <div className='mb-2 block text-sm font-medium text-gray-700'>
-              성별<span className='ml-1 text-red-500'>*</span>
-            </div>
-            <div className='flex space-x-6'>
-              <label className='flex cursor-pointer items-center'>
-                <input
-                  type='radio'
-                  name='gender'
-                  value='M'
-                  checked={formData.gender === 'M'}
-                  onChange={(e) => handleInputChange('gender', e.target.value)}
-                  className='mr-3 h-4 w-4 text-green-500 focus:ring-green-500'
-                  required
-                />
-                <span className='text-base text-gray-700'>남</span>
-              </label>
-              <label className='flex cursor-pointer items-center'>
-                <input
-                  type='radio'
-                  name='gender'
-                  value='F'
-                  checked={formData.gender === 'F'}
-                  onChange={(e) => handleInputChange('gender', e.target.value)}
-                  className='mr-3 h-4 w-4 text-green-500 focus:ring-green-500'
-                  required
-                />
-                <span className='text-base text-gray-700'>여</span>
-              </label>
-            </div>
-          </div> */}
           <div className='pt-2'>
             <Button
               disabled={!isFormValid() || isLoading}
