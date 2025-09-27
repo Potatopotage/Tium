@@ -13,9 +13,10 @@ import { useDiaryDuplicate } from '../../hooks/diary/useDiary';
 
 interface DiaryCalendarProps {
   cropId: number;
+  readOnly?: boolean;
 }
 
-const DiaryCalendar = ({ cropId }: DiaryCalendarProps) => {
+const DiaryCalendar = ({ cropId, readOnly = false }: DiaryCalendarProps) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [initialDiaryData, setInitialDiaryData] = useState<any>(null);
@@ -153,7 +154,7 @@ const DiaryCalendar = ({ cropId }: DiaryCalendarProps) => {
         const x = mouseEvent.clientX - rect.left;
         const y = mouseEvent.clientY - rect.top;
 
-        if (x > rect.width - 60 && y < 60) {
+        if (!readOnly && x > rect.width - 60 && y < 60) {
           // 오늘 날짜의 일지 중복 체크
           const existingDiary = await checkTodayDiary(cropId);
           if (existingDiary) {
@@ -171,27 +172,29 @@ const DiaryCalendar = ({ cropId }: DiaryCalendarProps) => {
         navigation.removeEventListener('click', handleClick);
       };
     }
-  }, []);
+  }, [cropId, readOnly, checkTodayDiary]);
 
   return (
     <>
       <div className='cute-calendar-container' aria-busy={isLoading}>
         <Calendar
           formatDay={(_locale, date) => date.getDate().toString()}
-          className='cute-calendar'
+          className={`cute-calendar${readOnly ? ' read-only' : ''}`}
           tileClassName={tileClassName}
           onClickDay={handleDateClick}
         />
       </div>
 
       {/* 일지 작성 폼 */}
-      <DiaryWriteModal
-        cropId={cropId}
-        isOpen={isModalOpen}
-        onClose={handleModalClose}
-        onSubmit={handleDiarySubmit}
-        initialData={initialDiaryData}
-      />
+      {!readOnly && (
+        <DiaryWriteModal
+          cropId={cropId}
+          isOpen={isModalOpen}
+          onClose={handleModalClose}
+          onSubmit={handleDiarySubmit}
+          initialData={initialDiaryData}
+        />
+      )}
 
       {/* 일지 조회 모달 */}
       {selectedDiaryId && (

@@ -24,7 +24,8 @@ export const getDiaryList = async (
   cropId: number
 ): Promise<ApiResponse<DiaryListResponse>> => {
   const response = await apiClient.get<ApiResponse<DiaryListResponse>>(
-    `/crops/${cropId}/diaries`
+    `/crops/${cropId}/diaries`,
+    { validateStatus: () => true }
   );
   return response.data;
 };

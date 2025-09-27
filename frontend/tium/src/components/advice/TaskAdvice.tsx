@@ -68,7 +68,12 @@ const TaskAdvice = ({ onAddClick }: TaskAdviceProps) => {
             <div className='w-8'></div>
           </div>
           {isLoading ? (
-            <p className='text-center'>추천 할 일을 불러오는 중...</p>
+            <div className='flex w-full items-center justify-center py-8 min-h-40'>
+              <div className='flex flex-col items-center justify-center gap-3'>
+                <div className='h-12 w-12 animate-spin rounded-full border-4 border-gray-300 border-t-blue-500' aria-label='로딩 중' />
+                <p className='text-gray-700'>추천 할 일을 불러오는 중...</p>
+              </div>
+            </div>
           ) : error ? (
             <p className='text-center text-red-500'>{error}</p>
           ) : recommendedTasks.length > 0 ? (
@@ -96,7 +101,12 @@ const TaskAdvice = ({ onAddClick }: TaskAdviceProps) => {
         <div className='space-y-3 text-center'>
           <div className='flex flex-col space-y-4 pt-2'>
             {isLoading ? (
-              <p className='col-span-3'>내 작물 목록을 불러오는 중...</p>
+              <div className='col-span-3 flex w-full items-center justify-center py-8 min-h-40'>
+                <div className='flex flex-col items-center justify-center gap-3'>
+                  <div className='h-12 w-12 animate-spin rounded-full border-4 border-gray-300 border-t-blue-500' aria-label='로딩 중' />
+                  <p className='text-gray-700'>내 작물 목록을 불러오는 중...</p>
+                </div>
+              </div>
             ) : myCrops.length > 0 ? (
               myCrops.map((crop) => (
                 <SelectableCropCard

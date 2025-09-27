@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { getMyProfile } from '../../api/userService';
 import ProfileEditModal from '../../components/user/ProfileEditModal';
 import type { MyProfileContent } from '../../types/user';
+import HarvestedCropsSection from '../../components/user/HarvestedCropsSection';
 
 const MyPage = () => {
   const { isLoading, handleSignOut } = useSignOut();
@@ -152,14 +153,15 @@ const MyPage = () => {
               )}
             </div>
 
+            <HarvestedCropsSection />
+
             <button
               onClick={handleSignOut}
               disabled={isLoading}
-              className='mt-6 bg-transparent p-0 text-base font-bold text-gray-300 underline underline-offset-4 transition-colors hover:text-gray-400 disabled:cursor-not-allowed'
+              className='mb-6 mt-6 bg-transparent p-0 text-base font-bold text-gray-300 underline underline-offset-4 transition-colors hover:text-gray-400 disabled:cursor-not-allowed'
             >
               {isLoading ? '로그아웃 중...' : '로그아웃'}
             </button>
-
             <ProfileEditModal
               isOpen={isEditOpen}
               onClose={() => setIsEditOpen(false)}
