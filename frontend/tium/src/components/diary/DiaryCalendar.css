@@ -48,6 +48,11 @@
   transition: all 0.2s ease;
 }
 
+/* 읽기 전용 모드에서는 + 아이콘 숨김 */
+.cute-calendar.read-only .react-calendar__navigation::after {
+  content: none !important;
+}
+
 .cute-calendar .react-calendar__navigation::after:hover {
   transform: translateY(-50%) scale(1.05);
 }

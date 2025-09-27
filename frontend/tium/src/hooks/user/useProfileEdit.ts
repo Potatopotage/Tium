@@ -21,7 +21,12 @@ interface UseProfileEditReturn {
   reset: () => void;
 }
 
-export const useProfileEdit = ({ isOpen, profile, onSuccess, onClose }: UseProfileEditParams): UseProfileEditReturn => {
+export const useProfileEdit = ({
+  isOpen,
+  profile,
+  onSuccess,
+  onClose,
+}: UseProfileEditParams): UseProfileEditReturn => {
   const { showSuccess, showError } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -31,7 +36,11 @@ export const useProfileEdit = ({ isOpen, profile, onSuccess, onClose }: UseProfi
     gender: undefined,
     address: '',
   });
-  const [errors, setErrors] = useState<{ nickname?: string; gender?: string; age?: string }>({});
+  const [errors, setErrors] = useState<{
+    nickname?: string;
+    gender?: string;
+    age?: string;
+  }>({});
   const [ageInput, setAgeInput] = useState<string>('');
 
   const reset = useCallback(() => {
@@ -45,7 +54,8 @@ export const useProfileEdit = ({ isOpen, profile, onSuccess, onClose }: UseProfi
     setForm({
       nickname: profile.nickname || '',
       age: profile.age ?? undefined,
-      gender: profile.gender === 'F' ? 'F' : profile.gender === 'M' ? 'M' : undefined,
+      gender:
+        profile.gender === 'F' ? 'F' : profile.gender === 'M' ? 'M' : undefined,
       address: profile.address || '',
     });
     setAgeInput(profile.age != null ? String(profile.age) : '');
@@ -55,16 +65,19 @@ export const useProfileEdit = ({ isOpen, profile, onSuccess, onClose }: UseProfi
   const validate = useMemo(() => {
     return (f: ModifyProfileRequest) => {
       const next: { nickname?: string; gender?: string; age?: string } = {};
-      if (!f.nickname || f.nickname.trim().length === 0) next.nickname = '닉네임은 필수입니다.';
+      if (!f.nickname || f.nickname.trim().length === 0)
+        next.nickname = '닉네임은 필수입니다.';
       // 성별은 선택값: 값이 있는 경우에만 유효성 검사
-      if (f.gender != null && f.gender !== 'M' && f.gender !== 'F') next.gender = '성별은 M 또는 F만 가능합니다.';
+      if (f.gender != null && f.gender !== 'M' && f.gender !== 'F')
+        next.gender = '성별은 M 또는 F만 가능합니다.';
       if (ageInput !== '' && !/^\d+$/.test(ageInput)) {
         next.age = '숫자만 입력해주세요.';
         return next;
       }
       if (f.age != null) {
         const n = Number(f.age);
-        if (Number.isNaN(n) || n < 0 || n > 150) next.age = '나이는 0~150 사이의 숫자여야 합니다.';
+        if (Number.isNaN(n) || n < 0 || n > 150)
+          next.age = '나이는 0~150 사이의 숫자여야 합니다.';
       }
       return next;
     };
@@ -118,17 +131,23 @@ export const useProfileEdit = ({ isOpen, profile, onSuccess, onClose }: UseProfi
       } else {
         showError(res.message || '프로필 수정에 실패했습니다.');
       }
-    } catch (e) {
-      console.error(e);
+    } catch {
       showError('프로필 수정에 실패했습니다.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  return { form, setField, errors, ageInput, setAgeInput, isSubmitting, handleSubmit, reset };
+  return {
+    form,
+    setField,
+    errors,
+    ageInput,
+    setAgeInput,
+    isSubmitting,
+    handleSubmit,
+    reset,
+  };
 };
 
 export default useProfileEdit;
-
-

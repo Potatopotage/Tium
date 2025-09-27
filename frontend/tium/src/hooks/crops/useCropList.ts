@@ -79,9 +79,8 @@ export const useCropList = (farmId: number | null) => {
         } else {
           setError(response.message);
         }
-      } catch (err) {
+      } catch {
         setError('작물 목록을 불러오는 데 실패했습니다.');
-        console.error(err);
       } finally {
         setIsLoading(false);
       }

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { getMyProfile } from '../../api/userService';
 import ProfileEditModal from '../../components/user/ProfileEditModal';
 import type { MyProfileContent } from '../../types/user';
+import HarvestedCropsSection from '../../components/user/HarvestedCropsSection';
 
 const MyPage = () => {
   const { isLoading, handleSignOut } = useSignOut();
@@ -46,15 +47,14 @@ const MyPage = () => {
         setLoading(true);
         setError(null);
         const res = await getMyProfile();
-      if (res.success && mounted) {
-        setProfile(res.content);
-      }
-      if (!res.success && mounted) {
-        setError(res.message || '프로필을 불러오지 못했습니다.');
-      }
-    } catch (e) {
-      console.error(e);
-      if (mounted) setError('프로필을 불러오지 못했습니다.');
+        if (res.success && mounted) {
+          setProfile(res.content);
+        }
+        if (!res.success && mounted) {
+          setError(res.message || '프로필을 불러오지 못했습니다.');
+        }
+      } catch {
+        if (mounted) setError('프로필을 불러오지 못했습니다.');
       } finally {
         if (mounted) setLoading(false);
       }
@@ -75,8 +75,7 @@ const MyPage = () => {
       } else {
         setError(res.message || '프로필을 불러오지 못했습니다.');
       }
-    } catch (e) {
-      console.error(e);
+    } catch {
       setError('프로필을 불러오지 못했습니다.');
     } finally {
       setLoading(false);
@@ -154,14 +153,15 @@ const MyPage = () => {
               )}
             </div>
 
+            <HarvestedCropsSection />
+
             <button
               onClick={handleSignOut}
               disabled={isLoading}
-              className='mt-6 bg-transparent p-0 text-base font-bold text-gray-300 underline underline-offset-4 transition-colors hover:text-gray-400 disabled:cursor-not-allowed'
+              className='mb-6 mt-6 bg-transparent p-0 text-base font-bold text-gray-300 underline underline-offset-4 transition-colors hover:text-gray-400 disabled:cursor-not-allowed'
             >
               {isLoading ? '로그아웃 중...' : '로그아웃'}
             </button>
-
             <ProfileEditModal
               isOpen={isEditOpen}
               onClose={() => setIsEditOpen(false)}

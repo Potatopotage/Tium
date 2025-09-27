@@ -106,19 +106,23 @@ const CropDetail = () => {
     cropData.harvestDate
   );
 
+  const isHarvested = cropData.cropStatus === 'HARVESTED';
+
   return (
     <CenterLayout>
       <div className='w-full p-4'>
         {/* 상단 정보 카드 */}
         <div className='relative p-4 text-center'>
           {/* 상단 우측 수확 텍스트 */}
-          <button
-            type='button'
-            onClick={handleHarvestClick}
-            className='absolute right-4 top-4 bg-transparent p-0 text-base font-bold text-gray-300 underline underline-offset-4 focus:outline-none'
-          >
-            수확
-          </button>
+          {!isHarvested && (
+            <button
+              type='button'
+              onClick={handleHarvestClick}
+              className='absolute right-4 top-4 bg-transparent p-0 text-base font-bold text-gray-300 underline underline-offset-4 focus:outline-none'
+            >
+              수확
+            </button>
+          )}
           <img
             src={imageUrl}
             alt={formatCropName(cropData.cropName)}
@@ -132,18 +136,20 @@ const CropDetail = () => {
           <p className='mt-1 text-sm text-gray-500'>
             {formatCropName(cropData.cropName)}
           </p>
-          {/* 진행률 바 */}
-          <div className='mt-3'>
-            <div className='h-2.5 w-full rounded-full bg-gray-200'>
-              <div
-                className='h-2.5 rounded-full bg-gradient-to-r from-[#9FE64A] via-[#8ECC2C] to-[#64CF3A]'
-                style={{ width: `${progress}%` }}
-              ></div>
+          {/* 진행률 바 (수확된 경우 숨김) */}
+          {!isHarvested && (
+            <div className='mt-3'>
+              <div className='h-2.5 w-full rounded-full bg-gray-200'>
+                <div
+                  className='h-2.5 rounded-full bg-gradient-to-r from-[#9FE64A] via-[#8ECC2C] to-[#64CF3A]'
+                  style={{ width: `${progress}%` }}
+                ></div>
+              </div>
             </div>
-          </div>
+          )}
           <div className='mt-5 flex justify-center'>
             {/* 작물 상태 보기 버튼 */}
-            {isDiagnosisSupported && (
+            {isDiagnosisSupported && !isHarvested && (
               <button
                 onClick={handleDiagnosisClick}
                 className='inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#8ECC2C] py-3 font-bold text-white transition hover:bg-[#7CBF2A]'
@@ -213,12 +219,13 @@ const CropDetail = () => {
         <TaskList
           cropId={Number(cropId)}
           plantingDate={cropData.plantingDate}
+          readOnly={isHarvested}
         />
       )}
       {/* 일지 목록 */}
       {activeTab === 'diary' && cropId && (
         <div className='mb-4'>
-          <DiaryCalendar cropId={Number(cropId)} />
+          <DiaryCalendar cropId={Number(cropId)} readOnly={isHarvested} />
         </div>
       )}
 

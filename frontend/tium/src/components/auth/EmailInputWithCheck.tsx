@@ -52,10 +52,7 @@ const EmailInputWithCheck = ({
 
     try {
       await checkEmailDuplicate(value, onEmailCheckResult);
-    } catch (error) {
-      // 에러는 이미 onResult 콜백에서 처리됨
-      console.error('이메일 중복 확인 오류:', error);
-    }
+    } catch {}
   };
 
   // 이메일 값이 변경되면 중복 확인 상태 초기화

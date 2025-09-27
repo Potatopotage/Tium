@@ -24,9 +24,8 @@ export const useCropDetail = (farmId?: string, cropId?: string) => {
         } else {
           setError(response.message);
         }
-      } catch (err) {
+      } catch {
         setError('작물 정보를 불러오는 데 실패했습니다.');
-        console.error(err);
       } finally {
         setIsLoading(false);
       }

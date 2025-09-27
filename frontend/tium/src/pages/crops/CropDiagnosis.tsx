@@ -62,9 +62,8 @@ const CropDiagnosis = () => {
         } else {
           showError(response.message || '분석 결과를 받아오지 못했습니다.');
         }
-      } catch (error) {
+      } catch {
         showError('분석 중 오류가 발생했습니다.');
-        console.error(error);
       } finally {
         setIsAnalyzing(false);
       }
@@ -82,8 +81,7 @@ const CropDiagnosis = () => {
         videoRef.current.srcObject = mediaStream;
       }
       setStream(mediaStream);
-    } catch (err) {
-      console.error('카메라 접근 에러:', err);
+    } catch {
       showWarning('카메라를 사용할 수 없습니다. 권한을 확인해주세요.');
       navigate(-1);
     }

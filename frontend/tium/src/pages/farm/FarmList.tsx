@@ -41,11 +41,9 @@ const FarmList = () => {
           // 농장 목록 저장
           setFarms(sortedFarms);
         } else {
-          console.error('농장 목록 조회 실패:', response.message);
           setFarms([]);
         }
       } catch (error) {
-        console.error('농장 목록 조회 중 오류 발생:', error);
         setFarms([]);
       } finally {
         setLoading(false);

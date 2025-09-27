@@ -75,8 +75,7 @@ export const usePasswordChange = (
       } else {
         showError(res.message || '비밀번호 변경에 실패했습니다.');
       }
-    } catch (e) {
-      console.error(e);
+    } catch {
       showError('비밀번호 변경에 실패했습니다.');
     } finally {
       setIsSubmitting(false);
