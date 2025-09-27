@@ -1,6 +1,7 @@
 import apiClient from './axiosInstance';
 import type { ApiResponse } from '../types/api';
 import type { MyProfileContent, ModifyProfileRequest } from '../types/user';
+import type { CropDetailData } from '../types/crops';
 
 // 내 프로필 조회
 export const getMyProfile = async (): Promise<ApiResponse<MyProfileContent>> => {
@@ -37,4 +38,8 @@ export const changePassword = async (
   return response.data;
 };
 
-
+// 수확된 작물 전체 조회
+export const getMyHarvestedCrops = async (): Promise<ApiResponse<CropDetailData[]>> => {
+	const response = await apiClient.get<ApiResponse<CropDetailData[]>>('/me/harvested');
+	return response.data;
+};

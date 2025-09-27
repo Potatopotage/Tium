@@ -29,8 +29,11 @@ const IndexPage = () => {
   if (isLoading) {
     return (
       <CenterLayout>
-        <div className='flex items-center justify-center'>
-          <div>농장 정보를 불러오는 중...</div>
+        <div className='flex w-full max-w-lg items-center justify-center py-16 min-h-60'>
+          <div className='flex flex-col items-center justify-center gap-3'>
+            <div className='h-12 w-12 animate-spin rounded-full border-4 border-gray-300 border-t-blue-500' aria-label='로딩 중' />
+            <div className='text-gray-700'>농장 정보를 불러오는 중...</div>
+          </div>
         </div>
       </CenterLayout>
     );
