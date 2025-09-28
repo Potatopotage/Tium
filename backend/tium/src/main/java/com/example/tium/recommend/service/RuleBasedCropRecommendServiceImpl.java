@@ -21,13 +21,13 @@ public class RuleBasedCropRecommendServiceImpl implements CropRecommendService {
 
 	// Constants
 	private final Double periodScoreConstant = 40.0;
-	private final Double periodDiffConstant = 4.0;
+	private final Double periodDiffConstant = 3.0;
 
-	private final Double sowingdateRatioConstant = 1.4;
-	private final Double sowingdateRatioDiffConstant = 0.2;
+	private final Double sowingdateRatioConstant = 1.5;
+	private final Double sowingdateRatioDiffConstant = 0.15;
 
-	private final Double difficultyScoreConstant = 20.0;
-	private final Double difficultyDiffConstant = 10.0;
+	private final Double difficultyScoreConstant = 30.0;
+	private final Double difficultyDiffConstant = 15.0;
 
 	private final Double companionRatioAloneConstant = 0.9;
 	private final Double companionRatioFriendConstant = 1.3;
@@ -35,11 +35,11 @@ public class RuleBasedCropRecommendServiceImpl implements CropRecommendService {
 	private final Double companionRatioChildrenConstant = 0.6;
 	private final Double companionRatioFamilyConstant = 1.1;
 
-	private final Double frequencyScoreConstant = 20.0;
-	private final Double frequencyDiffConstant = 10.0;
+	private final Double frequencyScoreConstant = 36.0;
+	private final Double frequencyDiffConstant = 12.0;
 
-	private final Double categoryPreferredScoreConstant = 35.0;
-	private final Double categoryDislikedScoreConstant = -65.0;
+	private final Double categoryPreferredScoreConstant = 55.0;
+	private final Double categoryDislikedScoreConstant = -85.0;
 
 	private final Double maxScoreConstant =
 		(periodScoreConstant * sowingdateRatioConstant) + (difficultyScoreConstant * companionRatioFriendConstant)
