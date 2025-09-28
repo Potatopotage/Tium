@@ -236,12 +236,14 @@ public class RecommendService {
 
 		String frequency = request.frequency();
 		int expectedVisitFrequencyPerWeek = 0;
-		if (frequency.equals("주 1~2회")) {
+		if (frequency.equals("주 1회 미만")) {
 			expectedVisitFrequencyPerWeek = 1;
-		} else if (frequency.equals("주 3~4회")) {
+		} else if (frequency.equals("주 1~2회")) {
 			expectedVisitFrequencyPerWeek = 3;
-		} else if (frequency.equals("거의 매일")) {
+		} else if (frequency.equals("주 3~4회")) {
 			expectedVisitFrequencyPerWeek = 5;
+		} else if (frequency.equals("거의 매일")) {
+			expectedVisitFrequencyPerWeek = 7;
 		}
 
 		return Survey.builder()
