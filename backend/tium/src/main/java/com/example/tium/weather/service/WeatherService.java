@@ -35,65 +35,46 @@ public class WeatherService {
 	}
 
 	public WeatherResponse getWeatherForecast(Double latitude, Double longitude) {
-		return new WeatherResponse(
-			25.0,
-			0.0,
-			60.0,
-			1.3,
-			203.0,
-			0.0,
-			"0",
-			"0",
-			"20250929",
-			"1000",
-			"20250929",
-			"1100"
-		);
+		GridCoordinate grid = weatherUtils.latLonToGrid(latitude, longitude);
+
+		ForecastTime forecastTime = weatherUtils.calculateForecastTime();
+
+		try {
+			KmaApiResponse response = restClient.get()
+				.uri(uriBuilder -> uriBuilder
+					.scheme("http")
+					.host("apis.data.go.kr")
+					.path("/1360000/VilageFcstInfoService_2.0/getVilageFcst")
+					.queryParam("serviceKey", apiKey)
+					.queryParam("numOfRows", "24")
+					.queryParam("pageNo", "1")
+					.queryParam("dataType", "XML")
+					.queryParam("base_date", forecastTime.baseDate())
+					.queryParam("base_time", forecastTime.baseTime())
+					.queryParam("nx", grid.nx())
+					.queryParam("ny", grid.ny())
+					.build())
+				.retrieve()
+				.body(KmaApiResponse.class);
+
+			// 디버깅을 위한 로깅
+			log.debug("파싱된 API 응답: response={}, header={}, body={}",
+				response, response != null ? response.header() : null,
+				response != null ? response.body() : null);
+
+			// 응답 검증
+			validateApiResponse(response);
+
+			// 날씨 데이터 파싱
+			return parseWeatherData(response, forecastTime);
+
+		} catch (BusinessException e) {
+			throw e;
+		} catch (Exception e) {
+			log.error("기상청 API 호출 실패: {}", e.getMessage());
+			throw new BusinessException(WeatherErrorCode.WEATHER_API_CALL_FAILED, e.getMessage(), e);
+		}
 	}
-
-	// 기상청 API가 복구되면 롤백하기!
-
-	// public WeatherResponse getWeatherForecast(Double latitude, Double longitude) {
-	// 	GridCoordinate grid = weatherUtils.latLonToGrid(latitude, longitude);
-	//
-	// 	ForecastTime forecastTime = weatherUtils.calculateForecastTime();
-	//
-	// 	try {
-	// 		KmaApiResponse response = restClient.get()
-	// 			.uri(uriBuilder -> uriBuilder
-	// 				.scheme("http")
-	// 				.host("apis.data.go.kr")
-	// 				.path("/1360000/VilageFcstInfoService_2.0/getVilageFcst")
-	// 				.queryParam("serviceKey", apiKey)
-	// 				.queryParam("numOfRows", "24")
-	// 				.queryParam("pageNo", "1")
-	// 				.queryParam("dataType", "XML")
-	// 				.queryParam("base_date", forecastTime.baseDate())
-	// 				.queryParam("base_time", forecastTime.baseTime())
-	// 				.queryParam("nx", grid.nx())
-	// 				.queryParam("ny", grid.ny())
-	// 				.build())
-	// 			.retrieve()
-	// 			.body(KmaApiResponse.class);
-	//
-	// 		// 디버깅을 위한 로깅
-	// 		log.debug("파싱된 API 응답: response={}, header={}, body={}",
-	// 			response, response != null ? response.header() : null,
-	// 			response != null ? response.body() : null);
-	//
-	// 		// 응답 검증
-	// 		validateApiResponse(response);
-	//
-	// 		// 날씨 데이터 파싱
-	// 		return parseWeatherData(response, forecastTime);
-	//
-	// 	} catch (BusinessException e) {
-	// 		throw e;
-	// 	} catch (Exception e) {
-	// 		log.error("기상청 API 호출 실패: {}", e.getMessage());
-	// 		throw new BusinessException(WeatherErrorCode.WEATHER_API_CALL_FAILED, e.getMessage(), e);
-	// 	}
-	// }
 
 	private void validateApiResponse(KmaApiResponse response) {
 		if (response == null) {
